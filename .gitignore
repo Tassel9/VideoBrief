@@ -1,0 +1,53 @@
+# Python cache and build output
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Virtual environments and local config
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated experiment outputs
+log/
+logs/
+results/
+**/log/
+**/logs/
+**/results/
+*.log
+*.pid
+
+# Trained model artifacts
+rl_models/
+**/rl_models/
+*.pth
+*.pt
+*.ckpt
+
+# External reference material and duplicated workspace copies
+references/
+reference_docs/
+HiWA_RL/
+
+# Regenerable rendered patent checks
+patent_package/rendered_*/
+patent_package/word_com_*_pages/
+patent_package/*_check.pdf
+patent_package/last_build*.log
