@@ -1,0 +1,1 @@
+scenario,pair_id,seed,method,wind_speed,wind_dir_deg,wind_along_track,wind_cross_track,success,arrived,collision,trigger_count,static_trigger_count,dynamic_trigger_count,imminent_guard_count,cooldown_suppressed_count,first_trigger_step,replan_capped,cross_track_drift,length,min_clearance,max_turn,smoothness,cv,failure_mode,time_ms

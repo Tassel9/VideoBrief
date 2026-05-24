@@ -1,0 +1,13 @@
+comparison,variant_a,variant_b,scenario,wind_speed,wind_dir_deg,metric,higher_is_better,test,statistic,p_value,significant,better,n_pairs,median_delta
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,SR,True,wilcoxon,0.0,1.0,False,tie,0,0.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,SR,True,wilcoxon,0.0,1.0,False,tie,1,1.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,collision_rate,False,wilcoxon,0.0,1.0,False,tie,0,0.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,collision_rate,False,wilcoxon,0.0,1.0,False,tie,0,0.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,replan_rate,False,wilcoxon,0.0,1.0,False,tie,1,-0.198837
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,replan_rate,False,wilcoxon,0.0,1.0,False,tie,1,-0.2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,trigger_count,False,wilcoxon,0.0,1.0,False,tie,1,-171.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,trigger_count,False,wilcoxon,0.0,1.0,False,tie,1,-1000.0
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,replan_time_ms,False,wilcoxon,0.0,1.0,False,tie,1,-6650.7481
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,replan_time_ms,False,wilcoxon,0.0,1.0,False,tie,1,-18939.4987
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,0.0,90.0,total_time_ms,False,wilcoxon,0.0,1.0,False,tie,1,-7767.0818
+etc_blind,event_wind_blind,periodic_wind_blind_h5,3,4.0,90.0,total_time_ms,False,wilcoxon,0.0,1.0,False,tie,1,-47537.4378

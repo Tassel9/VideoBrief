@@ -1,0 +1,8 @@
+effect,variant_a,variant_b,metric,direction,mean_delta_a_minus_b,median_delta_a_minus_b,n_pairs
+etc_blind,event_wind_blind,periodic_wind_blind_h5,SR,higher_better,0.5,0.5,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,collision_rate,lower_better,0.0,0.0,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,replan_rate,lower_better,-0.1994185,-0.1994185,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,trigger_count,lower_better,-585.5,-585.5,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,replan_time_ms,lower_better,-12795.1234,-12795.1234,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,total_time_ms,lower_better,-27652.2598,-27652.2598,2
+etc_blind,event_wind_blind,periodic_wind_blind_h5,cross_track_drift,lower_better,0.593445,0.593445,2

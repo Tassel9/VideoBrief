@@ -1,0 +1,9 @@
+method,wind_speed,wind_dir_relative,n,sr,collision_rate,replan_rate,total_time_ms
+wind_aware_event,0.0,calm,1,0,1,0.0629921,2100.24
+wind_aware_event,4.0,cross_left,1,1,0,0.0194932,7228.9
+wind_aware_periodic_h5,0.0,calm,1,1,0,0.198837,13609.6
+wind_aware_periodic_h5,4.0,cross_left,1,0,0,0.2,54093.5
+wind_blind_event,0.0,calm,1,1,0,0,3689.74
+wind_blind_event,4.0,cross_left,1,1,0,0,4536.68
+wind_risk_adaptive,0.0,calm,1,0,1,0.0787402,1839.47
+wind_risk_adaptive,4.0,cross_left,1,1,0,0.0198807,7018.22

@@ -1,0 +1,2 @@
+Waiting for main evidence run to finish: latest run_main*.log contains Done.
+2026-05-22 09:58:57 waiting; log_age_min=0.3; latest: [trial 10052/12800] S4 pair=06 seed=123 ws=6 wd=180 event_wind_aware

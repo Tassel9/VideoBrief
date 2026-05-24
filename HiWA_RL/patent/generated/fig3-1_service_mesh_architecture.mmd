@@ -1,0 +1,93 @@
+flowchart TB
+    %% 图3-1 基于微服务网格架构的系统总体架构图
+
+    subgraph USERS["业务使用端"]
+        U1["值班人员<br/>查看首页 / 确认告警"]
+        U2["调度人员<br/>派发工单 / 跟踪处理"]
+        U3["维护人员<br/>处理任务 / 填写结果"]
+    end
+
+    subgraph DEVICES["市政设备与边缘接入"]
+        D1["井盖传感器"]
+        D2["路灯控制器"]
+        D3["污水泵站"]
+        D4["环境监测站"]
+    end
+
+    subgraph SYSTEM["基于微服务网格架构的市政设施运维管理系统"]
+        subgraph FRONT["前端展现层"]
+            BROWSER["浏览器访问<br/>Chrome / Edge / Firefox"]
+            WEB["Web 前端页面<br/>菜单 / 表单 / 列表 / 图表 / 地图"]
+            GATEWAY["统一接口入口<br/>登录校验 / 请求转发 / 统一返回"]
+        end
+
+        MESH["服务网格治理层<br/>服务发现 / 服务间认证 / 访问控制 / 流量治理 / 链路追踪 / 健康观测"]
+
+        subgraph APPS["业务应用层与服务支撑层"]
+            AUTH["认证权限服务<br/>用户 / 角色 / 菜单"]
+            DEVICE["设备管理服务<br/>台账 / 状态 / 定位"]
+            EDGE["边缘接入服务<br/>遥测 / 心跳 / WebSocket"]
+            ALARM["告警处理服务<br/>规则判断 / 告警记录 / 推送"]
+            WORK["工单管理服务<br/>创建 / 派发 / 处理 / 关闭"]
+            STAT["统计分析服务<br/>首页指标 / 趋势 / 分布"]
+            LOG["操作记录服务<br/>登录 / 处理 / 维护"]
+            SYS["系统管理服务<br/>配置 / 字典 / 基础资料"]
+        end
+
+        subgraph DATA["数据资源层"]
+            CACHE["缓存服务<br/>登录状态 / 临时数据 / 页面缓存"]
+            DB["业务数据库<br/>账号 / 设备 / 告警 / 工单 / 定位 / 审计"]
+            FILES["文件导出结果<br/>报表文件 / 备份文件"]
+        end
+    end
+
+    USERS -->|"登录与操作"| BROWSER
+    BROWSER -->|"页面交互"| WEB
+    WEB -->|"请求 / 返回"| GATEWAY
+    GATEWAY -->|"统一接入"| MESH
+
+    MESH -->|"服务发现与路由"| AUTH
+    MESH -->|"mTLS 认证与访问控制"| DEVICE
+    MESH -->|"限流 / 熔断 / 灰度"| EDGE
+    MESH -->|"链路追踪与健康观测"| ALARM
+    MESH --> WORK
+    MESH --> STAT
+    MESH --> LOG
+    MESH --> SYS
+
+    DEVICES -->|"状态 / 遥测 / 定位上报"| EDGE
+    EDGE -->|"状态变更"| DEVICE
+    EDGE -->|"异常数据"| ALARM
+    ALARM -->|"告警转工单"| WORK
+    WORK -->|"业务数据读写"| DB
+    DEVICE --> DB
+    AUTH --> CACHE
+    STAT --> DB
+    LOG --> DB
+    SYS --> DB
+    SYS -->|"导出文件"| FILES
+
+    APPS -. "服务间调用均经过服务网格治理" .- MESH
+    ALARM -. "告警推送" .-> GATEWAY
+    LOG -. "操作记录" .-> DB
+
+    classDef user fill:#eaf2ff,stroke:#3f6fb6,stroke-width:2px,color:#1d3761;
+    classDef device fill:#eef8e8,stroke:#5b9c3b,stroke-width:2px,color:#244b1a;
+    classDef front fill:#eef4ff,stroke:#4f7fc6,stroke-width:2px,color:#18355d;
+    classDef mesh fill:#fff2cc,stroke:#d88c00,stroke-width:3px,color:#5a3800;
+    classDef app fill:#fff0e6,stroke:#e47d35,stroke-width:2px,color:#5a2a0f;
+    classDef data fill:#f3eafe,stroke:#865ac5,stroke-width:2px,color:#3a2064;
+
+    class U1,U2,U3 user;
+    class D1,D2,D3,D4 device;
+    class BROWSER,WEB,GATEWAY front;
+    class MESH mesh;
+    class AUTH,DEVICE,EDGE,ALARM,WORK,STAT,LOG,SYS app;
+    class CACHE,DB,FILES data;
+
+    style SYSTEM fill:#ffffff,stroke:#5aa0df,stroke-width:2px
+    style FRONT fill:#f6f9ff,stroke:#4f7fc6,stroke-width:1.5px
+    style APPS fill:#fffaf6,stroke:#e47d35,stroke-width:1.5px,stroke-dasharray: 7 4
+    style DATA fill:#fbf7ff,stroke:#865ac5,stroke-width:1.5px
+    style USERS fill:#f7fbff,stroke:#3f6fb6,stroke-width:1.5px
+    style DEVICES fill:#f7fff3,stroke:#5b9c3b,stroke-width:1.5px

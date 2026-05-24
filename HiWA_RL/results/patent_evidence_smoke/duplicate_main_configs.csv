@@ -1,0 +1,9 @@
+scenario,pair_id,seed,variant,wind_speed,wind_dir_deg,n
+3,1,42,periodic_wind_aware_h5,0.0,0.0,2
+3,1,42,periodic_wind_blind_h5,0.0,0.0,2
+3,1,123,periodic_wind_aware_h5,0.0,0.0,2
+3,1,123,periodic_wind_blind_h5,0.0,0.0,2
+3,2,42,periodic_wind_aware_h5,0.0,0.0,2
+3,2,42,periodic_wind_blind_h5,0.0,0.0,2
+3,2,123,periodic_wind_aware_h5,0.0,0.0,2
+3,2,123,periodic_wind_blind_h5,0.0,0.0,2

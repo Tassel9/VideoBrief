@@ -1,0 +1,14 @@
+Waiting for main evidence run to finish: latest run_main*.log contains Done.
+2026-05-22 19:22:17 waiting; log_age_min=0.2; latest: 
+2026-05-22 19:27:17 waiting; log_age_min=0.3; latest: [threshold 174/4000] done parallel=149/3975
+2026-05-22 19:32:17 waiting; log_age_min=0; latest: [threshold 350/4000] done parallel=174/3825
+2026-05-22 19:37:17 waiting; log_age_min=0; latest: [threshold 510/4000] done parallel=326/3825
+2026-05-22 19:42:17 waiting; log_age_min=0.2; latest: [threshold 776/4000] done parallel=601/3825
+2026-05-22 19:47:17 waiting; log_age_min=0.2; latest: [save] results/patent_evidence\threshold_sweep_trials.partial.csv (1150 rows)
+2026-05-22 19:52:17 waiting; log_age_min=0; latest: [threshold 1479/4000] done parallel=1305/3825
+2026-05-22 19:57:17 waiting; log_age_min=0; latest: [threshold 1807/4000] done parallel=1618/3825
+2026-05-22 20:02:17 waiting; log_age_min=0.4; latest: [threshold 1959/4000] done parallel=1787/3825
+2026-05-22 20:07:17 waiting; log_age_min=0.3; latest: [threshold 1971/4000] done parallel=1808/3825
+2026-05-22 20:12:17 waiting; log_age_min=0; latest: [threshold 2169/4000] done parallel=1993/3825
+2026-05-22 20:17:17 waiting; log_age_min=0.5; latest: [save] results/patent_evidence\threshold_sweep_trials.partial.csv (2550 rows)
+2026-05-22 20:22:17 waiting; log_age_min=0.3; latest: [threshold 2593/4000] done parallel=2407/3825

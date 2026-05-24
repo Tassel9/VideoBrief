@@ -1,0 +1,58 @@
+============================================================
+  Table 5: Algorithm Parameters
+============================================================
+Parameter                           | Value               
+------------------------------------------------------------
+Population size                     | 100                 
+Max generations                     | 200                 
+Num waypoints (D)                   | 10                  
+Perturbation interval               | 10                  
+Z range                             | [5, 80]             
+Theta_H max                         | 60.0°               
+Theta_V max                         | 45.0°               
+RL step size                        | 2.0m                
+RL max steps                        | 150                 
+RL learning rate                    | 0.0003              
+RL state dim                        | 5                   
+Max turn angle (RL)                 | 12°                 
+ASAC hidden dim                     | 64                  
+ASAC γ                              | 0.99                
+ASAC τ                              | 0.005               
+ASAC batch size                     | 256                 
+ASAC λ₀                             | 0.1                 
+ASAC ι                              | 10000               
+RL init ratio                       | 0.3                 
+Threat resample N                   | 50                  
+
+% LaTeX version:
+\begin{table}[htbp]
+\centering
+\caption{Algorithm Parameters}
+\label{tab:parameters}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+Population size & 100 \\
+Max generations & 200 \\
+Num waypoints (D) & 10 \\
+Perturbation interval & 10 \\
+Z range & [5, 80] \\
+Theta_H max & 60.0° \\
+Theta_V max & 45.0° \\
+RL step size & 2.0m \\
+RL max steps & 150 \\
+RL learning rate & 0.0003 \\
+RL state dim & 5 \\
+Max turn angle (RL) & 12° \\
+ASAC hidden dim & 64 \\
+ASAC γ & 0.99 \\
+ASAC τ & 0.005 \\
+ASAC batch size & 256 \\
+ASAC λ₀ & 0.1 \\
+ASAC ι & 10000 \\
+RL init ratio & 0.3 \\
+Threat resample N & 50 \\
+\bottomrule
+\end{tabular}
+\end{table}

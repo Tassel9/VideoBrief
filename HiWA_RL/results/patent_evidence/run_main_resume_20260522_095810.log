@@ -1,0 +1,23 @@
+==============================================================================
+Patent evidence experiment
+mode=main
+out_dir=results/patent_evidence
+scenarios=(3, 4) pairs_by_scenario={3: 10, 4: 10}
+seeds=(42, 123, 456, 789, 1024)
+wind_speeds=(0.0, 2.0, 4.0, 6.0) wind_dirs=(0.0, 90.0, 180.0, 270.0)
+variants=('periodic_wind_blind_h5', 'event_wind_blind', 'periodic_wind_aware_h5', 'event_wind_aware', 'planner_only_wind_blind', 'flat_asac', 'rrtstar', 'astar_3d')
+==============================================================================
+[resume] loaded 10050 completed rows from results/patent_evidence\full_trials.partial.csv
+[trial 10051/12800] S4 pair=06 seed=123 ws=6 wd=180 periodic_wind_aware_h5
+[trial 10052/12800] S4 pair=06 seed=123 ws=6 wd=180 event_wind_aware
+[trial 10053/12800] S4 pair=06 seed=123 ws=6 wd=180 planner_only_wind_blind
+[trial 10054/12800] S4 pair=06 seed=123 ws=6 wd=180 flat_asac
+[trial 10055/12800] S4 pair=06 seed=123 ws=6 wd=180 rrtstar
+[trial 10056/12800] S4 pair=06 seed=123 ws=6 wd=180 astar_3d
+[trial 10057/12800] S4 pair=06 seed=456 ws=6 wd=180 periodic_wind_blind_h5
+[trial 10058/12800] S4 pair=06 seed=456 ws=6 wd=180 event_wind_blind
+[trial 10059/12800] S4 pair=06 seed=456 ws=6 wd=180 periodic_wind_aware_h5
+[trial 10060/12800] S4 pair=06 seed=456 ws=6 wd=180 event_wind_aware
+[trial 10061/12800] S4 pair=06 seed=456 ws=6 wd=180 planner_only_wind_blind
+[trial 10062/12800] S4 pair=06 seed=456 ws=6 wd=180 flat_asac
+[trial 10063/12800] S4 pair=06 seed=456 ws=6 wd=180 rrtstar

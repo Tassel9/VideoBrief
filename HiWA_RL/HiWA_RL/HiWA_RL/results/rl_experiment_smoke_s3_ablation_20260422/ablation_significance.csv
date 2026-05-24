@@ -1,0 +1,19 @@
+scenario,primary,comparison,metric,n_pairs,p_value,symbol,better
+3,TAP (Primary),APF Heuristic,success_pct,1,1.0,≈,tie
+3,TAP (Primary),APF Heuristic,total_time_ms,1,1.0,≈,tie
+3,TAP (Primary),APF Heuristic,yaw_accel_mean,0,1.0,≈,tie
+3,TAP (Primary),APF Heuristic,pitch_accel_mean,0,1.0,≈,tie
+3,TAP (Primary),APF Heuristic,trigger_count,1,1.0,≈,tie
+3,TAP (Primary),APF Heuristic,replan_rate,1,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,success_pct,0,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,total_time_ms,1,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,yaw_accel_mean,1,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,pitch_accel_mean,1,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,trigger_count,1,1.0,≈,tie
+3,TAP (Primary),Constant-Frequency Replanning,replan_rate,1,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,success_pct,1,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,total_time_ms,1,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,yaw_accel_mean,0,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,pitch_accel_mean,0,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,trigger_count,1,1.0,≈,tie
+3,TAP (Primary),w/o Heightmap,replan_rate,1,1.0,≈,tie

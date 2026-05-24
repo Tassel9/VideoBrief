@@ -1,0 +1,73 @@
+Waiting for main evidence run to finish: latest run_main*.log contains Done.
+2026-05-23 00:35:02 waiting; log_age_min=0.2; latest: 
+2026-05-23 00:40:02 waiting; log_age_min=0.1; latest: [periodic 2511/3200] done parallel=80/775
+2026-05-23 00:45:02 waiting; log_age_min=0; latest: [periodic 2696/3200] done parallel=269/775
+2026-05-23 00:50:02 waiting; log_age_min=0.1; latest: [periodic 2832/3200] done parallel=406/775
+2026-05-23 00:55:02 waiting; log_age_min=0; latest: [periodic 3007/3200] done parallel=579/775
+2026-05-23 01:00:02 waiting; log_age_min=0; latest: [periodic 3167/3200] done parallel=737/775
+
+== Postprocess main evidence ==
+[load] results\patent_evidence\full_trials.csv (12800 rows)
+[save] results\patent_evidence\pair_level.csv (2560 rows)
+[save] results\patent_evidence\summary.csv (256 rows)
+[save] results\patent_evidence\effect_size.csv (49 rows)
+[save] results\patent_evidence\significance.csv (1152 rows)
+[save] results\patent_evidence\paired_binary.csv (384 rows)
+[save] results\patent_evidence\bootstrap_ci.csv (320 rows)
+[save] results\patent_evidence\failure_mode_summary.csv (554 rows)
+[save] results\patent_evidence\qa_checklist.csv (6 rows)
+[save] results\patent_evidence\missing_main_configs.csv (0 rows)
+[save] results\patent_evidence\duplicate_main_configs.csv (0 rows)
+[save] results\patent_evidence\qa_checklist.md
+[save] results\patent_evidence\significance.md
+[save] figures -> results\patent_evidence
+[save] results\patent_evidence\claim_to_evidence.md
+Done.
+
+== Status main evidence ==
+Output dir: results\patent_evidence
+Latest log: run_main_resume_20260523_003450.log
+Latest log age: 3.1 min
+Progress from log: unavailable
+Current phase: periodic 3200/3200 (100.00%)
+Main process PIDs: none detected
+Completion helper PIDs: 10216
+Completion-helper rate: 32.80 periodic/min, ETA to current phase end: 0.02 h (complete_safe_wait.log)
+Error log bytes: 0
+Trial CSV: full_trials.csv (12800 rows)
+Trial CSV age: 30.6 min
+Scenarios seen: [3, 4]
+Pairs seen: 20
+Variants seen: ['astar_3d', 'event_wind_aware', 'event_wind_blind', 'flat_asac', 'periodic_wind_aware_h5', 'periodic_wind_blind_h5', 'planner_only_wind_blind', 'rrtstar']
+Wind speeds seen: [0.0, 2.0, 4.0, 6.0]
+Wind dirs seen: [0.0, 90.0, 180.0, 270.0]
+
+Acceptance snapshot:
+[OK] strong-wind SR event_wind_aware >= event_wind_blind: 0.335 vs 0.310
+[OK] event replan_rate < periodic replan_rate: 0.0594 vs 0.1716 (65.4% lower)
+[INFO] event_wind_aware Pareto point at wd=90: SR=0.545, replan_rate=0.0617
+[OK] thresholds 20/25/30 present: [15.0, 20.0, 25.0, 30.0, 35.0]
+[OK] periodic intervals 3/5/10/20 present: [3, 5, 10, 20]
+[WAIT] QA checklist has non-OK entries: dynamic_eval_source=WARN
+[OK] all final evidence artifacts are present.
+
+== Run S1/S2 simple-scene supplement ==
+==============================================================================
+Patent evidence experiment
+mode=full
+out_dir=results/patent_evidence_simple
+scenarios=(1, 2) pairs_by_scenario={1: 3, 2: 3}
+seeds=(42, 123, 456, 789, 1024)
+wind_speeds=(0.0, 2.0, 4.0, 6.0) wind_dirs=(0.0, 90.0, 180.0, 270.0)
+variants=('periodic_wind_blind_h5', 'event_wind_blind', 'periodic_wind_aware_h5', 'event_wind_aware', 'planner_only_wind_blind', 'flat_asac', 'rrtstar', 'astar_3d')
+sweep_workers=1
+force_cpu=True
+==============================================================================
+[trial 1/3840] S1 pair=01 seed=42 ws=0 wd=0 periodic_wind_blind_h5
+[trial 2/3840] S1 pair=01 seed=42 ws=0 wd=0 event_wind_blind
+[trial 3/3840] S1 pair=01 seed=42 ws=0 wd=0 periodic_wind_aware_h5
+[trial 4/3840] S1 pair=01 seed=42 ws=0 wd=0 event_wind_aware
+[trial 5/3840] S1 pair=01 seed=42 ws=0 wd=0 planner_only_wind_blind
+[trial 6/3840] S1 pair=01 seed=42 ws=0 wd=0 flat_asac
+[trial 7/3840] S1 pair=01 seed=42 ws=0 wd=0 rrtstar
+[trial 8/3840] S1 pair=01 seed=42 ws=0 wd=0 astar_3d

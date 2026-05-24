@@ -1,0 +1,22 @@
+Waiting for main evidence run to finish: latest run_main*.log contains Done.
+2026-05-22 20:26:57 waiting; log_age_min=0; latest: [threshold 2895/4000] done parallel=2718/3825
+Main run error log is non-empty: E:\pythonProject\HiWA_RL\results\patent_evidence\run_main_resume_20260522_202921.err.log
+fatal   fatal   : : Memory allocation failure
+Memory allocation failure
+fatal   fatal   : Memory allocation failure
+: Memory allocation failure
+fatal   fatal   : Memory allocation failure
+: Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\linear.py:125: UserWarning: gemm_and_bias error: CUBLAS_STATUS_EXECUTION_FAILED when calling cublasLtMatmul with transpose_mat1 1 transpose_mat2 0 m 128 n 1 k 37 mat1_ld 37 mat2_ld 37 result_ld 128 abType 0 cType 0 computeType 68 scaleType 0. Will attempt to recover by calling unfused cublas path. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\cuda\CUDABlas.cpp:1736.)
+  return F.linear(input, self.weight, self.bias)
+fatal   : Memory allocation failure
+E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\linear.py:125: UserWarning: gemm_and_bias error: CUBLAS_STATUS_EXECUTION_FAILED when calling cublasLtMatmul with transpose_mat1 1 transpose_mat2 0 m 128 n 1 k 39 mat1_ld 39 mat2_ld 39 result_ld 128 abType 0 cType 0 computeType 68 scaleType 0. Will attempt to recover by calling unfused cublas path. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\cuda\CUDABlas.cpp:1736.)
+  return F.linear(input, self.weight, self.bias)
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure

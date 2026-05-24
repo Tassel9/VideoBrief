@@ -1,0 +1,50 @@
+effect,variant_a,variant_b,metric,direction,mean_delta_a_minus_b,median_delta_a_minus_b,n_pairs
+etc_blind,event_wind_blind,periodic_wind_blind_h5,SR,higher_better,0.45437500000000003,0.4,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,collision_rate,lower_better,-0.4956250000000001,-0.5,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,replan_rate,lower_better,-0.11952034999999998,-0.1629265,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,trigger_count,lower_better,-152.62562499999999,-55.599999999999994,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,replan_time_ms,lower_better,-5678.131707062499,-3298.57118,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,total_time_ms,lower_better,373.8619572499997,-99.31105000000002,320
+etc_blind,event_wind_blind,periodic_wind_blind_h5,cross_track_drift,lower_better,0.5007734718749999,0.499349,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,SR,higher_better,0.48125,0.6,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,collision_rate,lower_better,-0.5075,-0.6,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,replan_rate,lower_better,-0.12069044375,-0.1672015,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,trigger_count,lower_better,-173.26999999999998,-61.7,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,replan_time_ms,lower_better,-7137.036957812498,-3795.4458999999997,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,total_time_ms,lower_better,-1203.3123623124998,-719.9703300000001,320
+etc_aware,event_wind_aware,periodic_wind_aware_h5,cross_track_drift,lower_better,0.4911183125,0.4602345,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,SR,higher_better,-0.016875,0.0,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,collision_rate,lower_better,-0.004375000000000004,0.0,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,replan_rate,lower_better,0.0018040906250000016,0.00028700000000000947,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,trigger_count,lower_better,20.661875,0.0,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,replan_time_ms,lower_better,1416.6459484375,200.28495999999993,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,total_time_ms,lower_better,1341.6502389375,210.58676000000025,320
+wind_periodic,periodic_wind_aware_h5,periodic_wind_blind_h5,cross_track_drift,lower_better,0.0,0.0,320
+wind_event,event_wind_aware,event_wind_blind,SR,higher_better,0.009999999999999997,0.0,320
+wind_event,event_wind_aware,event_wind_blind,collision_rate,lower_better,-0.016249999999999997,0.0,320
+wind_event,event_wind_aware,event_wind_blind,replan_rate,lower_better,0.0006339968749999968,0.0,320
+wind_event,event_wind_aware,event_wind_blind,trigger_count,lower_better,0.01749999999999998,0.0,320
+wind_event,event_wind_aware,event_wind_blind,replan_time_ms,lower_better,-42.259302312500004,0.0,320
+wind_event,event_wind_aware,event_wind_blind,total_time_ms,lower_better,-235.5240806249999,-10.777019999999993,320
+wind_event,event_wind_aware,event_wind_blind,cross_track_drift,lower_better,-0.009655159375,0.0,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,SR,higher_better,0.464375,0.6,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,collision_rate,lower_better,-0.5118750000000001,-0.6,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,replan_rate,lower_better,-0.118886353125,-0.167518,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,trigger_count,lower_better,-152.608125,-55.599999999999994,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,replan_time_ms,lower_better,-5720.391009375,-3352.28302,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,total_time_ms,lower_better,138.33787662499998,-209.93146000000002,320
+full_combo,event_wind_aware,periodic_wind_blind_h5,cross_track_drift,lower_better,0.4911183125,0.4602345,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,SR,higher_better,-0.0031249999999999945,0.0,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,collision_rate,lower_better,0.0024999999999999966,0.0,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,replan_rate,lower_better,0.05342703124999999,0.021246,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,trigger_count,lower_better,7.056875,9.4,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,replan_time_ms,lower_better,890.6501515624999,902.7901300000001,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,total_time_ms,lower_better,610.1969423125003,2508.04138,320
+hierarchy_trigger,event_wind_blind,planner_only_wind_blind,cross_track_drift,lower_better,0.0032397718749999998,0.0,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,SR,higher_better,0.026875,0.0,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,collision_rate,lower_better,-0.011875,0.0,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,replan_rate,lower_better,-0.0011700937499999995,-0.0005939999999999973,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,trigger_count,lower_better,-20.644374999999997,0.0,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,replan_time_ms,lower_better,-1458.9052507500003,-292.54859000000033,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,total_time_ms,lower_better,-1577.1743195625,-383.9006099999998,320
+etc_x_wind_interaction,event_wind_aware - periodic_wind_aware_h5,event_wind_blind - periodic_wind_blind_h5,cross_track_drift,lower_better,-0.009655159375,0.0,320

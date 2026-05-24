@@ -1,0 +1,78 @@
+{
+  "tag": "B2: MOEA+RL Refine Only",
+  "extra": {
+    "num_obj": 2,
+    "refine_tag": "v2",
+    "scenario": 2,
+    "pair_id": 4,
+    "seed": 1024
+  },
+  "per_solution_log": [
+    {
+      "i": 0,
+      "reason": "domination_fail",
+      "c_obj": [
+        923.9115959520219,
+        989.4113839529152
+      ],
+      "r_obj": [
+        899.9142523746058,
+        1387.731169852311
+      ],
+      "c_cv": 0.0,
+      "r_cv": 0.0,
+      "c_turn": 16.436120119724094,
+      "r_turn": 14.91239131833649,
+      "c_clear": 2.0688651350000713,
+      "r_clear": 9.984497263773097
+    },
+    {
+      "i": 1,
+      "reason": "domination_fail",
+      "c_obj": [
+        893.9013146519077,
+        1297.840960196402
+      ],
+      "r_obj": [
+        906.4986556689917,
+        1410.0994974109597
+      ],
+      "c_cv": 0.0,
+      "r_cv": 0.0,
+      "c_turn": 10.553624083823493,
+      "r_turn": 17.872560058522705,
+      "c_clear": 6.526700126825517,
+      "r_clear": 10.163291115271557
+    },
+    {
+      "i": 2,
+      "reason": "domination_fail",
+      "c_obj": [
+        888.6722672218426,
+        1303.0962902378537
+      ],
+      "r_obj": [
+        905.8971828501587,
+        1411.2763971977536
+      ],
+      "c_cv": 0.0,
+      "r_cv": 0.0,
+      "c_turn": 9.094925031155043,
+      "r_turn": 17.939152504015315,
+      "c_clear": 6.733337142178769,
+      "r_clear": 10.186187562911963
+    }
+  ],
+  "summary": {
+    "skipped_feasible": 0,
+    "attempted_refine": 3,
+    "rl_success_segs": "32",
+    "total_segs": 33,
+    "n_improved": 0,
+    "n_forced_accept": 0,
+    "gate_clearance_rejected": 0,
+    "gate_turn_rejected": 0,
+    "gate_cv_rejected": 0,
+    "domination_fail": 3
+  }
+}

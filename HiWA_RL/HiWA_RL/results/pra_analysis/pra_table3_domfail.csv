@@ -1,0 +1,7 @@
+cfg,scenario,total_dom_fail,a_both_feas_r_worse,a_both_feas_r_worse_pct,b_c_feas_r_infeas,b_c_feas_r_infeas_pct,c_both_infeas_r_worse_cv,c_both_infeas_r_worse_cv_pct,o_both_infeas_tie,o_both_infeas_tie_pct,o_other,o_other_pct
+B,1,1561,1557,99.74375400384369,0,0.0,0,0.0,4,0.25624599615631005,0,0.0
+B,2,1431,1424,99.51083158630328,0,0.0,0,0.0,7,0.4891684136967156,0,0.0
+B,3,1250,1242,99.36,0,0.0,0,0.0,8,0.64,0,0.0
+B2,1,1129,1129,100.0,0,0.0,0,0.0,0,0.0,0,0.0
+B2,2,834,834,100.0,0,0.0,0,0.0,0,0.0,0,0.0
+B2,3,868,868,100.0,0,0.0,0,0.0,0,0.0,0,0.0

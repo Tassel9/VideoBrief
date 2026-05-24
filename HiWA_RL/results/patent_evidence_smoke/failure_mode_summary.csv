@@ -1,0 +1,15 @@
+scenario,variant,wind_speed,wind_dir_deg,failure_mode,strong_wind,n
+3,astar_3d,0.0,0.0,collision,False,4
+3,event_wind_aware,0.0,0.0,collision,False,2
+3,flat_asac,0.0,0.0,collision,False,4
+3,periodic_wind_aware_h5,0.0,0.0,collision,False,4
+3,periodic_wind_aware_h5,0.0,0.0,timeout,False,2
+3,periodic_wind_blind_h5,0.0,0.0,collision,False,4
+3,periodic_wind_blind_h5,0.0,0.0,timeout,False,2
+3,rrtstar,0.0,0.0,collision,False,2
+3,astar_3d,4.0,90.0,collision,True,2
+3,event_wind_aware,4.0,90.0,collision,True,1
+3,event_wind_blind,4.0,90.0,collision,True,2
+3,flat_asac,4.0,90.0,collision,True,4
+3,planner_only_wind_blind,4.0,90.0,collision,True,1
+3,rrtstar,4.0,90.0,collision,True,2

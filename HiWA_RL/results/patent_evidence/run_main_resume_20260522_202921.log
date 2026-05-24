@@ -1,0 +1,19 @@
+==============================================================================
+Patent evidence experiment
+mode=main
+out_dir=results/patent_evidence
+scenarios=(3, 4) pairs_by_scenario={3: 10, 4: 10}
+seeds=(42, 123, 456, 789, 1024)
+wind_speeds=(0.0, 2.0, 4.0, 6.0) wind_dirs=(0.0, 90.0, 180.0, 270.0)
+variants=('periodic_wind_blind_h5', 'event_wind_blind', 'periodic_wind_aware_h5', 'event_wind_aware', 'planner_only_wind_blind', 'flat_asac', 'rrtstar', 'astar_3d')
+sweep_workers=24
+==============================================================================
+[resume] loaded 12800 completed rows from results/patent_evidence\full_trials.csv
+[main] completed 12800 rows in 0.0 min (skipped 12800 resumed configs)
+[save] results/patent_evidence\full_trials.csv (12800 rows)
+[save] results/patent_evidence\pair_level.csv (2560 rows)
+[save] results/patent_evidence\summary.csv (256 rows)
+[save] results/patent_evidence\effect_size.csv (49 rows)
+[save] results/patent_evidence\significance.csv (1152 rows)
+[resume] loaded 2975 completed threshold_sweep rows from results/patent_evidence\threshold_sweep_trials.partial.csv
+[threshold] running 1025 pending configs with 24 worker processes (skipped 2975 resumed configs)

@@ -1,0 +1,5 @@
+method,n,success_mean,success_std,collision_mean,collision_std,replan_rate_mean,replan_rate_std,trigger_count_mean,trigger_count_std,wind_trigger_count_mean,wind_trigger_count_std,emergency_climb_count_mean,emergency_climb_count_std,total_time_ms_mean,total_time_ms_std,replan_time_ms_mean,replan_time_ms_std,min_clearance_mean,min_clearance_std,length_mean,length_std,wind_risk_score_mean_mean,wind_risk_score_mean_std,adaptive_threshold_mean_mean,adaptive_threshold_mean_std
+wind_aware_event,2,0.5,0.707107,0.5,0.707107,0.0412427,0.0307584,9,1.41421,0,0,0,0,3175.03,2678.18,655.694,192.764,7.69112,0,442.485,313.754,,,,
+wind_aware_periodic_h5,2,0.5,0.707107,0,0,0.199419,0.000822217,585.5,586.192,0,0,0,0,27667.5,25246.3,12501,8941.42,6.72684,1.36369,1211.15,811.101,,,,
+wind_blind_event,2,1,0,0,0,0,0,0,0,0,0,0,0,2949.35,149.881,0,0,7.69112,0,667.651,9.06843,,,,
+wind_risk_adaptive,2,0,0,0,0,0,0,0,0,0,0,0,0,106.311,2.11856,0,0,,,,,,,,

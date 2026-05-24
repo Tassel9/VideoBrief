@@ -1,0 +1,45 @@
+# Pair-level Wilcoxon Signed-Rank Report
+
+## Scenario S3
+- TAP (Event-Trigger) vs A*-3D | success_pct | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs A*-3D | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs A*-3D | yaw_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs A*-3D | pitch_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs A*-3D | trigger_count | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs A*-3D | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs A*-3D | avg_trigger_overhead_ms | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs APF | success_pct | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs APF | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs APF | yaw_accel_mean | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs APF | pitch_accel_mean | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs APF | trigger_count | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs APF | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs APF | avg_trigger_overhead_ms | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | success_pct | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | yaw_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | pitch_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | trigger_count | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs Flat ASAC | avg_trigger_overhead_ms | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs RRT* | success_pct | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs RRT* | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs RRT* | yaw_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs RRT* | pitch_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs RRT* | trigger_count | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs RRT* | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs RRT* | avg_trigger_overhead_ms | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | success_pct | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | yaw_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | pitch_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | trigger_count | n=1 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Event-TTC) | avg_trigger_overhead_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | success_pct | n=0 | p=1 | symbol=≈ | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | total_time_ms | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | yaw_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | pitch_accel_mean | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | trigger_count | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | replan_rate | n=2 | p=1 | symbol=? | better=tie
+- TAP (Event-Trigger) vs TAP (Periodic Replan) | avg_trigger_overhead_ms | n=0 | p=1 | symbol=≈ | better=tie

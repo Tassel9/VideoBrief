@@ -1,0 +1,17 @@
+scenario,primary,comparison,metric,n_pairs,p_value,symbol,better
+1,TAP (Planner-Only),A*-3D,success_pct,0,1.0,≈,tie
+1,TAP (Planner-Only),A*-3D,total_time_ms,1,1.0,≈,tie
+1,TAP (Planner-Only),A*-3D,yaw_accel_mean,1,1.0,≈,tie
+1,TAP (Planner-Only),A*-3D,pitch_accel_mean,1,1.0,≈,tie
+1,TAP (Planner-Only),APF,success_pct,1,1.0,≈,tie
+1,TAP (Planner-Only),APF,total_time_ms,1,1.0,≈,tie
+1,TAP (Planner-Only),APF,yaw_accel_mean,0,1.0,≈,tie
+1,TAP (Planner-Only),APF,pitch_accel_mean,0,1.0,≈,tie
+1,TAP (Planner-Only),Flat ASAC,success_pct,0,1.0,≈,tie
+1,TAP (Planner-Only),Flat ASAC,total_time_ms,1,1.0,≈,tie
+1,TAP (Planner-Only),Flat ASAC,yaw_accel_mean,1,1.0,≈,tie
+1,TAP (Planner-Only),Flat ASAC,pitch_accel_mean,1,1.0,≈,tie
+1,TAP (Planner-Only),RRT*,success_pct,0,1.0,≈,tie
+1,TAP (Planner-Only),RRT*,total_time_ms,1,1.0,≈,tie
+1,TAP (Planner-Only),RRT*,yaw_accel_mean,1,1.0,≈,tie
+1,TAP (Planner-Only),RRT*,pitch_accel_mean,1,1.0,≈,tie

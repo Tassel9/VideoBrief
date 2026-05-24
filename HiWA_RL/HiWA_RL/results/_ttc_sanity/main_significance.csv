@@ -1,0 +1,85 @@
+scenario,primary,comparison,metric,n_pairs,p_value,symbol,better
+3,TAP (Event-Trigger),A*-3D,success_pct,2,1.0,?,tie
+3,TAP (Event-Trigger),A*-3D,total_time_ms,5,0.0625,≈,tie
+3,TAP (Event-Trigger),A*-3D,yaw_accel_mean,5,0.0625,≈,tie
+3,TAP (Event-Trigger),A*-3D,pitch_accel_mean,5,0.125,≈,tie
+3,TAP (Event-Trigger),A*-3D,trigger_count,5,0.0625,≈,tie
+3,TAP (Event-Trigger),A*-3D,replan_rate,5,0.0625,≈,tie
+3,TAP (Event-Trigger),A*-3D,avg_trigger_overhead_ms,0,1.0,≈,tie
+3,TAP (Event-Trigger),APF,success_pct,3,1.0,?,tie
+3,TAP (Event-Trigger),APF,total_time_ms,5,0.0625,≈,tie
+3,TAP (Event-Trigger),APF,yaw_accel_mean,3,1.0,?,tie
+3,TAP (Event-Trigger),APF,pitch_accel_mean,3,1.0,?,tie
+3,TAP (Event-Trigger),APF,trigger_count,5,0.0625,≈,tie
+3,TAP (Event-Trigger),APF,replan_rate,5,0.0625,≈,tie
+3,TAP (Event-Trigger),APF,avg_trigger_overhead_ms,0,1.0,≈,tie
+3,TAP (Event-Trigger),Flat ASAC,success_pct,1,1.0,?,tie
+3,TAP (Event-Trigger),Flat ASAC,total_time_ms,5,0.3125,≈,tie
+3,TAP (Event-Trigger),Flat ASAC,yaw_accel_mean,4,1.0,?,tie
+3,TAP (Event-Trigger),Flat ASAC,pitch_accel_mean,4,1.0,?,tie
+3,TAP (Event-Trigger),Flat ASAC,trigger_count,5,0.0625,≈,tie
+3,TAP (Event-Trigger),Flat ASAC,replan_rate,5,0.0625,≈,tie
+3,TAP (Event-Trigger),Flat ASAC,avg_trigger_overhead_ms,0,1.0,≈,tie
+3,TAP (Event-Trigger),RRT*,success_pct,2,1.0,?,tie
+3,TAP (Event-Trigger),RRT*,total_time_ms,5,0.0625,≈,tie
+3,TAP (Event-Trigger),RRT*,yaw_accel_mean,5,0.0625,≈,tie
+3,TAP (Event-Trigger),RRT*,pitch_accel_mean,5,0.625,≈,tie
+3,TAP (Event-Trigger),RRT*,trigger_count,5,0.0625,≈,tie
+3,TAP (Event-Trigger),RRT*,replan_rate,5,0.0625,≈,tie
+3,TAP (Event-Trigger),RRT*,avg_trigger_overhead_ms,0,1.0,≈,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),success_pct,0,1.0,≈,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),total_time_ms,5,0.625,≈,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),yaw_accel_mean,4,1.0,?,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),pitch_accel_mean,4,1.0,?,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),trigger_count,2,1.0,?,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),replan_rate,4,1.0,?,tie
+3,TAP (Event-Trigger),TAP (Event-TTC),avg_trigger_overhead_ms,5,0.0625,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),success_pct,1,1.0,?,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),total_time_ms,5,0.0625,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),yaw_accel_mean,5,0.8125,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),pitch_accel_mean,5,1.0,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),trigger_count,5,0.0625,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),replan_rate,5,0.625,≈,tie
+3,TAP (Event-Trigger),TAP (Periodic Replan),avg_trigger_overhead_ms,0,1.0,≈,tie
+4,TAP (Event-Trigger),A*-3D,success_pct,1,1.0,?,tie
+4,TAP (Event-Trigger),A*-3D,total_time_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),A*-3D,yaw_accel_mean,5,0.125,≈,tie
+4,TAP (Event-Trigger),A*-3D,pitch_accel_mean,5,0.125,≈,tie
+4,TAP (Event-Trigger),A*-3D,trigger_count,5,0.0625,≈,tie
+4,TAP (Event-Trigger),A*-3D,replan_rate,5,0.0625,≈,tie
+4,TAP (Event-Trigger),A*-3D,avg_trigger_overhead_ms,0,1.0,≈,tie
+4,TAP (Event-Trigger),APF,success_pct,4,1.0,?,tie
+4,TAP (Event-Trigger),APF,total_time_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),APF,yaw_accel_mean,2,1.0,?,tie
+4,TAP (Event-Trigger),APF,pitch_accel_mean,2,1.0,?,tie
+4,TAP (Event-Trigger),APF,trigger_count,5,0.0625,≈,tie
+4,TAP (Event-Trigger),APF,replan_rate,5,0.0625,≈,tie
+4,TAP (Event-Trigger),APF,avg_trigger_overhead_ms,0,1.0,≈,tie
+4,TAP (Event-Trigger),Flat ASAC,success_pct,2,1.0,?,tie
+4,TAP (Event-Trigger),Flat ASAC,total_time_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),Flat ASAC,yaw_accel_mean,4,1.0,?,tie
+4,TAP (Event-Trigger),Flat ASAC,pitch_accel_mean,4,1.0,?,tie
+4,TAP (Event-Trigger),Flat ASAC,trigger_count,5,0.0625,≈,tie
+4,TAP (Event-Trigger),Flat ASAC,replan_rate,5,0.0625,≈,tie
+4,TAP (Event-Trigger),Flat ASAC,avg_trigger_overhead_ms,0,1.0,≈,tie
+4,TAP (Event-Trigger),RRT*,success_pct,1,1.0,?,tie
+4,TAP (Event-Trigger),RRT*,total_time_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),RRT*,yaw_accel_mean,5,0.0625,≈,tie
+4,TAP (Event-Trigger),RRT*,pitch_accel_mean,5,0.0625,≈,tie
+4,TAP (Event-Trigger),RRT*,trigger_count,5,0.0625,≈,tie
+4,TAP (Event-Trigger),RRT*,replan_rate,5,0.0625,≈,tie
+4,TAP (Event-Trigger),RRT*,avg_trigger_overhead_ms,0,1.0,≈,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),success_pct,1,1.0,?,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),total_time_ms,5,0.125,≈,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),yaw_accel_mean,5,0.8125,≈,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),pitch_accel_mean,5,0.8125,≈,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),trigger_count,2,1.0,?,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),replan_rate,5,0.625,≈,tie
+4,TAP (Event-Trigger),TAP (Event-TTC),avg_trigger_overhead_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),success_pct,0,1.0,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),total_time_ms,5,0.0625,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),yaw_accel_mean,5,0.4375,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),pitch_accel_mean,5,0.8125,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),trigger_count,5,0.0625,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),replan_rate,5,0.0625,≈,tie
+4,TAP (Event-Trigger),TAP (Periodic Replan),avg_trigger_overhead_ms,0,1.0,≈,tie

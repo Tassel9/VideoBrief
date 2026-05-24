@@ -1,0 +1,65 @@
+fatal   fatal   : : Memory allocation failure
+Memory allocation failure
+fatal   fatal   : Memory allocation failure
+: Memory allocation failure
+fatal   fatal   : Memory allocation failure
+: Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\linear.py:125: UserWarning: gemm_and_bias error: CUBLAS_STATUS_EXECUTION_FAILED when calling cublasLtMatmul with transpose_mat1 1 transpose_mat2 0 m 128 n 1 k 37 mat1_ld 37 mat2_ld 37 result_ld 128 abType 0 cType 0 computeType 68 scaleType 0. Will attempt to recover by calling unfused cublas path. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\cuda\CUDABlas.cpp:1736.)
+  return F.linear(input, self.weight, self.bias)
+fatal   : Memory allocation failure
+E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\linear.py:125: UserWarning: gemm_and_bias error: CUBLAS_STATUS_EXECUTION_FAILED when calling cublasLtMatmul with transpose_mat1 1 transpose_mat2 0 m 128 n 1 k 39 mat1_ld 39 mat2_ld 39 result_ld 128 abType 0 cType 0 computeType 68 scaleType 0. Will attempt to recover by calling unfused cublas path. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\aten\src\ATen\cuda\CUDABlas.cpp:1736.)
+  return F.linear(input, self.weight, self.bias)
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+fatal   : Memory allocation failure
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "E:\anaconda3\envs\my_env\lib\concurrent\futures\process.py", line 246, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 230, in _run_event_sweep_task
+    row = _SWEEP_WORKER_RUNNER.run_event_sweep_trial(
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 615, in run_event_sweep_trial
+    row = self.run_trial(cfg)
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 516, in run_trial
+    path, info = hp.plan_with_event_trigger(
+  File "E:\pythonProject\HiWA_RL\rl\hierarchical_planner.py", line 380, in plan_with_event_trigger
+    path = self._plan_single_calm(noise_std=noise_std, start=start, end=end)
+  File "E:\pythonProject\HiWA_RL\rl\hierarchical_planner.py", line 245, in _plan_single_calm
+    return self.plan_single(noise_std=noise_std, start=start, end=end)
+  File "E:\pythonProject\HiWA_RL\rl\hierarchical_planner.py", line 215, in plan_single
+    action = self.actor.get_action(state, noise_std=noise_std)
+  File "E:\pythonProject\HiWA_RL\rl\lightweight_policy.py", line 123, in get_action
+    action = self.deterministic(state_t).squeeze(0).cpu().numpy()
+  File "E:\pythonProject\HiWA_RL\rl\lightweight_policy.py", line 116, in deterministic
+    mean, _ = self.forward(state)
+  File "E:\pythonProject\HiWA_RL\rl\lightweight_policy.py", line 89, in forward
+    L1 = torch.relu(self.fc1(state))
+  File "E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\module.py", line 1773, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\module.py", line 1784, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "E:\anaconda3\envs\my_env\lib\site-packages\torch\nn\modules\linear.py", line 125, in forward
+    return F.linear(input, self.weight, self.bias)
+RuntimeError: bad allocation
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 2007, in <module>
+    main()
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 1952, in main
+    threshold_summary = _run_threshold_sweep(
+  File "E:\pythonProject\HiWA_RL\_patent_evidence_experiment.py", line 1755, in _run_threshold_sweep
+    task_idx, row = fut.result()
+  File "E:\anaconda3\envs\my_env\lib\concurrent\futures\_base.py", line 451, in result
+    return self.__get_result()
+  File "E:\anaconda3\envs\my_env\lib\concurrent\futures\_base.py", line 403, in __get_result
+    raise self._exception
+RuntimeError: bad allocation

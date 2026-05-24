@@ -1,0 +1,5 @@
+scenario,pair_id,variant,wind_speed,wind_dir_deg,SR,collision_rate,timeout_rate,trigger_count,replan_rate,plan_time_ms,replan_time_ms,total_time_ms,length,min_clearance,cross_track_drift,max_turn,smoothness,n
+3,1,event_wind_aware,0.0,90.0,0.0,1.0,0.0,8.0,0.062992,151.2184,606.0105,1588.5923,220.62697,7.691116,0.0,26.009598,2.640162,1
+3,1,event_wind_blind,0.0,90.0,1.0,0.0,0.0,0.0,0.0,162.0347,0.0,3425.4785,661.238635,7.691116,0.0,5.733618,0.592112,1
+3,1,periodic_wind_aware_h5,0.0,90.0,1.0,0.0,0.0,171.0,0.198837,152.6201,7055.1225,11522.7146,637.617672,5.762567,0.0,12.807621,0.641569,1
+3,1,periodic_wind_blind_h5,0.0,90.0,1.0,0.0,0.0,171.0,0.198837,217.4465,6666.8353,11209.3122,638.026792,6.436592,0.0,8.322717,0.514668,1

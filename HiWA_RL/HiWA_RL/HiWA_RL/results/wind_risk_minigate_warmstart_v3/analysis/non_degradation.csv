@@ -1,0 +1,7 @@
+scenario,wind_speed,wind_dir_relative,primary,baseline,n_pairs,primary_sr,baseline_sr,sr_diff,margin,pass_non_degradation
+1,0.0,calm,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True
+1,2.0,cross_left,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True
+1,2.0,cross_right,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True
+2,0.0,calm,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True
+2,2.0,cross_left,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True
+2,2.0,cross_right,wind_risk_adaptive,wind_aware_event,1,1,1,0,-0.05,True

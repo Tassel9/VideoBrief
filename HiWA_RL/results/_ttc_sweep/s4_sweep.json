@@ -1,0 +1,786 @@
+{
+  "rows": [
+    {
+      "cfg": "distance",
+      "pair": 0,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 216,
+      "fail": 1
+    },
+    {
+      "cfg": "distance",
+      "pair": 0,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 217,
+      "fail": 0
+    },
+    {
+      "cfg": "distance",
+      "pair": 0,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 216,
+      "fail": 0
+    },
+    {
+      "cfg": "distance",
+      "pair": 1,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 262,
+      "fail": 1
+    },
+    {
+      "cfg": "distance",
+      "pair": 1,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 258,
+      "fail": 2
+    },
+    {
+      "cfg": "distance",
+      "pair": 1,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 263,
+      "fail": 3
+    },
+    {
+      "cfg": "distance",
+      "pair": 2,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 213,
+      "fail": 2
+    },
+    {
+      "cfg": "distance",
+      "pair": 2,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 214,
+      "fail": 2
+    },
+    {
+      "cfg": "distance",
+      "pair": 2,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 214,
+      "fail": 3
+    },
+    {
+      "cfg": "distance",
+      "pair": 3,
+      "seed": 42,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "distance",
+      "pair": 3,
+      "seed": 123,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "distance",
+      "pair": 3,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 315,
+      "fail": 8
+    },
+    {
+      "cfg": "distance",
+      "pair": 4,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 2
+    },
+    {
+      "cfg": "distance",
+      "pair": 4,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 6
+    },
+    {
+      "cfg": "distance",
+      "pair": 4,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 6
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 0,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 216,
+      "fail": 1
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 0,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 217,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 0,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 216,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 1,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 262,
+      "fail": 1
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 1,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 258,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 1,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 263,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 2,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 213,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 2,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 214,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 2,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 214,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 3,
+      "seed": 42,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 3,
+      "seed": 123,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 3,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 315,
+      "fail": 8
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 4,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 4,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 6
+    },
+    {
+      "cfg": "ttc_s25",
+      "pair": 4,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 6
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 0,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 0,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 221,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 0,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 1,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 368,
+      "fail": 4
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 1,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 258,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 1,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 263,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 2,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 223,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 2,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 225,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 2,
+      "seed": 456,
+      "arrived": false,
+      "collision": true,
+      "trig": 10,
+      "steps": 159,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 3,
+      "seed": 42,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 3,
+      "seed": 123,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 3,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 317,
+      "fail": 9
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 4,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 222,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 4,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 223,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s20",
+      "pair": 4,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 223,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 0,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 8,
+      "steps": 221,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 0,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 8,
+      "steps": 222,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 0,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 8,
+      "steps": 221,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 1,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 0,
+      "steps": 197,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 1,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 0,
+      "steps": 197,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 1,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 355,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 2,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 229,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 2,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 232,
+      "fail": 2
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 2,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 230,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 3,
+      "seed": 42,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 3,
+      "seed": 123,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 3,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 196,
+      "fail": 10
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 4,
+      "seed": 42,
+      "arrived": false,
+      "collision": true,
+      "trig": 6,
+      "steps": 26,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 4,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 224,
+      "fail": 4
+    },
+    {
+      "cfg": "ttc_s15",
+      "pair": 4,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 223,
+      "fail": 1
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 0,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 5,
+      "steps": 220,
+      "fail": 1
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 0,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 4,
+      "steps": 222,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 0,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 5,
+      "steps": 221,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 1,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 0,
+      "steps": 197,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 1,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 0,
+      "steps": 197,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 1,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 0,
+      "steps": 197,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 2,
+      "seed": 42,
+      "arrived": false,
+      "collision": true,
+      "trig": 10,
+      "steps": 47,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 2,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 240,
+      "fail": 5
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 2,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 240,
+      "fail": 4
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 3,
+      "seed": 42,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 3,
+      "seed": 123,
+      "arrived": false,
+      "collision": false,
+      "trig": 0,
+      "steps": 0,
+      "fail": 0
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 3,
+      "seed": 456,
+      "arrived": false,
+      "collision": true,
+      "trig": 8,
+      "steps": 283,
+      "fail": 7
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 4,
+      "seed": 42,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 220,
+      "fail": 7
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 4,
+      "seed": 123,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 228,
+      "fail": 3
+    },
+    {
+      "cfg": "ttc_s10",
+      "pair": 4,
+      "seed": 456,
+      "arrived": true,
+      "collision": false,
+      "trig": 10,
+      "steps": 226,
+      "fail": 2
+    }
+  ],
+  "summary": {
+    "distance": [
+      86.66666666666667,
+      8.666666666666666,
+      0,
+      2.4
+    ],
+    "ttc_s25": [
+      86.66666666666667,
+      8.666666666666666,
+      0,
+      2.4
+    ],
+    "ttc_s20": [
+      80.0,
+      8.666666666666666,
+      1,
+      2.066666666666667
+    ],
+    "ttc_s15": [
+      80.0,
+      6.666666666666667,
+      1,
+      1.8666666666666667
+    ],
+    "ttc_s10": [
+      73.33333333333333,
+      5.466666666666667,
+      2,
+      2.1333333333333333
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Method & Scenario & SR(\%) & $L$(m) & $H_{sum}$ & Smooth & YawAcc($^\circ$) & PitchAcc($^\circ$) & MaxTurn($^\circ$) & MinClear(m) & Time(ms) \\
+\midrule
+TAP (Event-Trigger) & S3 & 100.0 & 657.6 & 4424 & 0.0001 & 0.04 & 0.02 & 4.4 & 5.8 & 3374.3 \\
+TAP (Periodic Replan) & S3 & 100.0 & 648.0 & 4041 & 0.0017 & 0.03 & 0.69 & 17.6 & 6.5 & 11551.8 \\
+Flat ASAC & S3 & 100.0 & 821.9 & 4247 & 0.0218 & 3.58 & 3.30 & 93.4 & 5.9 & 1276.3 \\
+APF & S3 & 0.0 & --- & --- & --- & --- & --- & --- & --- & 19.7 \\
+RRT* & S3 & 100.0 & 776.5 & 3456 & 0.0049 & 3.42 & 0.86 & 19.2 & 5.4 & 14777.7 \\
+A*-3D & S3 & 100.0 & 649.3 & 3472 & 0.0258 & 18.94 & 0.41 & 22.2 & 7.7 & 49705.2 \\
+\bottomrule
+\end{tabular}

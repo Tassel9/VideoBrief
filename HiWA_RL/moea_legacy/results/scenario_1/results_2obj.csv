@@ -1,0 +1,2 @@
+scenario,num_obj,config,seed_idx,hv,sp,n_solutions,time,median_turn_angle,median_clearance,median_smoothness
+1,2,A: Pure MOEA,0,70478.981997,7.049478,45,190.49,14.91,2.40,0.00

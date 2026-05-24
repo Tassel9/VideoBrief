@@ -1,0 +1,1919 @@
+# Patent Evidence Paired Significance
+
+## Wilcoxon Continuous Metrics
+
+### etc_aware | S3
+- wd=0, ws=0.0, SR: n=8, p=0.03125, median_delta=0.9, better=A
+- wd=0, ws=0.0, collision_rate: n=8, p=0.03125, median_delta=-0.9, better=A
+- wd=0, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1675, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.03711, median_delta=-2854, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=-1581, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=0.03711, median_delta=-47, better=A
+- wd=0, ws=2.0, SR: n=9, p=0.007812, median_delta=1, better=A
+- wd=0, ws=2.0, collision_rate: n=8, p=0.02344, median_delta=-0.8, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1578, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.08398, median_delta=-1505, better=tie
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.4922, median_delta=-757.9, better=tie
+- wd=0, ws=2.0, trigger_count: n=9, p=0.1289, median_delta=-34.5, better=tie
+- wd=0, ws=4.0, SR: n=9, p=0.003906, median_delta=0.9, better=A
+- wd=0, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.6, better=A
+- wd=0, ws=4.0, replan_rate: n=9, p=0.1289, median_delta=-0.1591, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=9, p=0.01953, median_delta=-2363, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.2324, median_delta=-1676, better=tie
+- wd=0, ws=4.0, trigger_count: n=9, p=0.03906, median_delta=-47.7, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=8, p=0.2109, median_delta=-0.2, better=tie
+- wd=0, ws=6.0, replan_rate: n=8, p=0.007812, median_delta=-0.1933, better=A
+- wd=0, ws=6.0, replan_time_ms: n=8, p=0.007812, median_delta=-5885, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.1309, median_delta=1.275e+04, better=tie
+- wd=0, ws=6.0, trigger_count: n=8, p=0.007812, median_delta=-141.4, better=A
+- wd=90, ws=0.0, SR: n=8, p=0.03125, median_delta=0.9, better=A
+- wd=90, ws=0.0, collision_rate: n=8, p=0.03125, median_delta=-0.9, better=A
+- wd=90, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1675, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.04883, median_delta=-2637, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=-1574, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.03711, median_delta=-47, better=A
+- wd=90, ws=2.0, SR: n=8, p=0.007812, median_delta=0.8, better=A
+- wd=90, ws=2.0, collision_rate: n=6, p=0.09375, median_delta=-0.1, better=tie
+- wd=90, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1584, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=-9832, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.01367, median_delta=-8178, better=A
+- wd=90, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=-275.1, better=A
+- wd=90, ws=4.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=90, ws=4.0, collision_rate: n=5, p=0.0625, median_delta=-0.2, better=tie
+- wd=90, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1808, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=-7003, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.04883, median_delta=-5280, better=A
+- wd=90, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=-80.3, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=6, p=0.3125, median_delta=-0.2, better=tie
+- wd=90, ws=6.0, replan_rate: n=9, p=0.003906, median_delta=-0.197, better=A
+- wd=90, ws=6.0, replan_time_ms: n=9, p=0.003906, median_delta=-8189, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.1602, median_delta=1.226e+04, better=tie
+- wd=90, ws=6.0, trigger_count: n=9, p=0.003906, median_delta=-253.5, better=A
+- wd=180, ws=0.0, SR: n=8, p=0.03125, median_delta=0.9, better=A
+- wd=180, ws=0.0, collision_rate: n=8, p=0.03125, median_delta=-0.9, better=A
+- wd=180, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1675, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.03711, median_delta=-2638, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.2324, median_delta=-1571, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.03711, median_delta=-47, better=A
+- wd=180, ws=2.0, SR: n=8, p=0.007812, median_delta=0.8, better=A
+- wd=180, ws=2.0, collision_rate: n=8, p=0.007812, median_delta=-0.4, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1557, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.005859, median_delta=-6360, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.02734, median_delta=-5031, better=A
+- wd=180, ws=2.0, trigger_count: n=10, p=0.007812, median_delta=-258.8, better=A
+- wd=180, ws=4.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=180, ws=4.0, collision_rate: n=9, p=0.01172, median_delta=-0.6, better=A
+- wd=180, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1529, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.009766, median_delta=-4787, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.02734, median_delta=-3577, better=A
+- wd=180, ws=4.0, trigger_count: n=10, p=0.005859, median_delta=-184, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=5, p=0.0625, median_delta=-0.4, better=tie
+- wd=180, ws=6.0, replan_rate: n=8, p=0.007812, median_delta=-0.1951, better=A
+- wd=180, ws=6.0, replan_time_ms: n=8, p=0.007812, median_delta=-1195, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.1055, median_delta=1.985e+04, better=tie
+- wd=180, ws=6.0, trigger_count: n=8, p=0.007812, median_delta=-17.9, better=A
+- wd=270, ws=0.0, SR: n=8, p=0.03125, median_delta=0.9, better=A
+- wd=270, ws=0.0, collision_rate: n=8, p=0.03125, median_delta=-0.9, better=A
+- wd=270, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1675, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.03711, median_delta=-2596, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=-1542, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.03711, median_delta=-47, better=A
+- wd=270, ws=2.0, SR: n=7, p=0.01562, median_delta=0.8, better=A
+- wd=270, ws=2.0, collision_rate: n=7, p=0.01562, median_delta=-0.4, better=A
+- wd=270, ws=2.0, replan_rate: n=10, p=0.4316, median_delta=-0.1573, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.009766, median_delta=-2766, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.2324, median_delta=-847.4, better=tie
+- wd=270, ws=2.0, trigger_count: n=10, p=0.009766, median_delta=-22.4, better=A
+- wd=270, ws=4.0, SR: n=8, p=0.007812, median_delta=1, better=A
+- wd=270, ws=4.0, collision_rate: n=7, p=0.01562, median_delta=-0.5, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1708, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.003906, median_delta=-3625, better=A
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.1309, median_delta=-2794, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.003906, median_delta=-76, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=7, p=0.04688, median_delta=-0.3, better=A
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1972, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-5619, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.08398, median_delta=1.904e+04, better=tie
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-234.8, better=A
+
+### etc_aware | S4
+- wd=0, ws=0.0, SR: n=10, p=0.001953, median_delta=0.6, better=A
+- wd=0, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.6, better=A
+- wd=0, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.16, better=A
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=-3319, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-2595, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=-63.1, better=A
+- wd=0, ws=2.0, SR: n=9, p=0.003906, median_delta=0.6, better=A
+- wd=0, ws=2.0, collision_rate: n=9, p=0.003906, median_delta=-0.6, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.1055, median_delta=-0.1422, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=-2985, better=A
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.06445, median_delta=-2158, better=tie
+- wd=0, ws=2.0, trigger_count: n=10, p=0.009766, median_delta=-56.9, better=A
+- wd=0, ws=4.0, SR: n=10, p=0.001953, median_delta=0.8, better=A
+- wd=0, ws=4.0, collision_rate: n=10, p=0.001953, median_delta=-0.8, better=A
+- wd=0, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1547, better=A
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.003906, median_delta=-3209, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.5566, median_delta=-199.6, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=-37.5, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=6, p=0.03125, median_delta=-0.5, better=A
+- wd=0, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1777, better=A
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-1.013e+04, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=1, median_delta=-4076, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-153.4, better=A
+- wd=90, ws=0.0, SR: n=10, p=0.001953, median_delta=0.6, better=A
+- wd=90, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.6, better=A
+- wd=90, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.16, better=A
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=-3438, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.08398, median_delta=-2704, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=-63.1, better=A
+- wd=90, ws=2.0, SR: n=8, p=0.007812, median_delta=0.7, better=A
+- wd=90, ws=2.0, collision_rate: n=8, p=0.007812, median_delta=-0.6, better=A
+- wd=90, ws=2.0, replan_rate: n=10, p=0.02734, median_delta=-0.1145, better=A
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-3420, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.08398, median_delta=-3030, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-60.9, better=A
+- wd=90, ws=4.0, SR: n=9, p=0.003906, median_delta=0.7, better=A
+- wd=90, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.5, better=A
+- wd=90, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1228, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=-3430, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.003906, median_delta=-3602, better=A
+- wd=90, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=-53.4, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=7, p=0.01562, median_delta=-0.3, better=A
+- wd=90, ws=6.0, replan_rate: n=10, p=0.08398, median_delta=-0.09984, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-7021, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.01367, median_delta=1.157e+04, better=B
+- wd=90, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-54.6, better=A
+- wd=180, ws=0.0, SR: n=10, p=0.001953, median_delta=0.6, better=A
+- wd=180, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.6, better=A
+- wd=180, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.16, better=A
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=-3457, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-2694, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=-63.1, better=A
+- wd=180, ws=2.0, SR: n=10, p=0.001953, median_delta=0.9, better=A
+- wd=180, ws=2.0, collision_rate: n=10, p=0.001953, median_delta=-0.8, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1496, better=A
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.009766, median_delta=-3656, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.1934, median_delta=-1852, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=-67.5, better=A
+- wd=180, ws=4.0, SR: n=9, p=0.003906, median_delta=0.8, better=A
+- wd=180, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.7, better=A
+- wd=180, ws=4.0, replan_rate: n=9, p=0.003906, median_delta=-0.1632, better=A
+- wd=180, ws=4.0, replan_time_ms: n=9, p=0.003906, median_delta=-4751, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.01953, median_delta=-5550, better=A
+- wd=180, ws=4.0, trigger_count: n=9, p=0.003906, median_delta=-75.8, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=5, p=0.0625, median_delta=-0.5, better=tie
+- wd=180, ws=6.0, replan_rate: n=8, p=0.007812, median_delta=-0.1966, better=A
+- wd=180, ws=6.0, replan_time_ms: n=8, p=0.007812, median_delta=-8773, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.009766, median_delta=1.747e+04, better=B
+- wd=180, ws=6.0, trigger_count: n=8, p=0.007812, median_delta=-55.1, better=A
+- wd=270, ws=0.0, SR: n=10, p=0.001953, median_delta=0.6, better=A
+- wd=270, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.6, better=A
+- wd=270, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.16, better=A
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-3428, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-3150, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=-63.1, better=A
+- wd=270, ws=2.0, SR: n=9, p=0.003906, median_delta=0.9, better=A
+- wd=270, ws=2.0, collision_rate: n=9, p=0.007812, median_delta=-0.8, better=A
+- wd=270, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1684, better=A
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=-4279, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.06445, median_delta=-1680, better=tie
+- wd=270, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=-56.7, better=A
+- wd=270, ws=4.0, SR: n=9, p=0.003906, median_delta=0.8, better=A
+- wd=270, ws=4.0, collision_rate: n=9, p=0.003906, median_delta=-0.7, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1712, better=A
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=-3455, better=A
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.1602, median_delta=-1674, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=-46, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=7, p=0.04688, median_delta=-0.4, better=A
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1966, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-6692, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.375, median_delta=5871, better=tie
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-160.6, better=A
+
+### etc_blind | S3
+- wd=0, ws=0.0, SR: n=6, p=0.03125, median_delta=0.4, better=A
+- wd=0, ws=0.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=0, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1583, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.01367, median_delta=-1763, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.4316, median_delta=-800.3, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=0.02734, median_delta=-45.8, better=A
+- wd=0, ws=2.0, SR: n=8, p=0.007812, median_delta=1, better=A
+- wd=0, ws=2.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1622, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.01953, median_delta=-3004, better=A
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.375, median_delta=-1446, better=tie
+- wd=0, ws=2.0, trigger_count: n=10, p=0.02734, median_delta=-36.3, better=A
+- wd=0, ws=4.0, SR: n=8, p=0.007812, median_delta=0.6, better=A
+- wd=0, ws=4.0, collision_rate: n=7, p=0.01562, median_delta=-0.5, better=A
+- wd=0, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.154, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.01367, median_delta=-2226, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=-419.8, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.02734, median_delta=-20.1, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=8, p=0.08594, median_delta=-0.3, better=tie
+- wd=0, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1965, better=A
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-8044, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.06445, median_delta=1.484e+04, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-302.7, better=A
+- wd=90, ws=0.0, SR: n=6, p=0.03125, median_delta=0.4, better=A
+- wd=90, ws=0.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=90, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1583, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.01367, median_delta=-1753, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.625, median_delta=-798.7, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.02734, median_delta=-45.8, better=A
+- wd=90, ws=2.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=90, ws=2.0, collision_rate: n=7, p=0.01562, median_delta=-0.5, better=A
+- wd=90, ws=2.0, replan_rate: n=10, p=0.1309, median_delta=-0.1688, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.009766, median_delta=-3232, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.2324, median_delta=-1642, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.01367, median_delta=-43.2, better=A
+- wd=90, ws=4.0, SR: n=9, p=0.003906, median_delta=0.9, better=A
+- wd=90, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.4, better=A
+- wd=90, ws=4.0, replan_rate: n=10, p=0.1309, median_delta=-0.1701, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.009766, median_delta=-4127, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.04883, median_delta=-2809, better=A
+- wd=90, ws=4.0, trigger_count: n=10, p=0.01367, median_delta=-51.4, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=6, p=0.03125, median_delta=-0.8, better=A
+- wd=90, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1924, better=A
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-4063, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.005859, median_delta=1.612e+04, better=B
+- wd=90, ws=6.0, trigger_count: n=10, p=0.005859, median_delta=-40.8, better=A
+- wd=180, ws=0.0, SR: n=6, p=0.03125, median_delta=0.4, better=A
+- wd=180, ws=0.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=180, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1583, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.01367, median_delta=-1753, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.625, median_delta=-802.4, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.02734, median_delta=-45.8, better=A
+- wd=180, ws=2.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=180, ws=2.0, collision_rate: n=8, p=0.007812, median_delta=-0.8, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1487, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.01367, median_delta=-3383, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.2754, median_delta=-1216, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.01953, median_delta=-124.2, better=A
+- wd=180, ws=4.0, SR: n=9, p=0.003906, median_delta=0.7, better=A
+- wd=180, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.6, better=A
+- wd=180, ws=4.0, replan_rate: n=10, p=0.1309, median_delta=-0.146, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.01953, median_delta=-2348, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.4316, median_delta=-110.3, better=tie
+- wd=180, ws=4.0, trigger_count: n=10, p=0.01953, median_delta=-18, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=7, p=0.01562, median_delta=-0.7, better=A
+- wd=180, ws=6.0, replan_rate: n=10, p=0.08398, median_delta=-0.1912, better=tie
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.005859, median_delta=-2966, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.001953, median_delta=1.417e+04, better=B
+- wd=180, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-31.1, better=A
+- wd=270, ws=0.0, SR: n=6, p=0.03125, median_delta=0.4, better=A
+- wd=270, ws=0.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=270, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1583, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.01367, median_delta=-1777, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.5566, median_delta=-798.6, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.02734, median_delta=-45.8, better=A
+- wd=270, ws=2.0, SR: n=8, p=0.007812, median_delta=1, better=A
+- wd=270, ws=2.0, collision_rate: n=6, p=0.03125, median_delta=-0.3, better=A
+- wd=270, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1592, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.01367, median_delta=-2750, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.3223, median_delta=-1863, better=tie
+- wd=270, ws=2.0, trigger_count: n=10, p=0.01953, median_delta=-43.4, better=A
+- wd=270, ws=4.0, SR: n=8, p=0.007812, median_delta=0.7, better=A
+- wd=270, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.7, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1335, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.01953, median_delta=-2016, better=A
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.625, median_delta=167.5, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.03711, median_delta=-13.7, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=5, p=0.125, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1952, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-7138, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.375, median_delta=6857, better=tie
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-349.4, better=A
+
+### etc_blind | S4
+- wd=0, ws=0.0, SR: n=10, p=0.001953, median_delta=0.4, better=A
+- wd=0, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.4, better=A
+- wd=0, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=-0.1564, better=A
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-3235, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.04883, median_delta=-3200, better=A
+- wd=0, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-58.8, better=A
+- wd=0, ws=2.0, SR: n=10, p=0.001953, median_delta=0.8, better=A
+- wd=0, ws=2.0, collision_rate: n=8, p=0.007812, median_delta=-0.5, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1665, better=A
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-3836, better=A
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.1602, median_delta=-1851, better=tie
+- wd=0, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-68.3, better=A
+- wd=0, ws=4.0, SR: n=9, p=0.003906, median_delta=0.8, better=A
+- wd=0, ws=4.0, collision_rate: n=9, p=0.003906, median_delta=-0.6, better=A
+- wd=0, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1718, better=A
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.003906, median_delta=-2232, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.5566, median_delta=-472.6, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.003906, median_delta=-40.2, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=7, p=0.04688, median_delta=-0.6, better=A
+- wd=0, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1961, better=A
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-1.131e+04, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.4922, median_delta=7918, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-127.9, better=A
+- wd=90, ws=0.0, SR: n=10, p=0.001953, median_delta=0.4, better=A
+- wd=90, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.4, better=A
+- wd=90, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=-0.1564, better=A
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-3187, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-3406, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-58.8, better=A
+- wd=90, ws=2.0, SR: n=10, p=0.009766, median_delta=0.9, better=A
+- wd=90, ws=2.0, collision_rate: n=10, p=0.02148, median_delta=-0.7, better=A
+- wd=90, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1503, better=A
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-1994, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.2754, median_delta=-337.2, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-69, better=A
+- wd=90, ws=4.0, SR: n=9, p=0.01562, median_delta=0.6, better=A
+- wd=90, ws=4.0, collision_rate: n=7, p=0.04688, median_delta=-0.2, better=A
+- wd=90, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1404, better=A
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=-2165, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.1055, median_delta=-2344, better=tie
+- wd=90, ws=4.0, trigger_count: n=10, p=0.003906, median_delta=-58.5, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=6, p=0.03125, median_delta=-0.4, better=A
+- wd=90, ws=6.0, replan_rate: n=10, p=0.08398, median_delta=-0.1951, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-7462, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.01953, median_delta=1.677e+04, better=B
+- wd=90, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-94.5, better=A
+- wd=180, ws=0.0, SR: n=10, p=0.001953, median_delta=0.4, better=A
+- wd=180, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.4, better=A
+- wd=180, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=-0.1564, better=A
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-3300, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-3410, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-58.8, better=A
+- wd=180, ws=2.0, SR: n=10, p=0.001953, median_delta=0.7, better=A
+- wd=180, ws=2.0, collision_rate: n=10, p=0.001953, median_delta=-0.5, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1331, better=A
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-2198, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.1309, median_delta=-1643, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-71, better=A
+- wd=180, ws=4.0, SR: n=9, p=0.003906, median_delta=0.9, better=A
+- wd=180, ws=4.0, collision_rate: n=8, p=0.01562, median_delta=-0.8, better=A
+- wd=180, ws=4.0, replan_rate: n=10, p=0.005859, median_delta=-0.1419, better=A
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.02734, median_delta=-3695, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.06445, median_delta=-1.064e+04, better=tie
+- wd=180, ws=4.0, trigger_count: n=10, p=0.009766, median_delta=-110, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=7, p=0.01562, median_delta=-0.8, better=A
+- wd=180, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1964, better=A
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.005859, median_delta=-6830, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.001953, median_delta=2.139e+04, better=B
+- wd=180, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-48.8, better=A
+- wd=270, ws=0.0, SR: n=10, p=0.001953, median_delta=0.4, better=A
+- wd=270, ws=0.0, collision_rate: n=10, p=0.001953, median_delta=-0.4, better=A
+- wd=270, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=-0.1564, better=A
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-2891, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-3389, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-58.8, better=A
+- wd=270, ws=2.0, SR: n=9, p=0.003906, median_delta=0.7, better=A
+- wd=270, ws=2.0, collision_rate: n=8, p=0.007812, median_delta=-0.4, better=A
+- wd=270, ws=2.0, replan_rate: n=10, p=0.003906, median_delta=-0.1565, better=A
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-4004, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.03711, median_delta=-4211, better=A
+- wd=270, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-72.8, better=A
+- wd=270, ws=4.0, SR: n=9, p=0.003906, median_delta=0.7, better=A
+- wd=270, ws=4.0, collision_rate: n=9, p=0.003906, median_delta=-0.6, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.005859, median_delta=-0.1563, better=A
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.009766, median_delta=-4427, better=A
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.08398, median_delta=-2537, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.005859, median_delta=-46.3, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=6, p=0.03125, median_delta=-0.5, better=A
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1964, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-8242, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.03711, median_delta=2.045e+04, better=B
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-107.4, better=A
+
+### full_combo | S3
+- wd=0, ws=0.0, SR: n=8, p=0.1016, median_delta=0.7, better=tie
+- wd=0, ws=0.0, collision_rate: n=7, p=0.07812, median_delta=-0.4, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1487, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.02734, median_delta=-1936, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.7695, median_delta=24.02, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=0.01953, median_delta=-41.8, better=A
+- wd=0, ws=2.0, SR: n=9, p=0.007812, median_delta=1, better=A
+- wd=0, ws=2.0, collision_rate: n=8, p=0.03125, median_delta=-0.4, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1578, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.01953, median_delta=-3382, better=A
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.375, median_delta=-213.4, better=tie
+- wd=0, ws=2.0, trigger_count: n=10, p=0.01953, median_delta=-37.1, better=A
+- wd=0, ws=4.0, SR: n=9, p=0.01562, median_delta=0.9, better=A
+- wd=0, ws=4.0, collision_rate: n=7, p=0.01562, median_delta=-0.6, better=A
+- wd=0, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1696, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.009766, median_delta=-2405, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=1, median_delta=-789.4, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.03711, median_delta=-22.5, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=9, p=0.04688, median_delta=-0.7, better=A
+- wd=0, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.196, better=A
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-8040, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.1934, median_delta=7347, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-303.7, better=A
+- wd=90, ws=0.0, SR: n=8, p=0.1016, median_delta=0.7, better=tie
+- wd=90, ws=0.0, collision_rate: n=7, p=0.07812, median_delta=-0.4, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1487, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.02734, median_delta=-1908, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=26.69, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.01953, median_delta=-41.8, better=A
+- wd=90, ws=2.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=90, ws=2.0, collision_rate: n=10, p=0.03516, median_delta=-0.5, better=A
+- wd=90, ws=2.0, replan_rate: n=10, p=0.1602, median_delta=-0.156, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.01367, median_delta=-3067, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.5566, median_delta=-305.5, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.01562, median_delta=-41.2, better=A
+- wd=90, ws=4.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=90, ws=4.0, collision_rate: n=8, p=0.01562, median_delta=-0.5, better=A
+- wd=90, ws=4.0, replan_rate: n=10, p=0.1602, median_delta=-0.1771, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.01367, median_delta=-4032, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.1934, median_delta=-1438, better=tie
+- wd=90, ws=4.0, trigger_count: n=10, p=0.01367, median_delta=-49.4, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=6, p=0.03125, median_delta=-0.8, better=A
+- wd=90, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1923, better=A
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.005859, median_delta=-4071, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.009766, median_delta=2.234e+04, better=B
+- wd=90, ws=6.0, trigger_count: n=10, p=0.005859, median_delta=-40.8, better=A
+- wd=180, ws=0.0, SR: n=8, p=0.1016, median_delta=0.7, better=tie
+- wd=180, ws=0.0, collision_rate: n=7, p=0.07812, median_delta=-0.4, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1487, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.02734, median_delta=-1912, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.8457, median_delta=25.14, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.01953, median_delta=-41.8, better=A
+- wd=180, ws=2.0, SR: n=9, p=0.003906, median_delta=0.9, better=A
+- wd=180, ws=2.0, collision_rate: n=7, p=0.01562, median_delta=-0.7, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.08398, median_delta=-0.1205, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.02734, median_delta=-3385, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.5566, median_delta=-565.4, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.01953, median_delta=-123.2, better=A
+- wd=180, ws=4.0, SR: n=9, p=0.003906, median_delta=1, better=A
+- wd=180, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.7, better=A
+- wd=180, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1357, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.01953, median_delta=-2172, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.5566, median_delta=-42.32, better=tie
+- wd=180, ws=4.0, trigger_count: n=10, p=0.01953, median_delta=-16, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=8, p=0.007812, median_delta=-1, better=A
+- wd=180, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1931, better=A
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-2922, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.009766, median_delta=1.578e+04, better=B
+- wd=180, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-33.3, better=A
+- wd=270, ws=0.0, SR: n=8, p=0.1016, median_delta=0.7, better=tie
+- wd=270, ws=0.0, collision_rate: n=7, p=0.07812, median_delta=-0.4, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=-0.1487, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.02734, median_delta=-1932, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=22.17, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.01953, median_delta=-41.8, better=A
+- wd=270, ws=2.0, SR: n=7, p=0.01562, median_delta=0.8, better=A
+- wd=270, ws=2.0, collision_rate: n=5, p=0.0625, median_delta=-0.1, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.4316, median_delta=-0.151, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.009766, median_delta=-2859, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.1309, median_delta=-1487, better=tie
+- wd=270, ws=2.0, trigger_count: n=10, p=0.009766, median_delta=-45, better=A
+- wd=270, ws=4.0, SR: n=8, p=0.007812, median_delta=1, better=A
+- wd=270, ws=4.0, collision_rate: n=7, p=0.01562, median_delta=-0.7, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1493, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.08398, median_delta=-1739, better=tie
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.6953, median_delta=-12.06, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.04883, median_delta=-11.7, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=6, p=0.09375, median_delta=-0.1, better=tie
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1942, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-7197, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.4316, median_delta=1.65e+04, better=tie
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-349.4, better=A
+
+### full_combo | S4
+- wd=0, ws=0.0, SR: n=9, p=0.01172, median_delta=0.6, better=A
+- wd=0, ws=0.0, collision_rate: n=10, p=0.009766, median_delta=-0.5, better=A
+- wd=0, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.1489, better=A
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.003906, median_delta=-3472, better=A
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-3149, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-59, better=A
+- wd=0, ws=2.0, SR: n=9, p=0.01172, median_delta=0.6, better=A
+- wd=0, ws=2.0, collision_rate: n=7, p=0.01562, median_delta=-0.4, better=A
+- wd=0, ws=2.0, replan_rate: n=10, p=0.03711, median_delta=-0.1512, better=A
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-3952, better=A
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.01953, median_delta=-2224, better=A
+- wd=0, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-67.3, better=A
+- wd=0, ws=4.0, SR: n=10, p=0.001953, median_delta=0.8, better=A
+- wd=0, ws=4.0, collision_rate: n=10, p=0.001953, median_delta=-0.7, better=A
+- wd=0, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1691, better=A
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.003906, median_delta=-2239, better=A
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.625, median_delta=36.12, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.003906, median_delta=-41.1, better=A
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=10, p=0.003906, median_delta=-0.8, better=A
+- wd=0, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1972, better=A
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-1.128e+04, better=A
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=1.43e+04, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-127.9, better=A
+- wd=90, ws=0.0, SR: n=9, p=0.01172, median_delta=0.6, better=A
+- wd=90, ws=0.0, collision_rate: n=10, p=0.009766, median_delta=-0.5, better=A
+- wd=90, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.1489, better=A
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.005859, median_delta=-3332, better=A
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-2364, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-59, better=A
+- wd=90, ws=2.0, SR: n=9, p=0.01562, median_delta=0.7, better=A
+- wd=90, ws=2.0, collision_rate: n=9, p=0.01562, median_delta=-0.7, better=A
+- wd=90, ws=2.0, replan_rate: n=10, p=0.01953, median_delta=-0.1533, better=A
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-2440, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.1934, median_delta=-244.1, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=-70, better=A
+- wd=90, ws=4.0, SR: n=8, p=0.007812, median_delta=0.7, better=A
+- wd=90, ws=4.0, collision_rate: n=8, p=0.007812, median_delta=-0.5, better=A
+- wd=90, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.1632, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.005859, median_delta=-2664, better=A
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.06445, median_delta=-3389, better=tie
+- wd=90, ws=4.0, trigger_count: n=10, p=0.003906, median_delta=-60.8, better=A
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=8, p=0.007812, median_delta=-0.7, better=A
+- wd=90, ws=6.0, replan_rate: n=10, p=0.08398, median_delta=-0.1905, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.003906, median_delta=-7462, better=A
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.1602, median_delta=4065, better=tie
+- wd=90, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-94.4, better=A
+- wd=180, ws=0.0, SR: n=9, p=0.01172, median_delta=0.6, better=A
+- wd=180, ws=0.0, collision_rate: n=10, p=0.009766, median_delta=-0.5, better=A
+- wd=180, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.1489, better=A
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.005859, median_delta=-3509, better=A
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.06445, median_delta=-2444, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-59, better=A
+- wd=180, ws=2.0, SR: n=10, p=0.001953, median_delta=0.9, better=A
+- wd=180, ws=2.0, collision_rate: n=10, p=0.001953, median_delta=-0.8, better=A
+- wd=180, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1481, better=A
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.003906, median_delta=-2639, better=A
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.2324, median_delta=-2232, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-71, better=A
+- wd=180, ws=4.0, SR: n=8, p=0.007812, median_delta=0.8, better=A
+- wd=180, ws=4.0, collision_rate: n=9, p=0.003906, median_delta=-0.8, better=A
+- wd=180, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1538, better=A
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.009766, median_delta=-4227, better=A
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.04883, median_delta=-1.314e+04, better=A
+- wd=180, ws=4.0, trigger_count: n=10, p=0.009766, median_delta=-109, better=A
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=7, p=0.01562, median_delta=-0.8, better=A
+- wd=180, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1961, better=A
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-6787, better=A
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.01367, median_delta=2.318e+04, better=B
+- wd=180, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-51.6, better=A
+- wd=270, ws=0.0, SR: n=9, p=0.01172, median_delta=0.6, better=A
+- wd=270, ws=0.0, collision_rate: n=10, p=0.009766, median_delta=-0.5, better=A
+- wd=270, ws=0.0, replan_rate: n=10, p=0.003906, median_delta=-0.1489, better=A
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.005859, median_delta=-3010, better=A
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.08398, median_delta=-2349, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=0.003906, median_delta=-59, better=A
+- wd=270, ws=2.0, SR: n=10, p=0.003906, median_delta=1, better=A
+- wd=270, ws=2.0, collision_rate: n=9, p=0.003906, median_delta=-0.6, better=A
+- wd=270, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=-0.1638, better=A
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.005859, median_delta=-3756, better=A
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.1309, median_delta=-3564, better=tie
+- wd=270, ws=2.0, trigger_count: n=10, p=0.003906, median_delta=-72.6, better=A
+- wd=270, ws=4.0, SR: n=9, p=0.003906, median_delta=0.8, better=A
+- wd=270, ws=4.0, collision_rate: n=9, p=0.003906, median_delta=-0.7, better=A
+- wd=270, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=-0.1778, better=A
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.003906, median_delta=-4719, better=A
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.1055, median_delta=-1518, better=tie
+- wd=270, ws=4.0, trigger_count: n=9, p=0.003906, median_delta=-45.3, better=A
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=7, p=0.01562, median_delta=-0.5, better=A
+- wd=270, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.1972, better=A
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.001953, median_delta=-9219, better=A
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.02734, median_delta=1.576e+04, better=B
+- wd=270, ws=6.0, trigger_count: n=10, p=0.001953, median_delta=-106.9, better=A
+
+### hierarchy_trigger | S3
+- wd=0, ws=0.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.0213, better=B
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=784.3, better=B
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2018, better=B
+- wd=0, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=9.2, better=B
+- wd=0, ws=2.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.01848, better=B
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=742.4, better=B
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2208, better=B
+- wd=0, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=8.4, better=B
+- wd=0, ws=4.0, SR: n=5, p=1, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=5, p=0.8125, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.02509, better=B
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=456.5, better=B
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=1935, better=B
+- wd=0, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=6.7, better=B
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_rate: n=6, p=0.03125, median_delta=0.00024, better=B
+- wd=0, ws=6.0, replan_time_ms: n=6, p=0.03125, median_delta=17.22, better=B
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.08398, median_delta=1.465e+04, better=tie
+- wd=0, ws=6.0, trigger_count: n=6, p=0.03125, median_delta=1.2, better=B
+- wd=90, ws=0.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.0213, better=B
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=786, better=B
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2014, better=B
+- wd=90, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=9.2, better=B
+- wd=90, ws=2.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, replan_rate: n=9, p=0.003906, median_delta=0.01819, better=B
+- wd=90, ws=2.0, replan_time_ms: n=9, p=0.003906, median_delta=645.3, better=B
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2195, better=B
+- wd=90, ws=2.0, trigger_count: n=9, p=0.003906, median_delta=8, better=B
+- wd=90, ws=4.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=4.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.01432, better=B
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=649.2, better=B
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=2303, better=B
+- wd=90, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=7.7, better=B
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_rate: n=6, p=0.03125, median_delta=0.0006, better=B
+- wd=90, ws=6.0, replan_time_ms: n=6, p=0.03125, median_delta=26.22, better=B
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.001953, median_delta=1.793e+04, better=B
+- wd=90, ws=6.0, trigger_count: n=6, p=0.03125, median_delta=3, better=B
+- wd=180, ws=0.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.0213, better=B
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=740, better=B
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2147, better=B
+- wd=180, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=9.2, better=B
+- wd=180, ws=2.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.02332, better=B
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=847.4, better=B
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2101, better=B
+- wd=180, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=8.9, better=B
+- wd=180, ws=4.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.0255, better=B
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=792, better=B
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=1956, better=B
+- wd=180, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=7.4, better=B
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=7, p=0.01562, median_delta=0.00102, better=B
+- wd=180, ws=6.0, replan_time_ms: n=7, p=0.01562, median_delta=85.32, better=B
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.2324, median_delta=1.248e+04, better=tie
+- wd=180, ws=6.0, trigger_count: n=7, p=0.01562, median_delta=3.4, better=B
+- wd=270, ws=0.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.0213, better=B
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=773.7, better=B
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2115, better=B
+- wd=270, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=9.2, better=B
+- wd=270, ws=2.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.02327, better=B
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=879.7, better=B
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=1914, better=B
+- wd=270, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=8.2, better=B
+- wd=270, ws=4.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.02807, better=B
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=912, better=B
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=1832, better=B
+- wd=270, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=8.8, better=B
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=7, p=0.01562, median_delta=0.00096, better=B
+- wd=270, ws=6.0, replan_time_ms: n=7, p=0.01562, median_delta=133.6, better=B
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.4316, median_delta=1.509e+04, better=tie
+- wd=270, ws=6.0, trigger_count: n=7, p=0.01562, median_delta=4.8, better=B
+
+### hierarchy_trigger | S4
+- wd=0, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.03022, better=B
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=1305, better=B
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2446, better=B
+- wd=0, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=0, ws=2.0, SR: n=7, p=0.9531, median_delta=-0.1, better=tie
+- wd=0, ws=2.0, collision_rate: n=7, p=0.875, median_delta=0.1, better=tie
+- wd=0, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.02832, better=B
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=1314, better=B
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=3103, better=B
+- wd=0, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=0, ws=4.0, SR: n=5, p=0.8125, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=5, p=0.8125, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.02323, better=B
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=1218, better=B
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.005859, median_delta=3168, better=B
+- wd=0, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_rate: n=6, p=0.03125, median_delta=0.0007285, better=B
+- wd=0, ws=6.0, replan_time_ms: n=6, p=0.03125, median_delta=88.26, better=B
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.4922, median_delta=1.773e+04, better=tie
+- wd=0, ws=6.0, trigger_count: n=6, p=0.03125, median_delta=1.5, better=B
+- wd=90, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.03022, better=B
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=1161, better=B
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2380, better=B
+- wd=90, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=90, ws=2.0, SR: n=6, p=0.4062, median_delta=-0.1, better=tie
+- wd=90, ws=2.0, collision_rate: n=6, p=0.4688, median_delta=0.1, better=tie
+- wd=90, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.042, better=B
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=1173, better=B
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2218, better=B
+- wd=90, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=90, ws=4.0, SR: n=8, p=0.4453, median_delta=-0.2, better=tie
+- wd=90, ws=4.0, collision_rate: n=8, p=0.4766, median_delta=0.2, better=tie
+- wd=90, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.04269, better=B
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=1204, better=B
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.04883, median_delta=1775, better=B
+- wd=90, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_rate: n=5, p=0.0625, median_delta=0.000111, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=5, p=0.0625, median_delta=1.178, better=tie
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.4316, median_delta=1.314e+04, better=tie
+- wd=90, ws=6.0, trigger_count: n=5, p=0.0625, median_delta=0.2, better=tie
+- wd=180, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.03022, better=B
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=1254, better=B
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2612, better=B
+- wd=180, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=180, ws=2.0, SR: n=7, p=0.2188, median_delta=-0.2, better=tie
+- wd=180, ws=2.0, collision_rate: n=7, p=0.2188, median_delta=0.2, better=tie
+- wd=180, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.04038, better=B
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=1285, better=B
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2606, better=B
+- wd=180, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=180, ws=4.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.02812, better=B
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=1472, better=B
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=3106, better=B
+- wd=180, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=6, p=0.03125, median_delta=0.000979, better=B
+- wd=180, ws=6.0, replan_time_ms: n=6, p=0.03125, median_delta=88.9, better=B
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=1.727e+04, better=tie
+- wd=180, ws=6.0, trigger_count: n=6, p=0.03125, median_delta=4.7, better=B
+- wd=270, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.001953, median_delta=0.03022, better=B
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.001953, median_delta=1246, better=B
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.001953, median_delta=2979, better=B
+- wd=270, ws=0.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=270, ws=2.0, SR: n=5, p=0.75, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=5, p=0.5625, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.001953, median_delta=0.03037, better=B
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.001953, median_delta=1219, better=B
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.001953, median_delta=2747, better=B
+- wd=270, ws=2.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=270, ws=4.0, SR: n=8, p=0.2734, median_delta=-0.3, better=tie
+- wd=270, ws=4.0, collision_rate: n=8, p=0.2734, median_delta=0.3, better=tie
+- wd=270, ws=4.0, replan_rate: n=10, p=0.001953, median_delta=0.02515, better=B
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.001953, median_delta=1213, better=B
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.001953, median_delta=2579, better=B
+- wd=270, ws=4.0, trigger_count: n=10, p=0.001953, median_delta=10, better=B
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=6, p=0.03125, median_delta=0.0005145, better=B
+- wd=270, ws=6.0, replan_time_ms: n=6, p=0.03125, median_delta=103.4, better=B
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.4922, median_delta=1.63e+04, better=tie
+- wd=270, ws=6.0, trigger_count: n=6, p=0.03125, median_delta=1.5, better=B
+
+### wind_event | S3
+- wd=0, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.5566, median_delta=0.001546, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.1602, median_delta=103.5, better=tie
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.7695, median_delta=-94.9, better=tie
+- wd=0, ws=0.0, trigger_count: n=7, p=0.4688, median_delta=0, better=tie
+- wd=0, ws=2.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, replan_rate: n=10, p=0.9219, median_delta=-9.1e-05, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.4922, median_delta=60.23, better=tie
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.7695, median_delta=-26.69, better=tie
+- wd=0, ws=2.0, trigger_count: n=6, p=0.6875, median_delta=0, better=tie
+- wd=0, ws=4.0, SR: n=8, p=0.8047, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=6, p=0.6875, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=10, p=0.625, median_delta=-0.002956, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.9219, median_delta=-74.27, better=tie
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=281.1, better=tie
+- wd=0, ws=4.0, trigger_count: n=8, p=0.8438, median_delta=-0.1, better=tie
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_rate: n=5, p=0.625, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_time_ms: n=6, p=0.8438, median_delta=0, better=tie
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=38.05, better=tie
+- wd=0, ws=6.0, trigger_count: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.5566, median_delta=0.001546, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.1934, median_delta=95.85, better=tie
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.6953, median_delta=-72.44, better=tie
+- wd=90, ws=0.0, trigger_count: n=7, p=0.4688, median_delta=0, better=tie
+- wd=90, ws=2.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, replan_rate: n=9, p=0.4258, median_delta=0.0006205, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=9, p=0.1641, median_delta=96.52, better=tie
+- wd=90, ws=2.0, total_time_ms: n=10, p=1, median_delta=-16.92, better=tie
+- wd=90, ws=2.0, trigger_count: n=6, p=0.5625, median_delta=0, better=tie
+- wd=90, ws=4.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=4.0, collision_rate: n=5, p=0.75, median_delta=0, better=tie
+- wd=90, ws=4.0, replan_rate: n=8, p=0.9453, median_delta=0, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.02734, median_delta=241.5, better=B
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.01953, median_delta=730.9, better=B
+- wd=90, ws=4.0, trigger_count: n=7, p=0.375, median_delta=0.3, better=tie
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_rate: n=5, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=6, p=0.5625, median_delta=0, better=tie
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.2324, median_delta=3142, better=tie
+- wd=90, ws=6.0, trigger_count: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.5566, median_delta=0.001546, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.1934, median_delta=99.66, better=tie
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.6953, median_delta=-89.16, better=tie
+- wd=180, ws=0.0, trigger_count: n=7, p=0.4688, median_delta=0, better=tie
+- wd=180, ws=2.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, replan_rate: n=9, p=0.4258, median_delta=0.005513, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.2324, median_delta=101.9, better=tie
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.5566, median_delta=78.28, better=tie
+- wd=180, ws=2.0, trigger_count: n=6, p=0.1875, median_delta=0.2, better=tie
+- wd=180, ws=4.0, SR: n=7, p=0.2812, median_delta=0.2, better=tie
+- wd=180, ws=4.0, collision_rate: n=5, p=0.625, median_delta=0, better=tie
+- wd=180, ws=4.0, replan_rate: n=10, p=1, median_delta=0.007331, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.1602, median_delta=295.8, better=tie
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.08398, median_delta=687.5, better=tie
+- wd=180, ws=4.0, trigger_count: n=7, p=0.2969, median_delta=2.3, better=tie
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=6, p=0.2188, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_time_ms: n=7, p=0.2188, median_delta=-4.772, better=tie
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.5566, median_delta=375.4, better=tie
+- wd=180, ws=6.0, trigger_count: n=5, p=0.375, median_delta=0, better=tie
+- wd=270, ws=0.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.5566, median_delta=0.001546, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.1934, median_delta=102, better=tie
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.6953, median_delta=-96.83, better=tie
+- wd=270, ws=0.0, trigger_count: n=7, p=0.4688, median_delta=0, better=tie
+- wd=270, ws=2.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.4316, median_delta=0.004431, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=1, median_delta=-23.34, better=tie
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.4922, median_delta=-95.94, better=tie
+- wd=270, ws=2.0, trigger_count: n=6, p=0.8125, median_delta=0, better=tie
+- wd=270, ws=4.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, replan_rate: n=9, p=0.6523, median_delta=0.00135, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.625, median_delta=40.81, better=tie
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.1055, median_delta=348.6, better=tie
+- wd=270, ws=4.0, trigger_count: n=5, p=0.3125, median_delta=0, better=tie
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=1, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=6, p=0.8438, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_time_ms: n=7, p=0.8125, median_delta=0, better=tie
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.625, median_delta=27.38, better=tie
+- wd=270, ws=6.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+
+### wind_event | S4
+- wd=0, ws=0.0, SR: n=8, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, collision_rate: n=8, p=0.8516, median_delta=0.1, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.6953, median_delta=0.0003645, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.2754, median_delta=-269.8, better=tie
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.7695, median_delta=-322, better=tie
+- wd=0, ws=0.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, SR: n=9, p=0.1562, median_delta=-0.2, better=tie
+- wd=0, ws=2.0, collision_rate: n=7, p=0.3281, median_delta=0.1, better=tie
+- wd=0, ws=2.0, replan_rate: n=10, p=0.375, median_delta=0.00261, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.08398, median_delta=-432.2, better=tie
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.1309, median_delta=-848, better=tie
+- wd=0, ws=2.0, trigger_count: n=6, p=0.25, median_delta=0, better=tie
+- wd=0, ws=4.0, SR: n=7, p=0.8281, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=5, p=0.6875, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=10, p=0.9219, median_delta=2.5e-06, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=1, median_delta=-7.552, better=tie
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=121.3, better=tie
+- wd=0, ws=4.0, trigger_count: n=5, p=0.875, median_delta=0, better=tie
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_rate: n=4, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, replan_time_ms: n=6, p=0.8438, median_delta=0, better=tie
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.4316, median_delta=-3126, better=tie
+- wd=0, ws=6.0, trigger_count: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, SR: n=8, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, collision_rate: n=8, p=0.8516, median_delta=0.1, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.6953, median_delta=0.0003645, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.375, median_delta=-250.6, better=tie
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=-318, better=tie
+- wd=90, ws=0.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, SR: n=5, p=0.5, median_delta=0, better=tie
+- wd=90, ws=2.0, collision_rate: n=5, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, replan_rate: n=10, p=0.1934, median_delta=-0.00806, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.01953, median_delta=-272.7, better=A
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.2324, median_delta=-147.8, better=tie
+- wd=90, ws=2.0, trigger_count: n=6, p=0.03125, median_delta=-0.5, better=A
+- wd=90, ws=4.0, SR: n=8, p=0.8359, median_delta=0, better=tie
+- wd=90, ws=4.0, collision_rate: n=6, p=0.2188, median_delta=-0.1, better=tie
+- wd=90, ws=4.0, replan_rate: n=10, p=0.2324, median_delta=-0.01347, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.2324, median_delta=-344.3, better=tie
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.5566, median_delta=-524.4, better=tie
+- wd=90, ws=4.0, trigger_count: n=7, p=0.2344, median_delta=-2, better=tie
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_rate: n=5, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=5, p=0.8125, median_delta=0, better=tie
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.8457, median_delta=-3310, better=tie
+- wd=90, ws=6.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, SR: n=8, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, collision_rate: n=8, p=0.8516, median_delta=0.1, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.6953, median_delta=0.0003645, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.2754, median_delta=-255.8, better=tie
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=-330.1, better=tie
+- wd=180, ws=0.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, SR: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, collision_rate: n=6, p=0.1562, median_delta=-0.1, better=tie
+- wd=180, ws=2.0, replan_rate: n=10, p=0.375, median_delta=-0.006134, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.1602, median_delta=-193.6, better=tie
+- wd=180, ws=2.0, total_time_ms: n=10, p=1, median_delta=-57.76, better=tie
+- wd=180, ws=2.0, trigger_count: n=5, p=0.75, median_delta=0, better=tie
+- wd=180, ws=4.0, SR: n=8, p=0.6562, median_delta=-0.1, better=tie
+- wd=180, ws=4.0, collision_rate: n=7, p=1, median_delta=0.1, better=tie
+- wd=180, ws=4.0, replan_rate: n=10, p=0.7695, median_delta=0.003073, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.5566, median_delta=-65.15, better=tie
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=13.89, better=tie
+- wd=180, ws=4.0, trigger_count: n=5, p=0.5, median_delta=0, better=tie
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=5, p=0.4375, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_time_ms: n=6, p=0.6875, median_delta=0, better=tie
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=-400, better=tie
+- wd=180, ws=6.0, trigger_count: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, SR: n=8, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, collision_rate: n=8, p=0.8516, median_delta=0.1, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.6953, median_delta=0.0003645, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.3223, median_delta=-238.4, better=tie
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.7695, median_delta=-310.7, better=tie
+- wd=270, ws=0.0, trigger_count: n=5, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, SR: n=7, p=0.5781, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=6, p=0.4062, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.5566, median_delta=-0.00124, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.9219, median_delta=4.775, better=tie
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.6953, median_delta=389.5, better=tie
+- wd=270, ws=2.0, trigger_count: n=6, p=0.9062, median_delta=0, better=tie
+- wd=270, ws=4.0, SR: n=7, p=0.6719, median_delta=0, better=tie
+- wd=270, ws=4.0, collision_rate: n=7, p=0.1875, median_delta=-0.1, better=tie
+- wd=270, ws=4.0, replan_rate: n=10, p=0.08398, median_delta=-0.008123, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.2754, median_delta=-322, better=tie
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.9219, median_delta=63.04, better=tie
+- wd=270, ws=4.0, trigger_count: n=7, p=0.3594, median_delta=-0.7, better=tie
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=2, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=5, p=0.625, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_time_ms: n=6, p=0.4375, median_delta=0, better=tie
+- wd=270, ws=6.0, total_time_ms: n=10, p=1, median_delta=58.61, better=tie
+- wd=270, ws=6.0, trigger_count: n=4, p=1, median_delta=0, better=tie
+
+### wind_periodic | S3
+- wd=0, ws=0.0, SR: n=5, p=0.625, median_delta=0, better=tie
+- wd=0, ws=0.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=0.003155, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.2324, median_delta=95.71, better=tie
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=88.96, better=tie
+- wd=0, ws=0.0, trigger_count: n=9, p=1, median_delta=0.2, better=tie
+- wd=0, ws=2.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, replan_rate: n=9, p=0.3594, median_delta=-0.000883, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.5566, median_delta=111.9, better=tie
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.625, median_delta=49.88, better=tie
+- wd=0, ws=2.0, trigger_count: n=7, p=0.9375, median_delta=0, better=tie
+- wd=0, ws=4.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=9, p=0.1289, median_delta=-0.001881, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.6953, median_delta=13.37, better=tie
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.1602, median_delta=244.9, better=tie
+- wd=0, ws=4.0, trigger_count: n=8, p=0.4609, median_delta=1, better=tie
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=7, p=0.375, median_delta=-0.1, better=tie
+- wd=0, ws=6.0, replan_rate: n=10, p=0.3223, median_delta=-0.0005145, better=tie
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.6953, median_delta=-1145, better=tie
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=-1343, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.8457, median_delta=-17.1, better=tie
+- wd=90, ws=0.0, SR: n=5, p=0.625, median_delta=0, better=tie
+- wd=90, ws=0.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=0.003155, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.2324, median_delta=100.5, better=tie
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=95.87, better=tie
+- wd=90, ws=0.0, trigger_count: n=9, p=1, median_delta=0.2, better=tie
+- wd=90, ws=2.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, collision_rate: n=5, p=0.4375, median_delta=0, better=tie
+- wd=90, ws=2.0, replan_rate: n=10, p=0.5566, median_delta=0.000869, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.03711, median_delta=3888, better=B
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.03711, median_delta=4557, better=B
+- wd=90, ws=2.0, trigger_count: n=10, p=0.08398, median_delta=96.8, better=tie
+- wd=90, ws=4.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=4.0, collision_rate: n=6, p=0.5312, median_delta=0, better=tie
+- wd=90, ws=4.0, replan_rate: n=9, p=0.2031, median_delta=0.001399, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.04883, median_delta=2688, better=B
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.03711, median_delta=3501, better=B
+- wd=90, ws=4.0, trigger_count: n=9, p=0.05469, median_delta=17.8, better=tie
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=6, p=0.1562, median_delta=-0.1, better=tie
+- wd=90, ws=6.0, replan_rate: n=10, p=0.5566, median_delta=0.000281, better=tie
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.1602, median_delta=2732, better=tie
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.1934, median_delta=3135, better=tie
+- wd=90, ws=6.0, trigger_count: n=10, p=0.1055, median_delta=130.5, better=tie
+- wd=180, ws=0.0, SR: n=5, p=0.625, median_delta=0, better=tie
+- wd=180, ws=0.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=0.003155, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.2754, median_delta=93.15, better=tie
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=86.23, better=tie
+- wd=180, ws=0.0, trigger_count: n=9, p=1, median_delta=0.2, better=tie
+- wd=180, ws=2.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, replan_rate: n=10, p=0.06445, median_delta=0.003591, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.06445, median_delta=1800, better=tie
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.06445, median_delta=2485, better=tie
+- wd=180, ws=2.0, trigger_count: n=9, p=0.2031, median_delta=19, better=tie
+- wd=180, ws=4.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, collision_rate: n=8, p=0.9766, median_delta=0, better=tie
+- wd=180, ws=4.0, replan_rate: n=10, p=0.02734, median_delta=0.00238, better=B
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.06445, median_delta=2615, better=tie
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.03711, median_delta=4121, better=B
+- wd=180, ws=4.0, trigger_count: n=10, p=0.1309, median_delta=98.3, better=tie
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=10, p=0.4922, median_delta=-0.0005105, better=tie
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.8457, median_delta=65.37, better=tie
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.7695, median_delta=-171, better=tie
+- wd=180, ws=6.0, trigger_count: n=10, p=0.8457, median_delta=-2.6, better=tie
+- wd=270, ws=0.0, SR: n=5, p=0.625, median_delta=0, better=tie
+- wd=270, ws=0.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.08398, median_delta=0.003155, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.2754, median_delta=96.97, better=tie
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.2754, median_delta=86.87, better=tie
+- wd=270, ws=0.0, trigger_count: n=9, p=1, median_delta=0.2, better=tie
+- wd=270, ws=2.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.9219, median_delta=-1.85e-05, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.7695, median_delta=-17.21, better=tie
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.9219, median_delta=147, better=tie
+- wd=270, ws=2.0, trigger_count: n=9, p=0.3594, median_delta=-1.1, better=tie
+- wd=270, ws=4.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, collision_rate: n=5, p=0.75, median_delta=0, better=tie
+- wd=270, ws=4.0, replan_rate: n=10, p=0.1055, median_delta=0.001367, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.1934, median_delta=534.7, better=tie
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.625, median_delta=23.32, better=tie
+- wd=270, ws=4.0, trigger_count: n=9, p=0.3008, median_delta=0.6, better=tie
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=9, p=0.9102, median_delta=-9.9e-05, better=tie
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.7695, median_delta=431.4, better=tie
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.625, median_delta=-879.9, better=tie
+- wd=270, ws=6.0, trigger_count: n=9, p=0.5703, median_delta=-4.2, better=tie
+
+### wind_periodic | S4
+- wd=0, ws=0.0, SR: n=7, p=0.2344, median_delta=-0.1, better=tie
+- wd=0, ws=0.0, collision_rate: n=7, p=0.3594, median_delta=0.1, better=tie
+- wd=0, ws=0.0, replan_rate: n=10, p=0.375, median_delta=0.001484, better=tie
+- wd=0, ws=0.0, replan_time_ms: n=10, p=0.6953, median_delta=637.3, better=tie
+- wd=0, ws=0.0, total_time_ms: n=10, p=0.8457, median_delta=1282, better=tie
+- wd=0, ws=0.0, trigger_count: n=10, p=1, median_delta=11.6, better=tie
+- wd=0, ws=2.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=0, ws=2.0, collision_rate: n=6, p=0.4375, median_delta=0, better=tie
+- wd=0, ws=2.0, replan_rate: n=10, p=0.3223, median_delta=-0.00268, better=tie
+- wd=0, ws=2.0, replan_time_ms: n=10, p=0.5566, median_delta=-42.23, better=tie
+- wd=0, ws=2.0, total_time_ms: n=10, p=0.4922, median_delta=-290.6, better=tie
+- wd=0, ws=2.0, trigger_count: n=10, p=0.6953, median_delta=-0.2, better=tie
+- wd=0, ws=4.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=4.0, collision_rate: n=6, p=0.875, median_delta=0, better=tie
+- wd=0, ws=4.0, replan_rate: n=10, p=0.6953, median_delta=-0.0004635, better=tie
+- wd=0, ws=4.0, replan_time_ms: n=10, p=0.625, median_delta=689, better=tie
+- wd=0, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=893.7, better=tie
+- wd=0, ws=4.0, trigger_count: n=10, p=0.8457, median_delta=12.6, better=tie
+- wd=0, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=0, ws=6.0, collision_rate: n=8, p=0.3359, median_delta=-0.1, better=tie
+- wd=0, ws=6.0, replan_rate: n=10, p=0.375, median_delta=-0.02068, better=tie
+- wd=0, ws=6.0, replan_time_ms: n=10, p=0.6953, median_delta=863.3, better=tie
+- wd=0, ws=6.0, total_time_ms: n=10, p=0.9219, median_delta=-933.1, better=tie
+- wd=0, ws=6.0, trigger_count: n=10, p=0.9219, median_delta=-17.3, better=tie
+- wd=90, ws=0.0, SR: n=7, p=0.2344, median_delta=-0.1, better=tie
+- wd=90, ws=0.0, collision_rate: n=7, p=0.3594, median_delta=0.1, better=tie
+- wd=90, ws=0.0, replan_rate: n=10, p=0.375, median_delta=0.001484, better=tie
+- wd=90, ws=0.0, replan_time_ms: n=10, p=0.6953, median_delta=587.8, better=tie
+- wd=90, ws=0.0, total_time_ms: n=10, p=0.8457, median_delta=1192, better=tie
+- wd=90, ws=0.0, trigger_count: n=10, p=1, median_delta=11.6, better=tie
+- wd=90, ws=2.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, collision_rate: n=3, p=1, median_delta=0, better=tie
+- wd=90, ws=2.0, replan_rate: n=10, p=0.8457, median_delta=0.000314, better=tie
+- wd=90, ws=2.0, replan_time_ms: n=10, p=0.5566, median_delta=-474.8, better=tie
+- wd=90, ws=2.0, total_time_ms: n=10, p=0.4922, median_delta=-952.8, better=tie
+- wd=90, ws=2.0, trigger_count: n=10, p=0.4922, median_delta=-1.8, better=tie
+- wd=90, ws=4.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=90, ws=4.0, collision_rate: n=7, p=0.8906, median_delta=0, better=tie
+- wd=90, ws=4.0, replan_rate: n=9, p=0.05469, median_delta=-0.0382, better=tie
+- wd=90, ws=4.0, replan_time_ms: n=10, p=0.7695, median_delta=718.8, better=tie
+- wd=90, ws=4.0, total_time_ms: n=10, p=0.9219, median_delta=424.3, better=tie
+- wd=90, ws=4.0, trigger_count: n=9, p=0.9102, median_delta=0.5, better=tie
+- wd=90, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=90, ws=6.0, collision_rate: n=5, p=0.0625, median_delta=-0.1, better=tie
+- wd=90, ws=6.0, replan_rate: n=10, p=0.001953, median_delta=-0.02047, better=A
+- wd=90, ws=6.0, replan_time_ms: n=10, p=0.8457, median_delta=955.4, better=tie
+- wd=90, ws=6.0, total_time_ms: n=10, p=0.1309, median_delta=-2374, better=tie
+- wd=90, ws=6.0, trigger_count: n=10, p=0.01953, median_delta=-18.7, better=A
+- wd=180, ws=0.0, SR: n=7, p=0.2344, median_delta=-0.1, better=tie
+- wd=180, ws=0.0, collision_rate: n=7, p=0.3594, median_delta=0.1, better=tie
+- wd=180, ws=0.0, replan_rate: n=10, p=0.375, median_delta=0.001484, better=tie
+- wd=180, ws=0.0, replan_time_ms: n=10, p=0.6953, median_delta=584.6, better=tie
+- wd=180, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=1201, better=tie
+- wd=180, ws=0.0, trigger_count: n=10, p=1, median_delta=11.6, better=tie
+- wd=180, ws=2.0, SR: n=2, p=1, median_delta=0, better=tie
+- wd=180, ws=2.0, collision_rate: n=6, p=0.625, median_delta=0, better=tie
+- wd=180, ws=2.0, replan_rate: n=10, p=0.8457, median_delta=-0.001633, better=tie
+- wd=180, ws=2.0, replan_time_ms: n=10, p=0.9219, median_delta=-2462, better=tie
+- wd=180, ws=2.0, total_time_ms: n=10, p=0.8457, median_delta=-3842, better=tie
+- wd=180, ws=2.0, trigger_count: n=10, p=0.625, median_delta=-28.1, better=tie
+- wd=180, ws=4.0, SR: n=1, p=1, median_delta=0, better=tie
+- wd=180, ws=4.0, collision_rate: n=6, p=0.6562, median_delta=0, better=tie
+- wd=180, ws=4.0, replan_rate: n=9, p=0.9102, median_delta=0.0007555, better=tie
+- wd=180, ws=4.0, replan_time_ms: n=10, p=0.5566, median_delta=1855, better=tie
+- wd=180, ws=4.0, total_time_ms: n=10, p=0.4922, median_delta=-5285, better=tie
+- wd=180, ws=4.0, trigger_count: n=9, p=0.5703, median_delta=-19.1, better=tie
+- wd=180, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, collision_rate: n=4, p=1, median_delta=0, better=tie
+- wd=180, ws=6.0, replan_rate: n=10, p=0.5566, median_delta=0.0008135, better=tie
+- wd=180, ws=6.0, replan_time_ms: n=10, p=0.3223, median_delta=1848, better=tie
+- wd=180, ws=6.0, total_time_ms: n=10, p=0.2324, median_delta=4715, better=tie
+- wd=180, ws=6.0, trigger_count: n=10, p=0.6953, median_delta=21.5, better=tie
+- wd=270, ws=0.0, SR: n=7, p=0.2344, median_delta=-0.1, better=tie
+- wd=270, ws=0.0, collision_rate: n=7, p=0.3594, median_delta=0.1, better=tie
+- wd=270, ws=0.0, replan_rate: n=10, p=0.375, median_delta=0.001484, better=tie
+- wd=270, ws=0.0, replan_time_ms: n=10, p=0.7695, median_delta=586.8, better=tie
+- wd=270, ws=0.0, total_time_ms: n=10, p=0.9219, median_delta=1194, better=tie
+- wd=270, ws=0.0, trigger_count: n=10, p=1, median_delta=11.6, better=tie
+- wd=270, ws=2.0, SR: n=3, p=1, median_delta=0, better=tie
+- wd=270, ws=2.0, collision_rate: n=7, p=0.6094, median_delta=0, better=tie
+- wd=270, ws=2.0, replan_rate: n=10, p=0.7695, median_delta=-0.000294, better=tie
+- wd=270, ws=2.0, replan_time_ms: n=10, p=0.7695, median_delta=298.3, better=tie
+- wd=270, ws=2.0, total_time_ms: n=10, p=0.7695, median_delta=119.5, better=tie
+- wd=270, ws=2.0, trigger_count: n=9, p=0.7344, median_delta=-0.1, better=tie
+- wd=270, ws=4.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=4.0, collision_rate: n=7, p=0.75, median_delta=0, better=tie
+- wd=270, ws=4.0, replan_rate: n=10, p=0.4922, median_delta=-0.001224, better=tie
+- wd=270, ws=4.0, replan_time_ms: n=10, p=0.7695, median_delta=-389.7, better=tie
+- wd=270, ws=4.0, total_time_ms: n=10, p=0.8457, median_delta=-185.3, better=tie
+- wd=270, ws=4.0, trigger_count: n=10, p=0.7695, median_delta=-2.8, better=tie
+- wd=270, ws=6.0, SR: n=0, p=1, median_delta=0, better=tie
+- wd=270, ws=6.0, collision_rate: n=5, p=0.875, median_delta=0, better=tie
+- wd=270, ws=6.0, replan_rate: n=10, p=0.7695, median_delta=6.45e-05, better=tie
+- wd=270, ws=6.0, replan_time_ms: n=10, p=0.1309, median_delta=1572, better=tie
+- wd=270, ws=6.0, total_time_ms: n=10, p=0.08398, median_delta=9992, better=tie
+- wd=270, ws=6.0, trigger_count: n=10, p=0.2754, median_delta=49.4, better=tie
+
+## Paired Binary Success/Collision
+
+### etc_aware | S3
+- wd=0, ws=0.0, collision: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=0, ws=0.0, success: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=0, ws=2.0, collision: discordant=30, A_wins=29, B_wins=1, p=5.774e-08, better=A
+- wd=0, ws=2.0, success: discordant=35, A_wins=34, B_wins=1, p=2.095e-09, better=A
+- wd=0, ws=4.0, collision: discordant=27, A_wins=27, B_wins=0, p=1.49e-08, better=A
+- wd=0, ws=4.0, success: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=0, ws=6.0, collision: discordant=25, A_wins=19, B_wins=6, p=0.01463, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=90, ws=0.0, success: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=90, ws=2.0, collision: discordant=22, A_wins=19, B_wins=3, p=0.0008554, better=A
+- wd=90, ws=2.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=90, ws=4.0, collision: discordant=17, A_wins=17, B_wins=0, p=1.526e-05, better=A
+- wd=90, ws=4.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=90, ws=6.0, collision: discordant=25, A_wins=20, B_wins=5, p=0.004077, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=180, ws=0.0, success: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=180, ws=2.0, collision: discordant=26, A_wins=24, B_wins=2, p=1.049e-05, better=A
+- wd=180, ws=2.0, success: discordant=37, A_wins=36, B_wins=1, p=5.53e-10, better=A
+- wd=180, ws=4.0, collision: discordant=28, A_wins=27, B_wins=1, p=2.161e-07, better=A
+- wd=180, ws=4.0, success: discordant=38, A_wins=38, B_wins=0, p=7.276e-12, better=A
+- wd=180, ws=6.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=270, ws=0.0, success: discordant=34, A_wins=30, B_wins=4, p=6.165e-06, better=A
+- wd=270, ws=2.0, collision: discordant=23, A_wins=23, B_wins=0, p=2.384e-07, better=A
+- wd=270, ws=2.0, success: discordant=29, A_wins=29, B_wins=0, p=3.725e-09, better=A
+- wd=270, ws=4.0, collision: discordant=25, A_wins=25, B_wins=0, p=5.96e-08, better=A
+- wd=270, ws=4.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=270, ws=6.0, collision: discordant=22, A_wins=21, B_wins=1, p=1.097e-05, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### etc_aware | S4
+- wd=0, ws=0.0, collision: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=0, ws=0.0, success: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=0, ws=2.0, collision: discordant=30, A_wins=28, B_wins=2, p=8.68e-07, better=A
+- wd=0, ws=2.0, success: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=0, ws=4.0, collision: discordant=35, A_wins=35, B_wins=0, p=5.821e-11, better=A
+- wd=0, ws=4.0, success: discordant=40, A_wins=40, B_wins=0, p=1.819e-12, better=A
+- wd=0, ws=6.0, collision: discordant=25, A_wins=25, B_wins=0, p=5.96e-08, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=90, ws=0.0, success: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=90, ws=2.0, collision: discordant=30, A_wins=29, B_wins=1, p=5.774e-08, better=A
+- wd=90, ws=2.0, success: discordant=32, A_wins=31, B_wins=1, p=1.537e-08, better=A
+- wd=90, ws=4.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=90, ws=4.0, success: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=90, ws=6.0, collision: discordant=21, A_wins=21, B_wins=0, p=9.537e-07, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=180, ws=0.0, success: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=180, ws=2.0, collision: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=180, ws=2.0, success: discordant=42, A_wins=42, B_wins=0, p=4.547e-13, better=A
+- wd=180, ws=4.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=180, ws=4.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=180, ws=6.0, collision: discordant=25, A_wins=25, B_wins=0, p=5.96e-08, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=270, ws=0.0, success: discordant=33, A_wins=31, B_wins=2, p=1.309e-07, better=A
+- wd=270, ws=2.0, collision: discordant=38, A_wins=36, B_wins=2, p=5.399e-09, better=A
+- wd=270, ws=2.0, success: discordant=39, A_wins=38, B_wins=1, p=1.455e-10, better=A
+- wd=270, ws=4.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=270, ws=4.0, success: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=270, ws=6.0, collision: discordant=25, A_wins=24, B_wins=1, p=1.55e-06, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### etc_blind | S3
+- wd=0, ws=0.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=0, ws=0.0, success: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=0, ws=2.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=0, ws=2.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=0, ws=4.0, collision: discordant=23, A_wins=23, B_wins=0, p=2.384e-07, better=A
+- wd=0, ws=4.0, success: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=0, ws=6.0, collision: discordant=30, A_wins=24, B_wins=6, p=0.001431, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=90, ws=0.0, success: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=90, ws=2.0, collision: discordant=25, A_wins=25, B_wins=0, p=5.96e-08, better=A
+- wd=90, ws=2.0, success: discordant=38, A_wins=38, B_wins=0, p=7.276e-12, better=A
+- wd=90, ws=4.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=90, ws=4.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=90, ws=6.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=180, ws=0.0, success: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=180, ws=2.0, collision: discordant=31, A_wins=31, B_wins=0, p=9.313e-10, better=A
+- wd=180, ws=2.0, success: discordant=38, A_wins=38, B_wins=0, p=7.276e-12, better=A
+- wd=180, ws=4.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=180, ws=4.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=180, ws=6.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=270, ws=0.0, success: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=270, ws=2.0, collision: discordant=23, A_wins=23, B_wins=0, p=2.384e-07, better=A
+- wd=270, ws=2.0, success: discordant=34, A_wins=34, B_wins=0, p=1.164e-10, better=A
+- wd=270, ws=4.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=270, ws=4.0, success: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=270, ws=6.0, collision: discordant=20, A_wins=18, B_wins=2, p=0.0004025, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### etc_blind | S4
+- wd=0, ws=0.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=0, ws=0.0, success: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=0, ws=2.0, collision: discordant=28, A_wins=27, B_wins=1, p=2.161e-07, better=A
+- wd=0, ws=2.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=0, ws=4.0, collision: discordant=31, A_wins=30, B_wins=1, p=2.98e-08, better=A
+- wd=0, ws=4.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=0, ws=6.0, collision: discordant=28, A_wins=25, B_wins=3, p=2.744e-05, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=90, ws=0.0, success: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=90, ws=2.0, collision: discordant=36, A_wins=31, B_wins=5, p=1.291e-05, better=A
+- wd=90, ws=2.0, success: discordant=36, A_wins=34, B_wins=2, p=1.941e-08, better=A
+- wd=90, ws=4.0, collision: discordant=19, A_wins=17, B_wins=2, p=0.0007286, better=A
+- wd=90, ws=4.0, success: discordant=28, A_wins=27, B_wins=1, p=2.161e-07, better=A
+- wd=90, ws=6.0, collision: discordant=23, A_wins=23, B_wins=0, p=2.384e-07, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=180, ws=0.0, success: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=180, ws=2.0, collision: discordant=27, A_wins=27, B_wins=0, p=1.49e-08, better=A
+- wd=180, ws=2.0, success: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=180, ws=4.0, collision: discordant=35, A_wins=32, B_wins=3, p=4.177e-07, better=A
+- wd=180, ws=4.0, success: discordant=39, A_wins=38, B_wins=1, p=1.455e-10, better=A
+- wd=180, ws=6.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=270, ws=0.0, success: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=270, ws=2.0, collision: discordant=29, A_wins=27, B_wins=2, p=1.624e-06, better=A
+- wd=270, ws=2.0, success: discordant=36, A_wins=34, B_wins=2, p=1.941e-08, better=A
+- wd=270, ws=4.0, collision: discordant=27, A_wins=27, B_wins=0, p=1.49e-08, better=A
+- wd=270, ws=4.0, success: discordant=31, A_wins=31, B_wins=0, p=9.313e-10, better=A
+- wd=270, ws=6.0, collision: discordant=24, A_wins=24, B_wins=0, p=1.192e-07, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### full_combo | S3
+- wd=0, ws=0.0, collision: discordant=28, A_wins=24, B_wins=4, p=0.00018, better=A
+- wd=0, ws=0.0, success: discordant=35, A_wins=30, B_wins=5, p=2.236e-05, better=A
+- wd=0, ws=2.0, collision: discordant=26, A_wins=25, B_wins=1, p=8.047e-07, better=A
+- wd=0, ws=2.0, success: discordant=37, A_wins=36, B_wins=1, p=5.53e-10, better=A
+- wd=0, ws=4.0, collision: discordant=29, A_wins=28, B_wins=1, p=1.118e-07, better=A
+- wd=0, ws=4.0, success: discordant=32, A_wins=31, B_wins=1, p=1.537e-08, better=A
+- wd=0, ws=6.0, collision: discordant=34, A_wins=28, B_wins=6, p=0.0001951, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=28, A_wins=24, B_wins=4, p=0.00018, better=A
+- wd=90, ws=0.0, success: discordant=35, A_wins=30, B_wins=5, p=2.236e-05, better=A
+- wd=90, ws=2.0, collision: discordant=28, A_wins=25, B_wins=3, p=2.744e-05, better=A
+- wd=90, ws=2.0, success: discordant=39, A_wins=39, B_wins=0, p=3.638e-12, better=A
+- wd=90, ws=4.0, collision: discordant=29, A_wins=26, B_wins=3, p=1.524e-05, better=A
+- wd=90, ws=4.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=90, ws=6.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=28, A_wins=24, B_wins=4, p=0.00018, better=A
+- wd=180, ws=0.0, success: discordant=35, A_wins=30, B_wins=5, p=2.236e-05, better=A
+- wd=180, ws=2.0, collision: discordant=28, A_wins=28, B_wins=0, p=7.451e-09, better=A
+- wd=180, ws=2.0, success: discordant=40, A_wins=40, B_wins=0, p=1.819e-12, better=A
+- wd=180, ws=4.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=180, ws=4.0, success: discordant=38, A_wins=38, B_wins=0, p=7.276e-12, better=A
+- wd=180, ws=6.0, collision: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=28, A_wins=24, B_wins=4, p=0.00018, better=A
+- wd=270, ws=0.0, success: discordant=35, A_wins=30, B_wins=5, p=2.236e-05, better=A
+- wd=270, ws=2.0, collision: discordant=16, A_wins=16, B_wins=0, p=3.052e-05, better=A
+- wd=270, ws=2.0, success: discordant=29, A_wins=29, B_wins=0, p=3.725e-09, better=A
+- wd=270, ws=4.0, collision: discordant=29, A_wins=29, B_wins=0, p=3.725e-09, better=A
+- wd=270, ws=4.0, success: discordant=37, A_wins=37, B_wins=0, p=1.455e-11, better=A
+- wd=270, ws=6.0, collision: discordant=21, A_wins=19, B_wins=2, p=0.0002213, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### full_combo | S4
+- wd=0, ws=0.0, collision: discordant=29, A_wins=26, B_wins=3, p=1.524e-05, better=A
+- wd=0, ws=0.0, success: discordant=30, A_wins=27, B_wins=3, p=8.43e-06, better=A
+- wd=0, ws=2.0, collision: discordant=23, A_wins=21, B_wins=2, p=6.604e-05, better=A
+- wd=0, ws=2.0, success: discordant=30, A_wins=28, B_wins=2, p=8.68e-07, better=A
+- wd=0, ws=4.0, collision: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=0, ws=4.0, success: discordant=40, A_wins=40, B_wins=0, p=1.819e-12, better=A
+- wd=0, ws=6.0, collision: discordant=34, A_wins=33, B_wins=1, p=4.075e-09, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=29, A_wins=26, B_wins=3, p=1.524e-05, better=A
+- wd=90, ws=0.0, success: discordant=30, A_wins=27, B_wins=3, p=8.43e-06, better=A
+- wd=90, ws=2.0, collision: discordant=31, A_wins=29, B_wins=2, p=4.629e-07, better=A
+- wd=90, ws=2.0, success: discordant=34, A_wins=31, B_wins=3, p=7.66e-07, better=A
+- wd=90, ws=4.0, collision: discordant=29, A_wins=27, B_wins=2, p=1.624e-06, better=A
+- wd=90, ws=4.0, success: discordant=30, A_wins=29, B_wins=1, p=5.774e-08, better=A
+- wd=90, ws=6.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=29, A_wins=26, B_wins=3, p=1.524e-05, better=A
+- wd=180, ws=0.0, success: discordant=30, A_wins=27, B_wins=3, p=8.43e-06, better=A
+- wd=180, ws=2.0, collision: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=180, ws=2.0, success: discordant=38, A_wins=38, B_wins=0, p=7.276e-12, better=A
+- wd=180, ws=4.0, collision: discordant=33, A_wins=32, B_wins=1, p=7.916e-09, better=A
+- wd=180, ws=4.0, success: discordant=35, A_wins=34, B_wins=1, p=2.095e-09, better=A
+- wd=180, ws=6.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=29, A_wins=26, B_wins=3, p=1.524e-05, better=A
+- wd=270, ws=0.0, success: discordant=30, A_wins=27, B_wins=3, p=8.43e-06, better=A
+- wd=270, ws=2.0, collision: discordant=30, A_wins=30, B_wins=0, p=1.863e-09, better=A
+- wd=270, ws=2.0, success: discordant=38, A_wins=37, B_wins=1, p=2.838e-10, better=A
+- wd=270, ws=4.0, collision: discordant=39, A_wins=36, B_wins=3, p=3.609e-08, better=A
+- wd=270, ws=4.0, success: discordant=33, A_wins=33, B_wins=0, p=2.328e-10, better=A
+- wd=270, ws=6.0, collision: discordant=25, A_wins=25, B_wins=0, p=5.96e-08, better=A
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### hierarchy_trigger | S3
+- wd=0, ws=0.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=0, ws=0.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=0, ws=2.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=0, ws=2.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=0, ws=4.0, collision: discordant=12, A_wins=6, B_wins=6, p=1, better=tie
+- wd=0, ws=4.0, success: discordant=12, A_wins=6, B_wins=6, p=1, better=tie
+- wd=0, ws=6.0, collision: discordant=1, A_wins=1, B_wins=0, p=1, better=tie
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=90, ws=0.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=90, ws=2.0, collision: discordant=6, A_wins=5, B_wins=1, p=0.2188, better=tie
+- wd=90, ws=2.0, success: discordant=6, A_wins=5, B_wins=1, p=0.2188, better=tie
+- wd=90, ws=4.0, collision: discordant=7, A_wins=5, B_wins=2, p=0.4531, better=tie
+- wd=90, ws=4.0, success: discordant=7, A_wins=5, B_wins=2, p=0.4531, better=tie
+- wd=90, ws=6.0, collision: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=180, ws=0.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=180, ws=2.0, collision: discordant=7, A_wins=6, B_wins=1, p=0.125, better=tie
+- wd=180, ws=2.0, success: discordant=7, A_wins=6, B_wins=1, p=0.125, better=tie
+- wd=180, ws=4.0, collision: discordant=7, A_wins=4, B_wins=3, p=1, better=tie
+- wd=180, ws=4.0, success: discordant=7, A_wins=4, B_wins=3, p=1, better=tie
+- wd=180, ws=6.0, collision: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=270, ws=0.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=270, ws=2.0, collision: discordant=6, A_wins=6, B_wins=0, p=0.03125, better=A
+- wd=270, ws=2.0, success: discordant=6, A_wins=6, B_wins=0, p=0.03125, better=A
+- wd=270, ws=4.0, collision: discordant=10, A_wins=6, B_wins=4, p=0.7539, better=tie
+- wd=270, ws=4.0, success: discordant=10, A_wins=6, B_wins=4, p=0.7539, better=tie
+- wd=270, ws=6.0, collision: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### hierarchy_trigger | S4
+- wd=0, ws=0.0, collision: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=0, ws=0.0, success: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=0, ws=2.0, collision: discordant=15, A_wins=9, B_wins=6, p=0.6072, better=tie
+- wd=0, ws=2.0, success: discordant=15, A_wins=9, B_wins=6, p=0.6072, better=tie
+- wd=0, ws=4.0, collision: discordant=11, A_wins=4, B_wins=7, p=0.5488, better=tie
+- wd=0, ws=4.0, success: discordant=11, A_wins=4, B_wins=7, p=0.5488, better=tie
+- wd=0, ws=6.0, collision: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=90, ws=0.0, success: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=90, ws=2.0, collision: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=90, ws=2.0, success: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=90, ws=4.0, collision: discordant=26, A_wins=9, B_wins=17, p=0.1686, better=tie
+- wd=90, ws=4.0, success: discordant=26, A_wins=9, B_wins=17, p=0.1686, better=tie
+- wd=90, ws=6.0, collision: discordant=3, A_wins=0, B_wins=3, p=0.25, better=tie
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=180, ws=0.0, success: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=180, ws=2.0, collision: discordant=14, A_wins=5, B_wins=9, p=0.424, better=tie
+- wd=180, ws=2.0, success: discordant=14, A_wins=5, B_wins=9, p=0.424, better=tie
+- wd=180, ws=4.0, collision: discordant=8, A_wins=1, B_wins=7, p=0.07031, better=tie
+- wd=180, ws=4.0, success: discordant=8, A_wins=1, B_wins=7, p=0.07031, better=tie
+- wd=180, ws=6.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=270, ws=0.0, success: discordant=8, A_wins=2, B_wins=6, p=0.2891, better=tie
+- wd=270, ws=2.0, collision: discordant=13, A_wins=5, B_wins=8, p=0.5811, better=tie
+- wd=270, ws=2.0, success: discordant=13, A_wins=5, B_wins=8, p=0.5811, better=tie
+- wd=270, ws=4.0, collision: discordant=20, A_wins=6, B_wins=14, p=0.1153, better=tie
+- wd=270, ws=4.0, success: discordant=20, A_wins=6, B_wins=14, p=0.1153, better=tie
+- wd=270, ws=6.0, collision: discordant=8, A_wins=3, B_wins=5, p=0.7266, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### wind_event | S3
+- wd=0, ws=0.0, collision: discordant=4, A_wins=0, B_wins=4, p=0.125, better=tie
+- wd=0, ws=0.0, success: discordant=11, A_wins=6, B_wins=5, p=1, better=tie
+- wd=0, ws=2.0, collision: discordant=2, A_wins=1, B_wins=1, p=1, better=tie
+- wd=0, ws=2.0, success: discordant=5, A_wins=3, B_wins=2, p=1, better=tie
+- wd=0, ws=4.0, collision: discordant=16, A_wins=10, B_wins=6, p=0.4545, better=tie
+- wd=0, ws=4.0, success: discordant=18, A_wins=10, B_wins=8, p=0.8145, better=tie
+- wd=0, ws=6.0, collision: discordant=6, A_wins=5, B_wins=1, p=0.2188, better=tie
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=4, A_wins=0, B_wins=4, p=0.125, better=tie
+- wd=90, ws=0.0, success: discordant=11, A_wins=6, B_wins=5, p=1, better=tie
+- wd=90, ws=2.0, collision: discordant=7, A_wins=2, B_wins=5, p=0.4531, better=tie
+- wd=90, ws=2.0, success: discordant=9, A_wins=5, B_wins=4, p=1, better=tie
+- wd=90, ws=4.0, collision: discordant=11, A_wins=5, B_wins=6, p=1, better=tie
+- wd=90, ws=4.0, success: discordant=9, A_wins=6, B_wins=3, p=0.5078, better=tie
+- wd=90, ws=6.0, collision: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=4, A_wins=0, B_wins=4, p=0.125, better=tie
+- wd=180, ws=0.0, success: discordant=11, A_wins=6, B_wins=5, p=1, better=tie
+- wd=180, ws=2.0, collision: discordant=3, A_wins=0, B_wins=3, p=0.25, better=tie
+- wd=180, ws=2.0, success: discordant=10, A_wins=6, B_wins=4, p=0.7539, better=tie
+- wd=180, ws=4.0, collision: discordant=10, A_wins=5, B_wins=5, p=1, better=tie
+- wd=180, ws=4.0, success: discordant=14, A_wins=9, B_wins=5, p=0.424, better=tie
+- wd=180, ws=6.0, collision: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=4, A_wins=0, B_wins=4, p=0.125, better=tie
+- wd=270, ws=0.0, success: discordant=11, A_wins=6, B_wins=5, p=1, better=tie
+- wd=270, ws=2.0, collision: discordant=7, A_wins=0, B_wins=7, p=0.01562, better=B
+- wd=270, ws=2.0, success: discordant=9, A_wins=2, B_wins=7, p=0.1797, better=tie
+- wd=270, ws=4.0, collision: discordant=7, A_wins=4, B_wins=3, p=1, better=tie
+- wd=270, ws=4.0, success: discordant=13, A_wins=10, B_wins=3, p=0.09229, better=tie
+- wd=270, ws=6.0, collision: discordant=1, A_wins=1, B_wins=0, p=1, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### wind_event | S4
+- wd=0, ws=0.0, collision: discordant=13, A_wins=6, B_wins=7, p=1, better=tie
+- wd=0, ws=0.0, success: discordant=18, A_wins=9, B_wins=9, p=1, better=tie
+- wd=0, ws=2.0, collision: discordant=19, A_wins=6, B_wins=13, p=0.1671, better=tie
+- wd=0, ws=2.0, success: discordant=27, A_wins=8, B_wins=19, p=0.05224, better=tie
+- wd=0, ws=4.0, collision: discordant=14, A_wins=9, B_wins=5, p=0.424, better=tie
+- wd=0, ws=4.0, success: discordant=19, A_wins=11, B_wins=8, p=0.6476, better=tie
+- wd=0, ws=6.0, collision: discordant=10, A_wins=10, B_wins=0, p=0.001953, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=13, A_wins=6, B_wins=7, p=1, better=tie
+- wd=90, ws=0.0, success: discordant=18, A_wins=9, B_wins=9, p=1, better=tie
+- wd=90, ws=2.0, collision: discordant=13, A_wins=7, B_wins=6, p=1, better=tie
+- wd=90, ws=2.0, success: discordant=16, A_wins=6, B_wins=10, p=0.4545, better=tie
+- wd=90, ws=4.0, collision: discordant=20, A_wins=15, B_wins=5, p=0.04139, better=A
+- wd=90, ws=4.0, success: discordant=22, A_wins=12, B_wins=10, p=0.8318, better=tie
+- wd=90, ws=6.0, collision: discordant=7, A_wins=7, B_wins=0, p=0.01562, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=13, A_wins=6, B_wins=7, p=1, better=tie
+- wd=180, ws=0.0, success: discordant=18, A_wins=9, B_wins=9, p=1, better=tie
+- wd=180, ws=2.0, collision: discordant=10, A_wins=8, B_wins=2, p=0.1094, better=tie
+- wd=180, ws=2.0, success: discordant=19, A_wins=12, B_wins=7, p=0.3593, better=tie
+- wd=180, ws=4.0, collision: discordant=14, A_wins=8, B_wins=6, p=0.7905, better=tie
+- wd=180, ws=4.0, success: discordant=20, A_wins=8, B_wins=12, p=0.5034, better=tie
+- wd=180, ws=6.0, collision: discordant=2, A_wins=1, B_wins=1, p=1, better=tie
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=13, A_wins=6, B_wins=7, p=1, better=tie
+- wd=270, ws=0.0, success: discordant=18, A_wins=9, B_wins=9, p=1, better=tie
+- wd=270, ws=2.0, collision: discordant=11, A_wins=8, B_wins=3, p=0.2266, better=tie
+- wd=270, ws=2.0, success: discordant=18, A_wins=11, B_wins=7, p=0.4807, better=tie
+- wd=270, ws=4.0, collision: discordant=16, A_wins=11, B_wins=5, p=0.2101, better=tie
+- wd=270, ws=4.0, success: discordant=16, A_wins=9, B_wins=7, p=0.8036, better=tie
+- wd=270, ws=6.0, collision: discordant=5, A_wins=3, B_wins=2, p=1, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### wind_periodic | S3
+- wd=0, ws=0.0, collision: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=0, ws=0.0, success: discordant=9, A_wins=4, B_wins=5, p=1, better=tie
+- wd=0, ws=2.0, collision: discordant=12, A_wins=4, B_wins=8, p=0.3877, better=tie
+- wd=0, ws=2.0, success: discordant=2, A_wins=2, B_wins=0, p=0.5, better=tie
+- wd=0, ws=4.0, collision: discordant=6, A_wins=3, B_wins=3, p=1, better=tie
+- wd=0, ws=4.0, success: discordant=3, A_wins=0, B_wins=3, p=0.25, better=tie
+- wd=0, ws=6.0, collision: discordant=17, A_wins=13, B_wins=4, p=0.04904, better=A
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=90, ws=0.0, success: discordant=9, A_wins=4, B_wins=5, p=1, better=tie
+- wd=90, ws=2.0, collision: discordant=14, A_wins=10, B_wins=4, p=0.1796, better=tie
+- wd=90, ws=2.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=90, ws=4.0, collision: discordant=18, A_wins=12, B_wins=6, p=0.2379, better=tie
+- wd=90, ws=4.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=6.0, collision: discordant=17, A_wins=15, B_wins=2, p=0.00235, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=180, ws=0.0, success: discordant=9, A_wins=4, B_wins=5, p=1, better=tie
+- wd=180, ws=2.0, collision: discordant=16, A_wins=11, B_wins=5, p=0.2101, better=tie
+- wd=180, ws=2.0, success: discordant=5, A_wins=5, B_wins=0, p=0.0625, better=tie
+- wd=180, ws=4.0, collision: discordant=18, A_wins=11, B_wins=7, p=0.4807, better=tie
+- wd=180, ws=4.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=6.0, collision: discordant=9, A_wins=9, B_wins=0, p=0.003906, better=A
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=14, A_wins=4, B_wins=10, p=0.1796, better=tie
+- wd=270, ws=0.0, success: discordant=9, A_wins=4, B_wins=5, p=1, better=tie
+- wd=270, ws=2.0, collision: discordant=9, A_wins=1, B_wins=8, p=0.03906, better=B
+- wd=270, ws=2.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=4.0, collision: discordant=14, A_wins=9, B_wins=5, p=0.424, better=tie
+- wd=270, ws=4.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=6.0, collision: discordant=7, A_wins=2, B_wins=5, p=0.4531, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+### wind_periodic | S4
+- wd=0, ws=0.0, collision: discordant=24, A_wins=9, B_wins=15, p=0.3075, better=tie
+- wd=0, ws=0.0, success: discordant=19, A_wins=7, B_wins=12, p=0.3593, better=tie
+- wd=0, ws=2.0, collision: discordant=19, A_wins=6, B_wins=13, p=0.1671, better=tie
+- wd=0, ws=2.0, success: discordant=2, A_wins=0, B_wins=2, p=0.5, better=tie
+- wd=0, ws=4.0, collision: discordant=18, A_wins=8, B_wins=10, p=0.8145, better=tie
+- wd=0, ws=4.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=0, ws=6.0, collision: discordant=17, A_wins=12, B_wins=5, p=0.1435, better=tie
+- wd=0, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=90, ws=0.0, collision: discordant=24, A_wins=9, B_wins=15, p=0.3075, better=tie
+- wd=90, ws=0.0, success: discordant=19, A_wins=7, B_wins=12, p=0.3593, better=tie
+- wd=90, ws=2.0, collision: discordant=15, A_wins=7, B_wins=8, p=1, better=tie
+- wd=90, ws=2.0, success: discordant=2, A_wins=0, B_wins=2, p=0.5, better=tie
+- wd=90, ws=4.0, collision: discordant=15, A_wins=8, B_wins=7, p=1, better=tie
+- wd=90, ws=4.0, success: discordant=2, A_wins=0, B_wins=2, p=0.5, better=tie
+- wd=90, ws=6.0, collision: discordant=11, A_wins=10, B_wins=1, p=0.01172, better=A
+- wd=90, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=180, ws=0.0, collision: discordant=24, A_wins=9, B_wins=15, p=0.3075, better=tie
+- wd=180, ws=0.0, success: discordant=19, A_wins=7, B_wins=12, p=0.3593, better=tie
+- wd=180, ws=2.0, collision: discordant=18, A_wins=7, B_wins=11, p=0.4807, better=tie
+- wd=180, ws=2.0, success: discordant=4, A_wins=0, B_wins=4, p=0.125, better=tie
+- wd=180, ws=4.0, collision: discordant=17, A_wins=10, B_wins=7, p=0.6291, better=tie
+- wd=180, ws=4.0, success: discordant=1, A_wins=0, B_wins=1, p=1, better=tie
+- wd=180, ws=6.0, collision: discordant=13, A_wins=9, B_wins=4, p=0.2668, better=tie
+- wd=180, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=0.0, collision: discordant=24, A_wins=9, B_wins=15, p=0.3075, better=tie
+- wd=270, ws=0.0, success: discordant=19, A_wins=7, B_wins=12, p=0.3593, better=tie
+- wd=270, ws=2.0, collision: discordant=16, A_wins=6, B_wins=10, p=0.4545, better=tie
+- wd=270, ws=2.0, success: discordant=5, A_wins=2, B_wins=3, p=1, better=tie
+- wd=270, ws=4.0, collision: discordant=17, A_wins=10, B_wins=7, p=0.6291, better=tie
+- wd=270, ws=4.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+- wd=270, ws=6.0, collision: discordant=10, A_wins=6, B_wins=4, p=0.7539, better=tie
+- wd=270, ws=6.0, success: discordant=0, A_wins=0, B_wins=0, p=1, better=tie
+
+## Bootstrap 95% Confidence Intervals
+
+### full_combo | S3
+- wd=0, ws=0.0, SR: mean_delta=0.5, CI95=[0.08, 0.84], better_by_ci=A
+- wd=0, ws=0.0, collision_rate: mean_delta=-0.4, CI95=[-0.72, -0.02], better_by_ci=A
+- wd=0, ws=0.0, cross_track_drift: mean_delta=0.01825, CI95=[0.004928, 0.03579], better_by_ci=B
+- wd=0, ws=0.0, replan_rate: mean_delta=-0.08008, CI95=[-0.1644, 0.05079], better_by_ci=tie
+- wd=0, ws=0.0, total_time_ms: mean_delta=-868.4, CI95=[-3266, 1277], better_by_ci=tie
+- wd=0, ws=2.0, SR: mean_delta=0.7, CI95=[0.4, 0.92], better_by_ci=A
+- wd=0, ws=2.0, collision_rate: mean_delta=-0.48, CI95=[-0.78, -0.18], better_by_ci=A
+- wd=0, ws=2.0, cross_track_drift: mean_delta=0.3728, CI95=[0.2424, 0.4809], better_by_ci=B
+- wd=0, ws=2.0, replan_rate: mean_delta=-0.0965, CI95=[-0.1673, 0.01606], better_by_ci=tie
+- wd=0, ws=2.0, total_time_ms: mean_delta=-3565, CI95=[-8349, 443.2], better_by_ci=tie
+- wd=0, ws=4.0, SR: mean_delta=0.6, CI95=[0.3, 0.88], better_by_ci=A
+- wd=0, ws=4.0, collision_rate: mean_delta=-0.54, CI95=[-0.82, -0.26], better_by_ci=A
+- wd=0, ws=4.0, cross_track_drift: mean_delta=0.7162, CI95=[0.4939, 0.9245], better_by_ci=B
+- wd=0, ws=4.0, replan_rate: mean_delta=-0.1001, CI95=[-0.1715, 0.0084], better_by_ci=tie
+- wd=0, ws=4.0, total_time_ms: mean_delta=-2562, CI95=[-9394, 2199], better_by_ci=tie
+- wd=0, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=0, ws=6.0, collision_rate: mean_delta=-0.44, CI95=[-0.8, -0.0395], better_by_ci=A
+- wd=0, ws=6.0, cross_track_drift: mean_delta=0.715, CI95=[0.4374, 1.003], better_by_ci=B
+- wd=0, ws=6.0, replan_rate: mean_delta=-0.1726, CI95=[-0.1967, -0.1348], better_by_ci=A
+- wd=0, ws=6.0, total_time_ms: mean_delta=1.951e+04, CI95=[-1184, 4.943e+04], better_by_ci=tie
+- wd=90, ws=0.0, SR: mean_delta=0.5, CI95=[0.08, 0.84], better_by_ci=A
+- wd=90, ws=0.0, collision_rate: mean_delta=-0.4, CI95=[-0.76, -0.04], better_by_ci=A
+- wd=90, ws=0.0, cross_track_drift: mean_delta=0.01825, CI95=[0.004805, 0.03766], better_by_ci=B
+- wd=90, ws=0.0, replan_rate: mean_delta=-0.08008, CI95=[-0.163, 0.04704], better_by_ci=tie
+- wd=90, ws=0.0, total_time_ms: mean_delta=-764.6, CI95=[-3351, 1289], better_by_ci=tie
+- wd=90, ws=2.0, SR: mean_delta=0.78, CI95=[0.56, 0.96], better_by_ci=A
+- wd=90, ws=2.0, collision_rate: mean_delta=-0.44, CI95=[-0.72, -0.14], better_by_ci=A
+- wd=90, ws=2.0, cross_track_drift: mean_delta=0.4778, CI95=[0.3843, 0.5641], better_by_ci=B
+- wd=90, ws=2.0, replan_rate: mean_delta=-0.07723, CI95=[-0.1572, 0.02772], better_by_ci=tie
+- wd=90, ws=2.0, total_time_ms: mean_delta=-3769, CI95=[-8781, 362.9], better_by_ci=tie
+- wd=90, ws=4.0, SR: mean_delta=0.74, CI95=[0.52, 0.94], better_by_ci=A
+- wd=90, ws=4.0, collision_rate: mean_delta=-0.46, CI95=[-0.74, -0.18], better_by_ci=A
+- wd=90, ws=4.0, cross_track_drift: mean_delta=0.895, CI95=[0.7115, 1.052], better_by_ci=B
+- wd=90, ws=4.0, replan_rate: mean_delta=-0.09187, CI95=[-0.1656, -0.007454], better_by_ci=A
+- wd=90, ws=4.0, total_time_ms: mean_delta=-6730, CI95=[-1.708e+04, -42.43], better_by_ci=A
+- wd=90, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=90, ws=6.0, collision_rate: mean_delta=-0.56, CI95=[-0.8405, -0.26], better_by_ci=A
+- wd=90, ws=6.0, cross_track_drift: mean_delta=0.6805, CI95=[0.4302, 0.9315], better_by_ci=B
+- wd=90, ws=6.0, replan_rate: mean_delta=-0.1643, CI95=[-0.1942, -0.1265], better_by_ci=A
+- wd=90, ws=6.0, total_time_ms: mean_delta=3.111e+04, CI95=[9706, 5.653e+04], better_by_ci=B
+- wd=180, ws=0.0, SR: mean_delta=0.5, CI95=[0.08, 0.84], better_by_ci=A
+- wd=180, ws=0.0, collision_rate: mean_delta=-0.4, CI95=[-0.74, -0.04], better_by_ci=A
+- wd=180, ws=0.0, cross_track_drift: mean_delta=0.01825, CI95=[0.004369, 0.0372], better_by_ci=B
+- wd=180, ws=0.0, replan_rate: mean_delta=-0.08008, CI95=[-0.1628, 0.04542], better_by_ci=tie
+- wd=180, ws=0.0, total_time_ms: mean_delta=-944.7, CI95=[-3645, 1243], better_by_ci=tie
+- wd=180, ws=2.0, SR: mean_delta=0.8, CI95=[0.58, 0.96], better_by_ci=A
+- wd=180, ws=2.0, collision_rate: mean_delta=-0.56, CI95=[-0.78, -0.3195], better_by_ci=A
+- wd=180, ws=2.0, cross_track_drift: mean_delta=0.4325, CI95=[0.3156, 0.5318], better_by_ci=B
+- wd=180, ws=2.0, replan_rate: mean_delta=-0.06883, CI95=[-0.152, 0.05636], better_by_ci=tie
+- wd=180, ws=2.0, total_time_ms: mean_delta=-996.6, CI95=[-2973, 730.9], better_by_ci=tie
+- wd=180, ws=4.0, SR: mean_delta=0.76, CI95=[0.54, 0.96], better_by_ci=A
+- wd=180, ws=4.0, collision_rate: mean_delta=-0.6, CI95=[-0.82, -0.36], better_by_ci=A
+- wd=180, ws=4.0, cross_track_drift: mean_delta=0.798, CI95=[0.6414, 0.937], better_by_ci=B
+- wd=180, ws=4.0, replan_rate: mean_delta=-0.08168, CI95=[-0.1486, 0.007976], better_by_ci=tie
+- wd=180, ws=4.0, total_time_ms: mean_delta=-2038, CI95=[-5749, 846.7], better_by_ci=tie
+- wd=180, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=180, ws=6.0, collision_rate: mean_delta=-0.66, CI95=[-0.9, -0.38], better_by_ci=A
+- wd=180, ws=6.0, cross_track_drift: mean_delta=0.7003, CI95=[0.3984, 0.9938], better_by_ci=B
+- wd=180, ws=6.0, replan_rate: mean_delta=-0.1717, CI95=[-0.1957, -0.1392], better_by_ci=A
+- wd=180, ws=6.0, total_time_ms: mean_delta=2.27e+04, CI95=[7907, 4.472e+04], better_by_ci=B
+- wd=270, ws=0.0, SR: mean_delta=0.5, CI95=[0.08, 0.82], better_by_ci=A
+- wd=270, ws=0.0, collision_rate: mean_delta=-0.4, CI95=[-0.74, -0.02], better_by_ci=A
+- wd=270, ws=0.0, cross_track_drift: mean_delta=0.01825, CI95=[0.00426, 0.03591], better_by_ci=B
+- wd=270, ws=0.0, replan_rate: mean_delta=-0.08008, CI95=[-0.1632, 0.05185], better_by_ci=tie
+- wd=270, ws=0.0, total_time_ms: mean_delta=-955.4, CI95=[-3608, 1298], better_by_ci=tie
+- wd=270, ws=2.0, SR: mean_delta=0.58, CI95=[0.3, 0.84], better_by_ci=A
+- wd=270, ws=2.0, collision_rate: mean_delta=-0.32, CI95=[-0.58, -0.1], better_by_ci=A
+- wd=270, ws=2.0, cross_track_drift: mean_delta=0.4312, CI95=[0.3178, 0.5329], better_by_ci=B
+- wd=270, ws=2.0, replan_rate: mean_delta=-0.007296, CI95=[-0.1534, 0.1679], better_by_ci=tie
+- wd=270, ws=2.0, total_time_ms: mean_delta=-4386, CI95=[-9566, -244.6], better_by_ci=A
+- wd=270, ws=4.0, SR: mean_delta=0.74, CI95=[0.4795, 0.96], better_by_ci=A
+- wd=270, ws=4.0, collision_rate: mean_delta=-0.58, CI95=[-0.82, -0.32], better_by_ci=A
+- wd=270, ws=4.0, cross_track_drift: mean_delta=0.9596, CI95=[0.7951, 1.112], better_by_ci=B
+- wd=270, ws=4.0, replan_rate: mean_delta=-0.07853, CI95=[-0.1627, 0.0468], better_by_ci=tie
+- wd=270, ws=4.0, total_time_ms: mean_delta=-7863, CI95=[-2.422e+04, 1760], better_by_ci=tie
+- wd=270, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=270, ws=6.0, collision_rate: mean_delta=-0.34, CI95=[-0.62, -0.04], better_by_ci=A
+- wd=270, ws=6.0, cross_track_drift: mean_delta=0.7983, CI95=[0.5564, 1.03], better_by_ci=B
+- wd=270, ws=6.0, replan_rate: mean_delta=-0.1721, CI95=[-0.1964, -0.138], better_by_ci=A
+- wd=270, ws=6.0, total_time_ms: mean_delta=-68.23, CI95=[-2.529e+04, 2.064e+04], better_by_ci=tie
+
+### full_combo | S4
+- wd=0, ws=0.0, SR: mean_delta=0.48, CI95=[0.26, 0.68], better_by_ci=A
+- wd=0, ws=0.0, collision_rate: mean_delta=-0.46, CI95=[-0.68, -0.24], better_by_ci=A
+- wd=0, ws=0.0, cross_track_drift: mean_delta=0.007077, CI95=[0.0005002, 0.01505], better_by_ci=B
+- wd=0, ws=0.0, replan_rate: mean_delta=-0.1277, CI95=[-0.1598, -0.08221], better_by_ci=A
+- wd=0, ws=0.0, total_time_ms: mean_delta=-3144, CI95=[-5808, -475.5], better_by_ci=A
+- wd=0, ws=2.0, SR: mean_delta=0.52, CI95=[0.26, 0.74], better_by_ci=A
+- wd=0, ws=2.0, collision_rate: mean_delta=-0.38, CI95=[-0.56, -0.18], better_by_ci=A
+- wd=0, ws=2.0, cross_track_drift: mean_delta=0.3974, CI95=[0.3185, 0.4744], better_by_ci=B
+- wd=0, ws=2.0, replan_rate: mean_delta=-0.101, CI95=[-0.1591, -0.02802], better_by_ci=A
+- wd=0, ws=2.0, total_time_ms: mean_delta=-7666, CI95=[-1.396e+04, -2078], better_by_ci=A
+- wd=0, ws=4.0, SR: mean_delta=0.8, CI95=[0.68, 0.92], better_by_ci=A
+- wd=0, ws=4.0, collision_rate: mean_delta=-0.66, CI95=[-0.82, -0.5], better_by_ci=A
+- wd=0, ws=4.0, cross_track_drift: mean_delta=0.8792, CI95=[0.7825, 0.9737], better_by_ci=B
+- wd=0, ws=4.0, replan_rate: mean_delta=-0.1416, CI95=[-0.1719, -0.1034], better_by_ci=A
+- wd=0, ws=4.0, total_time_ms: mean_delta=-1.098e+04, CI95=[-2.448e+04, 23.41], better_by_ci=tie
+- wd=0, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=0, ws=6.0, collision_rate: mean_delta=-0.64, CI95=[-0.84, -0.4], better_by_ci=A
+- wd=0, ws=6.0, cross_track_drift: mean_delta=0.7671, CI95=[0.6323, 0.9158], better_by_ci=B
+- wd=0, ws=6.0, replan_rate: mean_delta=-0.1815, CI95=[-0.1979, -0.1575], better_by_ci=A
+- wd=0, ws=6.0, total_time_ms: mean_delta=-7527, CI95=[-3.997e+04, 1.605e+04], better_by_ci=tie
+- wd=90, ws=0.0, SR: mean_delta=0.48, CI95=[0.2595, 0.7], better_by_ci=A
+- wd=90, ws=0.0, collision_rate: mean_delta=-0.46, CI95=[-0.68, -0.24], better_by_ci=A
+- wd=90, ws=0.0, cross_track_drift: mean_delta=0.007077, CI95=[0.0005002, 0.01456], better_by_ci=B
+- wd=90, ws=0.0, replan_rate: mean_delta=-0.1277, CI95=[-0.1617, -0.0795], better_by_ci=A
+- wd=90, ws=0.0, total_time_ms: mean_delta=-2976, CI95=[-5667, -278], better_by_ci=A
+- wd=90, ws=2.0, SR: mean_delta=0.56, CI95=[0.26, 0.82], better_by_ci=A
+- wd=90, ws=2.0, collision_rate: mean_delta=-0.54, CI95=[-0.8, -0.28], better_by_ci=A
+- wd=90, ws=2.0, cross_track_drift: mean_delta=0.3717, CI95=[0.271, 0.4681], better_by_ci=B
+- wd=90, ws=2.0, replan_rate: mean_delta=-0.1124, CI95=[-0.1609, -0.04205], better_by_ci=A
+- wd=90, ws=2.0, total_time_ms: mean_delta=-4844, CI95=[-1.153e+04, -56.61], better_by_ci=A
+- wd=90, ws=4.0, SR: mean_delta=0.56, CI95=[0.32, 0.7605], better_by_ci=A
+- wd=90, ws=4.0, collision_rate: mean_delta=-0.5, CI95=[-0.74, -0.28], better_by_ci=A
+- wd=90, ws=4.0, cross_track_drift: mean_delta=0.6602, CI95=[0.4576, 0.8439], better_by_ci=B
+- wd=90, ws=4.0, replan_rate: mean_delta=-0.1042, CI95=[-0.1709, 0.005269], better_by_ci=tie
+- wd=90, ws=4.0, total_time_ms: mean_delta=-1.463e+04, CI95=[-3.173e+04, -2006], better_by_ci=A
+- wd=90, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=90, ws=6.0, collision_rate: mean_delta=-0.6, CI95=[-0.82, -0.36], better_by_ci=A
+- wd=90, ws=6.0, cross_track_drift: mean_delta=0.6741, CI95=[0.4143, 0.9399], better_by_ci=B
+- wd=90, ws=6.0, replan_rate: mean_delta=-0.1072, CI95=[-0.1849, 0.006057], better_by_ci=tie
+- wd=90, ws=6.0, total_time_ms: mean_delta=1.513e+04, CI95=[139.2, 3.781e+04], better_by_ci=B
+- wd=180, ws=0.0, SR: mean_delta=0.48, CI95=[0.24, 0.7], better_by_ci=A
+- wd=180, ws=0.0, collision_rate: mean_delta=-0.46, CI95=[-0.66, -0.24], better_by_ci=A
+- wd=180, ws=0.0, cross_track_drift: mean_delta=0.007077, CI95=[0.000744, 0.01552], better_by_ci=B
+- wd=180, ws=0.0, replan_rate: mean_delta=-0.1277, CI95=[-0.161, -0.08001], better_by_ci=A
+- wd=180, ws=0.0, total_time_ms: mean_delta=-3995, CI95=[-7889, -662.1], better_by_ci=A
+- wd=180, ws=2.0, SR: mean_delta=0.76, CI95=[0.56, 0.94], better_by_ci=A
+- wd=180, ws=2.0, collision_rate: mean_delta=-0.66, CI95=[-0.84, -0.46], better_by_ci=A
+- wd=180, ws=2.0, cross_track_drift: mean_delta=0.4729, CI95=[0.4151, 0.5275], better_by_ci=B
+- wd=180, ws=2.0, replan_rate: mean_delta=-0.1403, CI95=[-0.1609, -0.1141], better_by_ci=A
+- wd=180, ws=2.0, total_time_ms: mean_delta=-3051, CI95=[-6959, 668.1], better_by_ci=tie
+- wd=180, ws=4.0, SR: mean_delta=0.66, CI95=[0.44, 0.86], better_by_ci=A
+- wd=180, ws=4.0, collision_rate: mean_delta=-0.62, CI95=[-0.8, -0.42], better_by_ci=A
+- wd=180, ws=4.0, cross_track_drift: mean_delta=0.82, CI95=[0.5643, 1.042], better_by_ci=B
+- wd=180, ws=4.0, replan_rate: mean_delta=-0.1442, CI95=[-0.1723, -0.1148], better_by_ci=A
+- wd=180, ws=4.0, total_time_ms: mean_delta=-1.965e+04, CI95=[-3.787e+04, -5476], better_by_ci=A
+- wd=180, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=180, ws=6.0, collision_rate: mean_delta=-0.6, CI95=[-0.8405, -0.34], better_by_ci=A
+- wd=180, ws=6.0, cross_track_drift: mean_delta=0.8253, CI95=[0.5171, 1.09], better_by_ci=B
+- wd=180, ws=6.0, replan_rate: mean_delta=-0.1808, CI95=[-0.1972, -0.1562], better_by_ci=A
+- wd=180, ws=6.0, total_time_ms: mean_delta=2.729e+04, CI95=[1.052e+04, 4.729e+04], better_by_ci=B
+- wd=270, ws=0.0, SR: mean_delta=0.48, CI95=[0.24, 0.7], better_by_ci=A
+- wd=270, ws=0.0, collision_rate: mean_delta=-0.46, CI95=[-0.66, -0.26], better_by_ci=A
+- wd=270, ws=0.0, cross_track_drift: mean_delta=0.007077, CI95=[0.0005002, 0.01496], better_by_ci=B
+- wd=270, ws=0.0, replan_rate: mean_delta=-0.1277, CI95=[-0.1615, -0.08139], better_by_ci=A
+- wd=270, ws=0.0, total_time_ms: mean_delta=-4420, CI95=[-8187, -761.9], better_by_ci=A
+- wd=270, ws=2.0, SR: mean_delta=0.72, CI95=[0.46, 0.94], better_by_ci=A
+- wd=270, ws=2.0, collision_rate: mean_delta=-0.6, CI95=[-0.8, -0.38], better_by_ci=A
+- wd=270, ws=2.0, cross_track_drift: mean_delta=0.4146, CI95=[0.3372, 0.4869], better_by_ci=B
+- wd=270, ws=2.0, replan_rate: mean_delta=-0.1501, CI95=[-0.1698, -0.124], better_by_ci=A
+- wd=270, ws=2.0, total_time_ms: mean_delta=-6192, CI95=[-1.182e+04, -762.8], better_by_ci=A
+- wd=270, ws=4.0, SR: mean_delta=0.66, CI95=[0.44, 0.86], better_by_ci=A
+- wd=270, ws=4.0, collision_rate: mean_delta=-0.66, CI95=[-0.86, -0.44], better_by_ci=A
+- wd=270, ws=4.0, cross_track_drift: mean_delta=0.7587, CI95=[0.5684, 0.9202], better_by_ci=B
+- wd=270, ws=4.0, replan_rate: mean_delta=-0.1453, CI95=[-0.1776, -0.1036], better_by_ci=A
+- wd=270, ws=4.0, total_time_ms: mean_delta=-5307, CI95=[-1.142e+04, -805.9], better_by_ci=A
+- wd=270, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=270, ws=6.0, collision_rate: mean_delta=-0.5, CI95=[-0.76, -0.26], better_by_ci=A
+- wd=270, ws=6.0, cross_track_drift: mean_delta=0.5962, CI95=[0.4075, 0.7893], better_by_ci=B
+- wd=270, ws=6.0, replan_rate: mean_delta=-0.1816, CI95=[-0.1976, -0.1571], better_by_ci=A
+- wd=270, ws=6.0, total_time_ms: mean_delta=1.857e+04, CI95=[6518, 3.136e+04], better_by_ci=B
+
+### wind_event | S3
+- wd=0, ws=0.0, SR: mean_delta=0.02, CI95=[-0.26, 0.28], better_by_ci=tie
+- wd=0, ws=0.0, collision_rate: mean_delta=0.08, CI95=[0, 0.24], better_by_ci=tie
+- wd=0, ws=0.0, cross_track_drift: mean_delta=0.009399, CI95=[-0.002488, 0.02707], better_by_ci=tie
+- wd=0, ws=0.0, replan_rate: mean_delta=0.003085, CI95=[-0.007231, 0.01326], better_by_ci=tie
+- wd=0, ws=0.0, total_time_ms: mean_delta=94.26, CI95=[-867, 1188], better_by_ci=tie
+- wd=0, ws=2.0, SR: mean_delta=0.02, CI95=[-0.06, 0.12], better_by_ci=tie
+- wd=0, ws=2.0, collision_rate: mean_delta=5.551e-18, CI95=[-0.06, 0.06], better_by_ci=tie
+- wd=0, ws=2.0, cross_track_drift: mean_delta=0.04512, CI95=[-0.008087, 0.1084], better_by_ci=tie
+- wd=0, ws=2.0, replan_rate: mean_delta=-0.001055, CI95=[-0.009788, 0.008476], better_by_ci=tie
+- wd=0, ws=2.0, total_time_ms: mean_delta=162.4, CI95=[-180.2, 702.7], better_by_ci=tie
+- wd=0, ws=4.0, SR: mean_delta=0.04, CI95=[-0.24, 0.32], better_by_ci=tie
+- wd=0, ws=4.0, collision_rate: mean_delta=-0.08, CI95=[-0.36, 0.2], better_by_ci=tie
+- wd=0, ws=4.0, cross_track_drift: mean_delta=0.08031, CI95=[-0.06899, 0.2455], better_by_ci=tie
+- wd=0, ws=4.0, replan_rate: mean_delta=0.00916, CI95=[-0.1088, 0.1443], better_by_ci=tie
+- wd=0, ws=4.0, total_time_ms: mean_delta=398.7, CI95=[-870.9, 1750], better_by_ci=tie
+- wd=0, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=0, ws=6.0, collision_rate: mean_delta=-0.08, CI95=[-0.3, 0.06], better_by_ci=tie
+- wd=0, ws=6.0, cross_track_drift: mean_delta=0.005463, CI95=[-0.1466, 0.2279], better_by_ci=tie
+- wd=0, ws=6.0, replan_rate: mean_delta=-0.0002375, CI95=[-0.001016, 0.0003367], better_by_ci=tie
+- wd=0, ws=6.0, total_time_ms: mean_delta=-2260, CI95=[-1.643e+04, 9596], better_by_ci=tie
+- wd=90, ws=0.0, SR: mean_delta=0.02, CI95=[-0.26, 0.28], better_by_ci=tie
+- wd=90, ws=0.0, collision_rate: mean_delta=0.08, CI95=[0, 0.24], better_by_ci=tie
+- wd=90, ws=0.0, cross_track_drift: mean_delta=0.009399, CI95=[-0.003143, 0.02674], better_by_ci=tie
+- wd=90, ws=0.0, replan_rate: mean_delta=0.003085, CI95=[-0.007489, 0.01332], better_by_ci=tie
+- wd=90, ws=0.0, total_time_ms: mean_delta=90.15, CI95=[-884.3, 1233], better_by_ci=tie
+- wd=90, ws=2.0, SR: mean_delta=0.02, CI95=[-0.12, 0.16], better_by_ci=tie
+- wd=90, ws=2.0, collision_rate: mean_delta=0.06, CI95=[-0.04, 0.16], better_by_ci=tie
+- wd=90, ws=2.0, cross_track_drift: mean_delta=0.04682, CI95=[-0.06948, 0.1906], better_by_ci=tie
+- wd=90, ws=2.0, replan_rate: mean_delta=-0.009498, CI95=[-0.05356, 0.01916], better_by_ci=tie
+- wd=90, ws=2.0, total_time_ms: mean_delta=374.8, CI95=[-272.3, 1133], better_by_ci=tie
+- wd=90, ws=4.0, SR: mean_delta=0.06, CI95=[-0.04, 0.16], better_by_ci=tie
+- wd=90, ws=4.0, collision_rate: mean_delta=0.02, CI95=[-0.18, 0.24], better_by_ci=tie
+- wd=90, ws=4.0, cross_track_drift: mean_delta=0.09205, CI95=[-0.1123, 0.3282], better_by_ci=tie
+- wd=90, ws=4.0, replan_rate: mean_delta=-0.0166, CI95=[-0.06835, 0.01713], better_by_ci=tie
+- wd=90, ws=4.0, total_time_ms: mean_delta=1148, CI95=[354.8, 2183], better_by_ci=B
+- wd=90, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=90, ws=6.0, collision_rate: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=90, ws=6.0, cross_track_drift: mean_delta=-0.0336, CI95=[-0.3279, 0.1856], better_by_ci=tie
+- wd=90, ws=6.0, replan_rate: mean_delta=-3.24e-05, CI95=[-0.000455, 0.0004428], better_by_ci=tie
+- wd=90, ws=6.0, total_time_ms: mean_delta=6974, CI95=[-4629, 1.851e+04], better_by_ci=tie
+- wd=180, ws=0.0, SR: mean_delta=0.02, CI95=[-0.26, 0.24], better_by_ci=tie
+- wd=180, ws=0.0, collision_rate: mean_delta=0.08, CI95=[0, 0.24], better_by_ci=tie
+- wd=180, ws=0.0, cross_track_drift: mean_delta=0.009399, CI95=[-0.002708, 0.02621], better_by_ci=tie
+- wd=180, ws=0.0, replan_rate: mean_delta=0.003085, CI95=[-0.007009, 0.01382], better_by_ci=tie
+- wd=180, ws=0.0, total_time_ms: mean_delta=50.02, CI95=[-1011, 1142], better_by_ci=tie
+- wd=180, ws=2.0, SR: mean_delta=0.04, CI95=[-0.08, 0.2], better_by_ci=tie
+- wd=180, ws=2.0, collision_rate: mean_delta=0.06, CI95=[0, 0.12], better_by_ci=tie
+- wd=180, ws=2.0, cross_track_drift: mean_delta=0.07708, CI95=[0.00725, 0.1739], better_by_ci=B
+- wd=180, ws=2.0, replan_rate: mean_delta=0.005391, CI95=[-0.01821, 0.02677], better_by_ci=tie
+- wd=180, ws=2.0, total_time_ms: mean_delta=656.8, CI95=[-109.1, 1633], better_by_ci=tie
+- wd=180, ws=4.0, SR: mean_delta=0.08, CI95=[-0.2, 0.28], better_by_ci=tie
+- wd=180, ws=4.0, collision_rate: mean_delta=0, CI95=[-0.18, 0.26], better_by_ci=tie
+- wd=180, ws=4.0, cross_track_drift: mean_delta=0.1402, CI95=[0.02842, 0.2627], better_by_ci=B
+- wd=180, ws=4.0, replan_rate: mean_delta=-0.02456, CI95=[-0.07272, 0.01255], better_by_ci=tie
+- wd=180, ws=4.0, total_time_ms: mean_delta=605.7, CI95=[-401.5, 1399], better_by_ci=tie
+- wd=180, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=180, ws=6.0, collision_rate: mean_delta=-0.1, CI95=[-0.3, 0], better_by_ci=tie
+- wd=180, ws=6.0, cross_track_drift: mean_delta=-0.009808, CI95=[-0.1469, 0.1424], better_by_ci=tie
+- wd=180, ws=6.0, replan_rate: mean_delta=-0.09117, CI95=[-0.2722, -6.39e-05], better_by_ci=A
+- wd=180, ws=6.0, total_time_ms: mean_delta=8157, CI95=[-9585, 3.261e+04], better_by_ci=tie
+- wd=270, ws=0.0, SR: mean_delta=0.02, CI95=[-0.2605, 0.28], better_by_ci=tie
+- wd=270, ws=0.0, collision_rate: mean_delta=0.08, CI95=[0, 0.24], better_by_ci=tie
+- wd=270, ws=0.0, cross_track_drift: mean_delta=0.009399, CI95=[-0.00235, 0.02654], better_by_ci=tie
+- wd=270, ws=0.0, replan_rate: mean_delta=0.003085, CI95=[-0.006996, 0.01415], better_by_ci=tie
+- wd=270, ws=0.0, total_time_ms: mean_delta=56.69, CI95=[-1053, 1232], better_by_ci=tie
+- wd=270, ws=2.0, SR: mean_delta=-0.1, CI95=[-0.34, 0.08], better_by_ci=tie
+- wd=270, ws=2.0, collision_rate: mean_delta=0.14, CI95=[0.02, 0.3405], better_by_ci=B
+- wd=270, ws=2.0, cross_track_drift: mean_delta=0.006516, CI95=[-0.06769, 0.06964], better_by_ci=tie
+- wd=270, ws=2.0, replan_rate: mean_delta=0.0774, CI95=[-0.005407, 0.2326], better_by_ci=tie
+- wd=270, ws=2.0, total_time_ms: mean_delta=-344.4, CI95=[-1142, 482.5], better_by_ci=tie
+- wd=270, ws=4.0, SR: mean_delta=0.14, CI95=[-0.02, 0.32], better_by_ci=tie
+- wd=270, ws=4.0, collision_rate: mean_delta=-0.02, CI95=[-0.1605, 0.08], better_by_ci=tie
+- wd=270, ws=4.0, cross_track_drift: mean_delta=0.152, CI95=[-0.01344, 0.3754], better_by_ci=tie
+- wd=270, ws=4.0, replan_rate: mean_delta=-0.004417, CI95=[-0.02642, 0.0107], better_by_ci=tie
+- wd=270, ws=4.0, total_time_ms: mean_delta=874.3, CI95=[129.9, 1698], better_by_ci=B
+- wd=270, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=270, ws=6.0, collision_rate: mean_delta=-0.02, CI95=[-0.06, 0], better_by_ci=tie
+- wd=270, ws=6.0, cross_track_drift: mean_delta=0.07597, CI95=[-0.01915, 0.1927], better_by_ci=tie
+- wd=270, ws=6.0, replan_rate: mean_delta=-0.0004239, CI95=[-0.001845, 0.0007585], better_by_ci=tie
+- wd=270, ws=6.0, total_time_ms: mean_delta=492.4, CI95=[-1.036e+04, 9036], better_by_ci=tie
+
+### wind_event | S4
+- wd=0, ws=0.0, SR: mean_delta=-1.11e-17, CI95=[-0.2, 0.22], better_by_ci=tie
+- wd=0, ws=0.0, collision_rate: mean_delta=0.02, CI95=[-0.2, 0.2], better_by_ci=tie
+- wd=0, ws=0.0, cross_track_drift: mean_delta=-0.007778, CI95=[-0.01481, -0.001191], better_by_ci=A
+- wd=0, ws=0.0, replan_rate: mean_delta=0.006543, CI95=[-0.04154, 0.0642], better_by_ci=tie
+- wd=0, ws=0.0, total_time_ms: mean_delta=-18.71, CI95=[-892, 864.6], better_by_ci=tie
+- wd=0, ws=2.0, SR: mean_delta=-0.22, CI95=[-0.4805, 0.06], better_by_ci=tie
+- wd=0, ws=2.0, collision_rate: mean_delta=0.14, CI95=[-0.06, 0.34], better_by_ci=tie
+- wd=0, ws=2.0, cross_track_drift: mean_delta=-0.08124, CI95=[-0.163, 0.003388], better_by_ci=tie
+- wd=0, ws=2.0, replan_rate: mean_delta=0.04932, CI95=[-0.00322, 0.1236], better_by_ci=tie
+- wd=0, ws=2.0, total_time_ms: mean_delta=-1418, CI95=[-2898, -82.07], better_by_ci=A
+- wd=0, ws=4.0, SR: mean_delta=0.06, CI95=[-0.18, 0.32], better_by_ci=tie
+- wd=0, ws=4.0, collision_rate: mean_delta=-0.08, CI95=[-0.32, 0.14], better_by_ci=tie
+- wd=0, ws=4.0, cross_track_drift: mean_delta=0.02255, CI95=[-0.06927, 0.1374], better_by_ci=tie
+- wd=0, ws=4.0, replan_rate: mean_delta=0.002357, CI95=[-0.03728, 0.05186], better_by_ci=tie
+- wd=0, ws=4.0, total_time_ms: mean_delta=305.9, CI95=[-852.7, 1701], better_by_ci=tie
+- wd=0, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=0, ws=6.0, collision_rate: mean_delta=-0.2, CI95=[-0.36, -0.04], better_by_ci=A
+- wd=0, ws=6.0, cross_track_drift: mean_delta=-0.08034, CI95=[-0.2645, 0.1402], better_by_ci=tie
+- wd=0, ws=6.0, replan_rate: mean_delta=-0.0006064, CI95=[-0.001813, 0.0001885], better_by_ci=tie
+- wd=0, ws=6.0, total_time_ms: mean_delta=-1.286e+04, CI95=[-3.129e+04, 1323], better_by_ci=tie
+- wd=90, ws=0.0, SR: mean_delta=-1.11e-17, CI95=[-0.2, 0.22], better_by_ci=tie
+- wd=90, ws=0.0, collision_rate: mean_delta=0.02, CI95=[-0.18, 0.2], better_by_ci=tie
+- wd=90, ws=0.0, cross_track_drift: mean_delta=-0.007778, CI95=[-0.01543, -0.001141], better_by_ci=A
+- wd=90, ws=0.0, replan_rate: mean_delta=0.006543, CI95=[-0.04094, 0.06202], better_by_ci=tie
+- wd=90, ws=0.0, total_time_ms: mean_delta=33.56, CI95=[-805.8, 941.4], better_by_ci=tie
+- wd=90, ws=2.0, SR: mean_delta=-0.08, CI95=[-0.26, 0.1], better_by_ci=tie
+- wd=90, ws=2.0, collision_rate: mean_delta=-0.02, CI95=[-0.2, 0.14], better_by_ci=tie
+- wd=90, ws=2.0, cross_track_drift: mean_delta=-0.1061, CI95=[-0.1815, -0.04539], better_by_ci=A
+- wd=90, ws=2.0, replan_rate: mean_delta=0.01821, CI95=[-0.02503, 0.0905], better_by_ci=tie
+- wd=90, ws=2.0, total_time_ms: mean_delta=-728.2, CI95=[-1787, 107.6], better_by_ci=tie
+- wd=90, ws=4.0, SR: mean_delta=0.04, CI95=[-0.22, 0.32], better_by_ci=tie
+- wd=90, ws=4.0, collision_rate: mean_delta=-0.2, CI95=[-0.46, 0.04], better_by_ci=tie
+- wd=90, ws=4.0, cross_track_drift: mean_delta=-0.1889, CI95=[-0.325, -0.07924], better_by_ci=A
+- wd=90, ws=4.0, replan_rate: mean_delta=0.01936, CI95=[-0.05783, 0.1433], better_by_ci=tie
+- wd=90, ws=4.0, total_time_ms: mean_delta=50.49, CI95=[-1311, 1841], better_by_ci=tie
+- wd=90, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=90, ws=6.0, collision_rate: mean_delta=-0.14, CI95=[-0.2805, 0], better_by_ci=tie
+- wd=90, ws=6.0, cross_track_drift: mean_delta=-0.1023, CI95=[-0.2302, 0.01002], better_by_ci=tie
+- wd=90, ws=6.0, replan_rate: mean_delta=0.01522, CI95=[-0.1082, 0.1615], better_by_ci=tie
+- wd=90, ws=6.0, total_time_ms: mean_delta=-3937, CI95=[-2.701e+04, 1.576e+04], better_by_ci=tie
+- wd=180, ws=0.0, SR: mean_delta=-1.11e-17, CI95=[-0.22, 0.2005], better_by_ci=tie
+- wd=180, ws=0.0, collision_rate: mean_delta=0.02, CI95=[-0.18, 0.2], better_by_ci=tie
+- wd=180, ws=0.0, cross_track_drift: mean_delta=-0.007778, CI95=[-0.01528, -0.001006], better_by_ci=A
+- wd=180, ws=0.0, replan_rate: mean_delta=0.006543, CI95=[-0.0377, 0.06474], better_by_ci=tie
+- wd=180, ws=0.0, total_time_ms: mean_delta=34, CI95=[-796.8, 965.6], better_by_ci=tie
+- wd=180, ws=2.0, SR: mean_delta=0.1, CI95=[-0.06, 0.3], better_by_ci=tie
+- wd=180, ws=2.0, collision_rate: mean_delta=-0.12, CI95=[-0.24, -0.02], better_by_ci=A
+- wd=180, ws=2.0, cross_track_drift: mean_delta=-0.004999, CI95=[-0.07759, 0.08729], better_by_ci=tie
+- wd=180, ws=2.0, replan_rate: mean_delta=-0.008023, CI95=[-0.02601, 0.0123], better_by_ci=tie
+- wd=180, ws=2.0, total_time_ms: mean_delta=52.57, CI95=[-808.9, 992.1], better_by_ci=tie
+- wd=180, ws=4.0, SR: mean_delta=-0.08, CI95=[-0.34, 0.18], better_by_ci=tie
+- wd=180, ws=4.0, collision_rate: mean_delta=-0.04, CI95=[-0.28, 0.14], better_by_ci=tie
+- wd=180, ws=4.0, cross_track_drift: mean_delta=-0.08545, CI95=[-0.3749, 0.1666], better_by_ci=tie
+- wd=180, ws=4.0, replan_rate: mean_delta=-0.02249, CI95=[-0.08015, 0.01398], better_by_ci=tie
+- wd=180, ws=4.0, total_time_ms: mean_delta=-482.5, CI95=[-1787, 584], better_by_ci=tie
+- wd=180, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=180, ws=6.0, collision_rate: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=180, ws=6.0, cross_track_drift: mean_delta=-0.08242, CI95=[-0.4123, 0.1979], better_by_ci=tie
+- wd=180, ws=6.0, replan_rate: mean_delta=-0.000275, CI95=[-0.0007518, 0.0001254], better_by_ci=tie
+- wd=180, ws=6.0, total_time_ms: mean_delta=-604.6, CI95=[-1.158e+04, 1.126e+04], better_by_ci=tie
+- wd=270, ws=0.0, SR: mean_delta=-1.11e-17, CI95=[-0.2, 0.22], better_by_ci=tie
+- wd=270, ws=0.0, collision_rate: mean_delta=0.02, CI95=[-0.18, 0.22], better_by_ci=tie
+- wd=270, ws=0.0, cross_track_drift: mean_delta=-0.007778, CI95=[-0.01461, -0.0007609], better_by_ci=A
+- wd=270, ws=0.0, replan_rate: mean_delta=0.006543, CI95=[-0.04001, 0.06516], better_by_ci=tie
+- wd=270, ws=0.0, total_time_ms: mean_delta=-65.63, CI95=[-1034, 917.9], better_by_ci=tie
+- wd=270, ws=2.0, SR: mean_delta=0.08, CI95=[-0.1805, 0.34], better_by_ci=tie
+- wd=270, ws=2.0, collision_rate: mean_delta=-0.1, CI95=[-0.28, 0.08], better_by_ci=tie
+- wd=270, ws=2.0, cross_track_drift: mean_delta=-0.03673, CI95=[-0.1347, 0.05093], better_by_ci=tie
+- wd=270, ws=2.0, replan_rate: mean_delta=-0.01657, CI95=[-0.05055, 0.009141], better_by_ci=tie
+- wd=270, ws=2.0, total_time_ms: mean_delta=119.6, CI95=[-1434, 1502], better_by_ci=tie
+- wd=270, ws=4.0, SR: mean_delta=0.04, CI95=[-0.22, 0.3], better_by_ci=tie
+- wd=270, ws=4.0, collision_rate: mean_delta=-0.12, CI95=[-0.3, 0.02], better_by_ci=tie
+- wd=270, ws=4.0, cross_track_drift: mean_delta=-0.09303, CI95=[-0.3339, 0.1423], better_by_ci=tie
+- wd=270, ws=4.0, replan_rate: mean_delta=-0.0186, CI95=[-0.04045, -0.001569], better_by_ci=A
+- wd=270, ws=4.0, total_time_ms: mean_delta=154.8, CI95=[-1230, 1573], better_by_ci=tie
+- wd=270, ws=6.0, SR: mean_delta=0, CI95=[0, 0], better_by_ci=tie
+- wd=270, ws=6.0, collision_rate: mean_delta=-0.02, CI95=[-0.18, 0.12], better_by_ci=tie
+- wd=270, ws=6.0, cross_track_drift: mean_delta=-0.1546, CI95=[-0.3369, 0.03949], better_by_ci=tie
+- wd=270, ws=6.0, replan_rate: mean_delta=-6.89e-05, CI95=[-0.0004193, 0.0003636], better_by_ci=tie
+- wd=270, ws=6.0, total_time_ms: mean_delta=-5708, CI95=[-2.431e+04, 8207], better_by_ci=tie

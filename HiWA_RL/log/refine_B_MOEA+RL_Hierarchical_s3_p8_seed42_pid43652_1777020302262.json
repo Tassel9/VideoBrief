@@ -1,0 +1,60 @@
+{
+  "tag": "B: MOEA+RL Hierarchical",
+  "extra": {
+    "num_obj": 2,
+    "refine_tag": "v2",
+    "scenario": 3,
+    "pair_id": 8,
+    "seed": 42
+  },
+  "per_solution_log": [
+    {
+      "i": 0,
+      "reason": "cdp_accept",
+      "c_obj": [
+        1001.3326187228146,
+        2518.6284580992565
+      ],
+      "r_obj": [
+        814.6431851363984,
+        1396.718577297451
+      ],
+      "c_cv": 23.321762991606988,
+      "r_cv": 12.435663956719395,
+      "c_turn": 37.998893484069626,
+      "r_turn": 17.387661822387603,
+      "c_clear": 4.3471867273525975,
+      "r_clear": 16.07414644916142
+    },
+    {
+      "i": 1,
+      "reason": "cdp_accept",
+      "c_obj": [
+        1000.0813118229063,
+        2938.1746874389796
+      ],
+      "r_obj": [
+        808.28420568506,
+        1561.2921424147307
+      ],
+      "c_cv": 24.460560925393338,
+      "r_cv": 12.590230469078051,
+      "c_turn": 41.212958529723814,
+      "r_turn": 16.678277864710086,
+      "c_clear": 16.07414644916142,
+      "r_clear": 16.07414644916142
+    }
+  ],
+  "summary": {
+    "skipped_feasible": 0,
+    "attempted_refine": 2,
+    "rl_success_segs": "12",
+    "total_segs": 22,
+    "n_improved": 2,
+    "n_forced_accept": 0,
+    "gate_clearance_rejected": 0,
+    "gate_turn_rejected": 0,
+    "gate_cv_rejected": 0,
+    "domination_fail": 0
+  }
+}

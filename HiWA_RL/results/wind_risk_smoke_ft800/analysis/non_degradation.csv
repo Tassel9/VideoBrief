@@ -1,0 +1,1 @@
+scenario,wind_speed,wind_dir_relative,primary,baseline,n_pairs,primary_sr,baseline_sr,sr_diff,margin,pass_non_degradation

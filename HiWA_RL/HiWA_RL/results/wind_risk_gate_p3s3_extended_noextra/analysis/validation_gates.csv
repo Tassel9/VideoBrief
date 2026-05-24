@@ -1,0 +1,5 @@
+gate,value,threshold,pass,notes
+strong_crosswind_sr_gain_vs_wind_aware_event,0.125,>=0.10,True,Target +10pp success rate in strong crosswind.
+replan_rate_reduction_vs_periodic_h5,0.876521,>=0.60,True,Target at least 60% lower replan rate.
+s1_s2_calm_midwind_non_degradation,1,==1.00,True,All S1/S2 calm and ws=2 checks must stay within -5pp SR.
+strong_crosswind_collision_not_worse_than_wind_blind,-0.0555556,<=0.00,True,Collision diff is primary minus baseline; lower is better.

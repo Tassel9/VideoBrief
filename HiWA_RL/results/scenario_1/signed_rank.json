@@ -1,0 +1,270 @@
+{
+  "B_vs_A": {
+    "n_pairs_input": 50,
+    "hv_feasible": {
+      "statistic": 266.0,
+      "p_value": 0.00021178724761483636,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 50
+    },
+    "sp_feasible": {
+      "statistic": 296.0,
+      "p_value": 0.0007261627070427323,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 50
+    },
+    "n_total": {
+      "statistic": 439.5,
+      "p_value": 0.05588110328582363,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "n_feasible": {
+      "statistic": 439.5,
+      "p_value": 0.05588110328582363,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "time": {
+      "statistic": 534.0,
+      "p_value": 0.3230277659528582,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "median_turn_angle": {
+      "statistic": 316.0,
+      "p_value": 0.001539555129280501,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "median_terrain_clearance": {
+      "statistic": 480.5,
+      "p_value": 0.12962721212458067,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "median_smoothness": {
+      "statistic": 274.0,
+      "p_value": 0.0004497819300704714,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    }
+  },
+  "B1_vs_A": {
+    "n_pairs_input": 50,
+    "hv_feasible": {
+      "statistic": 290.0,
+      "p_value": 0.0005734773907004609,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 50
+    },
+    "sp_feasible": {
+      "statistic": 427.0,
+      "p_value": 0.04193213473556767,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 50
+    },
+    "n_total": {
+      "statistic": 270.5,
+      "p_value": 0.001890137954790302,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 47
+    },
+    "n_feasible": {
+      "statistic": 270.5,
+      "p_value": 0.001890137954790302,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 47
+    },
+    "time": {
+      "statistic": 423.0,
+      "p_value": 0.038081706053025854,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "median_turn_angle": {
+      "statistic": 368.5,
+      "p_value": 0.009411119065870006,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "median_terrain_clearance": {
+      "statistic": 441.5,
+      "p_value": 0.05848089819727569,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "median_smoothness": {
+      "statistic": 337.5,
+      "p_value": 0.0037793152133160425,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    }
+  },
+  "B2_vs_A": {
+    "n_pairs_input": 50,
+    "hv_feasible": {
+      "statistic": 0.0,
+      "p_value": 0.005062032126267865,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 10
+    },
+    "sp_feasible": {
+      "statistic": 13.0,
+      "p_value": 0.13941397332153205,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 10
+    },
+    "n_total": {
+      "statistic": 0.0,
+      "p_value": 0.007685794055213263,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 9
+    },
+    "n_feasible": {
+      "statistic": 0.0,
+      "p_value": 0.007685794055213263,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 9
+    },
+    "time": {
+      "statistic": 0.0,
+      "p_value": 7.555220876380673e-10,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 50
+    },
+    "median_turn_angle": {
+      "statistic": 14.5,
+      "p_value": 0.3428288397234035,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 9
+    },
+    "median_terrain_clearance": {
+      "statistic": 6.0,
+      "p_value": 0.050612432239184685,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 9
+    },
+    "median_smoothness": {
+      "statistic": 10.5,
+      "p_value": 0.1547692052770233,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 9
+    }
+  },
+  "D_vs_A": {
+    "n_pairs_input": 50,
+    "hv_feasible": {
+      "statistic": 162.0,
+      "p_value": 8.784112139892386e-07,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "sp_feasible": {
+      "statistic": 441.0,
+      "p_value": 0.05803543429142444,
+      "significant": false,
+      "symbol": "\u2248",
+      "better": "tie",
+      "n_pairs": 50
+    },
+    "n_total": {
+      "statistic": 0.0,
+      "p_value": 7.480386006421243e-10,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "n_feasible": {
+      "statistic": 0.0,
+      "p_value": 7.480386006421243e-10,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "time": {
+      "statistic": 0.0,
+      "p_value": 1.7763568394002505e-15,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "median_turn_angle": {
+      "statistic": 0.0,
+      "p_value": 1.7763568394002505e-15,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    },
+    "median_terrain_clearance": {
+      "statistic": 113.0,
+      "p_value": 6.741240940815143e-07,
+      "significant": true,
+      "symbol": "-",
+      "better": "B",
+      "n_pairs": 49
+    },
+    "median_smoothness": {
+      "statistic": 0.0,
+      "p_value": 7.555220876380673e-10,
+      "significant": true,
+      "symbol": "+",
+      "better": "A",
+      "n_pairs": 50
+    }
+  }
+}

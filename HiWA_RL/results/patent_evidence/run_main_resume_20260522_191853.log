@@ -1,0 +1,64 @@
+==============================================================================
+Patent evidence experiment
+mode=main
+out_dir=results/patent_evidence
+scenarios=(3, 4) pairs_by_scenario={3: 10, 4: 10}
+seeds=(42, 123, 456, 789, 1024)
+wind_speeds=(0.0, 2.0, 4.0, 6.0) wind_dirs=(0.0, 90.0, 180.0, 270.0)
+variants=('periodic_wind_blind_h5', 'event_wind_blind', 'periodic_wind_aware_h5', 'event_wind_aware', 'planner_only_wind_blind', 'flat_asac', 'rrtstar', 'astar_3d')
+==============================================================================
+[resume] loaded 12800 completed rows from results/patent_evidence\full_trials.csv
+[main] completed 12800 rows in 0.0 min (skipped 12800 resumed configs)
+[save] results/patent_evidence\full_trials.csv (12800 rows)
+[save] results/patent_evidence\pair_level.csv (2560 rows)
+[save] results/patent_evidence\summary.csv (256 rows)
+[save] results/patent_evidence\effect_size.csv (49 rows)
+[save] results/patent_evidence\significance.csv (1152 rows)
+[threshold 1/4000] S3 pair=01 seed=42 ws=0 actor=wind_blind th=15
+[threshold 2/4000] S3 pair=01 seed=42 ws=0 actor=wind_blind th=20
+[threshold 3/4000] S3 pair=01 seed=42 ws=0 actor=wind_blind th=25
+[threshold 4/4000] S3 pair=01 seed=42 ws=0 actor=wind_blind th=30
+[threshold 5/4000] S3 pair=01 seed=42 ws=0 actor=wind_blind th=35
+[threshold 6/4000] S3 pair=01 seed=42 ws=0 actor=wind_aware th=15
+[threshold 7/4000] S3 pair=01 seed=42 ws=0 actor=wind_aware th=20
+[threshold 8/4000] S3 pair=01 seed=42 ws=0 actor=wind_aware th=25
+[threshold 9/4000] S3 pair=01 seed=42 ws=0 actor=wind_aware th=30
+[threshold 10/4000] S3 pair=01 seed=42 ws=0 actor=wind_aware th=35
+[threshold 11/4000] S3 pair=01 seed=123 ws=0 actor=wind_blind th=15
+[threshold 12/4000] S3 pair=01 seed=123 ws=0 actor=wind_blind th=20
+[threshold 13/4000] S3 pair=01 seed=123 ws=0 actor=wind_blind th=25
+[threshold 14/4000] S3 pair=01 seed=123 ws=0 actor=wind_blind th=30
+[threshold 15/4000] S3 pair=01 seed=123 ws=0 actor=wind_blind th=35
+[threshold 16/4000] S3 pair=01 seed=123 ws=0 actor=wind_aware th=15
+[threshold 17/4000] S3 pair=01 seed=123 ws=0 actor=wind_aware th=20
+[threshold 18/4000] S3 pair=01 seed=123 ws=0 actor=wind_aware th=25
+[threshold 19/4000] S3 pair=01 seed=123 ws=0 actor=wind_aware th=30
+[threshold 20/4000] S3 pair=01 seed=123 ws=0 actor=wind_aware th=35
+[threshold 21/4000] S3 pair=01 seed=456 ws=0 actor=wind_blind th=15
+[threshold 22/4000] S3 pair=01 seed=456 ws=0 actor=wind_blind th=20
+[threshold 23/4000] S3 pair=01 seed=456 ws=0 actor=wind_blind th=25
+[threshold 24/4000] S3 pair=01 seed=456 ws=0 actor=wind_blind th=30
+[threshold 25/4000] S3 pair=01 seed=456 ws=0 actor=wind_blind th=35
+[save] results/patent_evidence\threshold_sweep_trials.partial.csv (25 rows)
+[threshold 26/4000] S3 pair=01 seed=456 ws=0 actor=wind_aware th=15
+[threshold 27/4000] S3 pair=01 seed=456 ws=0 actor=wind_aware th=20
+[threshold 28/4000] S3 pair=01 seed=456 ws=0 actor=wind_aware th=25
+[threshold 29/4000] S3 pair=01 seed=456 ws=0 actor=wind_aware th=30
+[threshold 30/4000] S3 pair=01 seed=456 ws=0 actor=wind_aware th=35
+[threshold 31/4000] S3 pair=01 seed=789 ws=0 actor=wind_blind th=15
+[threshold 32/4000] S3 pair=01 seed=789 ws=0 actor=wind_blind th=20
+[threshold 33/4000] S3 pair=01 seed=789 ws=0 actor=wind_blind th=25
+[threshold 34/4000] S3 pair=01 seed=789 ws=0 actor=wind_blind th=30
+[threshold 35/4000] S3 pair=01 seed=789 ws=0 actor=wind_blind th=35
+[threshold 36/4000] S3 pair=01 seed=789 ws=0 actor=wind_aware th=15
+[threshold 37/4000] S3 pair=01 seed=789 ws=0 actor=wind_aware th=20
+[threshold 38/4000] S3 pair=01 seed=789 ws=0 actor=wind_aware th=25
+[threshold 39/4000] S3 pair=01 seed=789 ws=0 actor=wind_aware th=30
+[threshold 40/4000] S3 pair=01 seed=789 ws=0 actor=wind_aware th=35
+[threshold 41/4000] S3 pair=01 seed=1024 ws=0 actor=wind_blind th=15
+[threshold 42/4000] S3 pair=01 seed=1024 ws=0 actor=wind_blind th=20
+[threshold 43/4000] S3 pair=01 seed=1024 ws=0 actor=wind_blind th=25
+[threshold 44/4000] S3 pair=01 seed=1024 ws=0 actor=wind_blind th=30
+[threshold 45/4000] S3 pair=01 seed=1024 ws=0 actor=wind_blind th=35
+[threshold 46/4000] S3 pair=01 seed=1024 ws=0 actor=wind_aware th=15
+[threshold 47/4000] S3 pair=01 seed=1024 ws=0 actor=wind_aware th=20

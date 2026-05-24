@@ -1,0 +1,57 @@
+{
+  "tag": "B2: MOEA+RL Refine Only",
+  "extra": {
+    "num_obj": 2,
+    "refine_tag": "v2"
+  },
+  "per_solution_log": [
+    {
+      "i": 0,
+      "reason": "cdp_accept",
+      "c_obj": [
+        940.2923961631245,
+        3199.248541581131
+      ],
+      "r_obj": [
+        763.7909201469752,
+        2235.4917208233815
+      ],
+      "c_cv": 0.0,
+      "r_cv": 0.0,
+      "c_turn": 52.93979232035378,
+      "r_turn": 6.637222690262169,
+      "c_clear": 15.412805154391434,
+      "r_clear": 26.863981947684902
+    },
+    {
+      "i": 1,
+      "reason": "cdp_accept",
+      "c_obj": [
+        1023.4210145643109,
+        3131.622364428248
+      ],
+      "r_obj": [
+        764.1528036009718,
+        2067.487749086122
+      ],
+      "c_cv": 0.0,
+      "r_cv": 0.0,
+      "c_turn": 39.180863656701106,
+      "r_turn": 6.925611908955874,
+      "c_clear": 12.711027214032258,
+      "r_clear": 26.863981947684902
+    }
+  ],
+  "summary": {
+    "skipped_feasible": 0,
+    "attempted_refine": 2,
+    "rl_success_segs": "17",
+    "total_segs": 22,
+    "n_improved": 2,
+    "n_forced_accept": 0,
+    "gate_clearance_rejected": 0,
+    "gate_turn_rejected": 0,
+    "gate_cv_rejected": 0,
+    "domination_fail": 0
+  }
+}

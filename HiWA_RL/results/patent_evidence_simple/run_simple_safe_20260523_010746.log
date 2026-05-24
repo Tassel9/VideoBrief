@@ -1,0 +1,25 @@
+==============================================================================
+Patent evidence experiment
+mode=full
+out_dir=results/patent_evidence_simple
+scenarios=(1, 2) pairs_by_scenario={1: 3, 2: 3}
+seeds=(42, 123, 456, 789, 1024)
+wind_speeds=(0.0, 2.0, 4.0, 6.0) wind_dirs=(0.0, 90.0, 180.0, 270.0)
+variants=('periodic_wind_blind_h5', 'event_wind_blind', 'periodic_wind_aware_h5', 'event_wind_aware', 'planner_only_wind_blind', 'flat_asac', 'rrtstar', 'astar_3d')
+sweep_workers=1
+force_cpu=True
+==============================================================================
+[trial 1/3840] S1 pair=01 seed=42 ws=0 wd=0 periodic_wind_blind_h5
+[trial 2/3840] S1 pair=01 seed=42 ws=0 wd=0 event_wind_blind
+[trial 3/3840] S1 pair=01 seed=42 ws=0 wd=0 periodic_wind_aware_h5
+[trial 4/3840] S1 pair=01 seed=42 ws=0 wd=0 event_wind_aware
+[trial 5/3840] S1 pair=01 seed=42 ws=0 wd=0 planner_only_wind_blind
+[trial 6/3840] S1 pair=01 seed=42 ws=0 wd=0 flat_asac
+[trial 7/3840] S1 pair=01 seed=42 ws=0 wd=0 rrtstar
+[trial 8/3840] S1 pair=01 seed=42 ws=0 wd=0 astar_3d
+[trial 9/3840] S1 pair=01 seed=123 ws=0 wd=0 periodic_wind_blind_h5
+[trial 10/3840] S1 pair=01 seed=123 ws=0 wd=0 event_wind_blind
+[trial 11/3840] S1 pair=01 seed=123 ws=0 wd=0 periodic_wind_aware_h5
+[trial 12/3840] S1 pair=01 seed=123 ws=0 wd=0 event_wind_aware
+[trial 13/3840] S1 pair=01 seed=123 ws=0 wd=0 planner_only_wind_blind
+[trial 14/3840] S1 pair=01 seed=123 ws=0 wd=0 flat_asac

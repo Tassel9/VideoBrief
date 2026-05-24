@@ -1,0 +1,42 @@
+{
+  "tag": "B2: MOEA+RL Refine Only",
+  "extra": {
+    "num_obj": 2,
+    "refine_tag": "v2",
+    "scenario": 3,
+    "pair_id": 8,
+    "seed": 123
+  },
+  "per_solution_log": [
+    {
+      "i": 0,
+      "reason": "gate_clearance",
+      "c_obj": [
+        917.1480009700749,
+        3046.390619543976
+      ],
+      "r_obj": [
+        758.7226862613725,
+        3731.0015991987643
+      ],
+      "c_cv": 26.53501300428594,
+      "r_cv": 19.557556989116193,
+      "c_turn": 39.55253072799537,
+      "r_turn": 35.96806139743048,
+      "c_clear": 2.0498356767055776,
+      "r_clear": -0.4518928415258756
+    }
+  ],
+  "summary": {
+    "skipped_feasible": 0,
+    "attempted_refine": 1,
+    "rl_success_segs": "4",
+    "total_segs": 11,
+    "n_improved": 0,
+    "n_forced_accept": 0,
+    "gate_clearance_rejected": 1,
+    "gate_turn_rejected": 0,
+    "gate_cv_rejected": 0,
+    "domination_fail": 0
+  }
+}

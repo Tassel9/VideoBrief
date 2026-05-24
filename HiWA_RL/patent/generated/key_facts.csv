@@ -1,0 +1,8 @@
+metric,value
+etc_trials,360
+wind_aware_trials,180
+event_vs_periodic_h5_replan_reduction_min,74.5%
+event_vs_periodic_h5_replan_reduction_max,84.7%
+event_vs_periodic_h5_overall_sr,0.483 vs 0.075
+strong_wind_sr_uplift_ws4,30.0%
+strong_wind_collision_ws4,0.033 vs 0.133
