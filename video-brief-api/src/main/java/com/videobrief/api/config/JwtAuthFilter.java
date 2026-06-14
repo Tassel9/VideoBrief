@@ -17,13 +17,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
+
+    private static final String BEARER_PREFIX = "Bearer ";
 
     private final StringRedisTemplate stringRedisTemplate;
 
@@ -45,6 +47,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             Claims claims = JwtUtils.parseToken(token);
             Long userId = Long.valueOf(claims.getSubject());
             String phone = claims.get("phone", String.class);
+            if (!StringUtils.hasText(phone)) {
+                filterChain.doFilter(request, response);
+                return;
+            }
 
             String blacklisted = stringRedisTemplate.opsForValue().get("blacklist:token:" + token);
             if ("1".equals(blacklisted)) {
@@ -52,11 +58,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 return;
             }
 
-            var details = new HashMap<String, Object>();
-            details.put("phone", phone);
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(userId, null, Collections.emptyList());
-            authentication.setDetails(details);
+            authentication.setDetails(Map.of("phone", phone));
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
             stringRedisTemplate.opsForValue().set(
@@ -71,8 +75,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private String extractToken(HttpServletRequest request) {
         String bearer = request.getHeader("Authorization");
-        if (StringUtils.hasText(bearer) && bearer.startsWith("Bearer ")) {
-            return bearer.substring(7);
+        if (StringUtils.hasText(bearer) && bearer.startsWith(BEARER_PREFIX)) {
+            return bearer.substring(BEARER_PREFIX.length());
         }
         return null;
     }

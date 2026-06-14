@@ -4,6 +4,30 @@
 
 ---
 
+## [Unreleased]
+
+### Added
+- `UserVO` / `TokenVO`，用户接口不再直接返回实体对象
+- `.env.example`，集中列出本地可覆盖的中间件和 JWT 配置
+- `.editorconfig` / `.gitattributes`，固化 UTF-8、LF 和缩进规则
+- 验证码发送防刷：同一手机号 60 秒间隔、每小时最多 5 次
+
+### Changed
+- API / Worker 补充 MySQL JDBC 驱动，Web 依赖从 common 下沉到 API 模块
+- JWT 签名密钥和过期时间改为配置注入，不再在 `JwtUtils` 中写死
+- `tb_user` 时间字段改为 `gmt_create` / `gmt_modified`
+- `UserController` 返回脱敏手机号，避免展示敏感字段
+- `UserMapper` 移入 `service.mapper` 包，Mapper 扫描范围收窄
+- MyBatis 日志改为 SLF4J，移除 `StdOutImpl`
+- `UserMapper` 查询显式列名，不再使用 `SELECT *`
+- `GlobalExceptionHandler` 返回 HTTP 状态码与业务错误码对齐
+- README 区分当前已完成能力和后续规划亮点
+
+### Verification
+- 当前 shell 未安装 `mvn`，本轮未能执行 Maven 测试；需在本地 Maven 环境复核。
+
+---
+
 ## [v4.1] — 2026-06-15
 
 ### Added (M0 完成)

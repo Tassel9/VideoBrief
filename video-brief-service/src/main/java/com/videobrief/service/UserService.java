@@ -3,8 +3,7 @@ package com.videobrief.service;
 import com.videobrief.model.dto.LoginDTO;
 import com.videobrief.model.dto.RegisterDTO;
 import com.videobrief.model.entity.User;
-
-import java.util.Map;
+import com.videobrief.model.vo.TokenVO;
 
 /**
  * 用户服务接口
@@ -22,9 +21,9 @@ public interface UserService {
     User register(RegisterDTO dto);
 
     /**
-     * 用户登录，返回 token map {accessToken, refreshToken}
+     * 用户登录，返回访问令牌和刷新令牌
      */
-    Map<String, String> login(LoginDTO dto);
+    TokenVO login(LoginDTO dto);
 
     /**
      * 刷新 token

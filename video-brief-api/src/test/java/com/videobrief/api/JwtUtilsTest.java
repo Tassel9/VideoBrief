@@ -1,10 +1,18 @@
 package com.videobrief.common.utils;
 
 import io.jsonwebtoken.Claims;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class JwtUtilsTest {
+
+    private static final String TEST_SECRET = "videobrief-test-jwt-secret-min-length-256-bits!!";
+
+    @BeforeEach
+    void setUp() {
+        JwtUtils.configure(TEST_SECRET, 1000L * 60 * 60, 1000L * 60 * 60 * 24);
+    }
 
     @Test
     void testCreateAndParseAccessToken() {
@@ -27,7 +35,8 @@ class JwtUtilsTest {
 
     @Test
     void testExpiredToken() {
-        String fakeExpiredToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE1MTYyMzkwMjJ9.invalid";
+        String fakeExpiredToken = "eyJhbGciOiJIUzI1NiJ9."
+                + "eyJzdWIiOiIxIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE1MTYyMzkwMjJ9.invalid";
         assertTrue(JwtUtils.isExpired(fakeExpiredToken));
     }
 

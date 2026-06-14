@@ -20,6 +20,6 @@ public class User {
     private String password;
     private String nickname;
     private String avatarUrl;
-    private LocalDateTime createTime;
-    private LocalDateTime updateTime;
+    private LocalDateTime gmtCreate;
+    private LocalDateTime gmtModified;
 }

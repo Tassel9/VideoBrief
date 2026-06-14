@@ -26,11 +26,11 @@ M5 ░░░░░░░░░░░░░░░░░░░░   0%  限流 + �
 | T0.1 多模块 Maven 工程 | ✅ | 父 POM + 5 子模块 |
 | T0.2 `docker-compose.yml` | ✅ | MySQL/Redis/RabbitMQ/MinIO |
 | T0.3 `application.yml` | ✅ | 数据源/Redis/RabbitMQ/MinIO |
-| T0.4 统一响应体 + 全局异常 | ✅ | `R<T>` + `GlobalExceptionHandler` |
-| T0.5 `tb_user` + MyBatis-Plus | ✅ | Entity/Mapper/Service |
-| T0.6 JWT + Security | ✅ | `JwtUtils`/`JwtAuthFilter`/`SecurityConfig` |
-| T0.7 注册/登录/个人信息 | ✅ | `UserController` 5 接口 |
-| 单元测试 | ✅ | 11 个测试全部通过 |
+| T0.4 统一响应体 + 全局异常 | ✅ | `R<T>` + HTTP 状态对齐的 `GlobalExceptionHandler` |
+| T0.5 `tb_user` + MyBatis-Plus | ✅ | Entity/Service/Mapper 分包，时间字段使用 `gmt_create/gmt_modified` |
+| T0.6 JWT + Security | ✅ | `JwtUtils`/`JwtAuthFilter`/`SecurityConfig`，JWT 密钥配置外置 |
+| T0.7 注册/登录/个人信息 | ✅ | `UserController` 5 接口，返回 VO 并脱敏 |
+| 单元测试 | ⚠️ | 已补充 12 个测试用例；当前 shell 未安装 Maven，待本地执行 |
 | Git 初始化 | ✅ | 首次 commit |
 
 ---

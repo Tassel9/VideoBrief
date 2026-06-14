@@ -9,36 +9,59 @@ import com.videobrief.common.utils.JwtUtils;
 import com.videobrief.model.dto.LoginDTO;
 import com.videobrief.model.dto.RegisterDTO;
 import com.videobrief.model.entity.User;
-import com.videobrief.service.UserMapper;
+import com.videobrief.model.vo.TokenVO;
 import com.videobrief.service.UserService;
+import com.videobrief.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
  * 用户服务实现
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
     private final StringRedisTemplate stringRedisTemplate;
     private static final String CODE_PREFIX = "verify:code:";
+    private static final String CODE_LOCK_PREFIX = "verify:lock:";
+    private static final String CODE_LIMIT_PREFIX = "verify:limit:";
+    private static final String REFRESH_TOKEN_PREFIX = "refresh:token:";
+    private static final int CODE_TTL_MINUTES = 5;
+    private static final int CODE_SEND_INTERVAL_SECONDS = 60;
+    private static final int MAX_CODE_SEND_PER_HOUR = 5;
+    private static final int REFRESH_TOKEN_TTL_DAYS = 7;
     private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
 
     @Override
     public void sendCode(String phone) {
+        String lockKey = CODE_LOCK_PREFIX + phone;
+        if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(lockKey))) {
+            throw new BizException("验证码发送过于频繁，请稍后再试");
+        }
+
+        String limitKey = CODE_LIMIT_PREFIX + phone;
+        Long count = stringRedisTemplate.opsForValue().increment(limitKey);
+        if (count != null && count == 1L) {
+            stringRedisTemplate.expire(limitKey, 1, TimeUnit.HOURS);
+        }
+        if (count != null && count > MAX_CODE_SEND_PER_HOUR) {
+            throw new BizException("验证码发送次数过多，请一小时后再试");
+        }
+
         String code = RandomUtil.randomNumbers(6);
-        stringRedisTemplate.opsForValue().set(CODE_PREFIX + phone, code, 5, TimeUnit.MINUTES);
-        // TODO: 对接真实短信服务，当前开发环境打印到控制台
-        System.out.println("======= 验证码(" + phone + "): " + code + " =======");
+        stringRedisTemplate.opsForValue().set(CODE_PREFIX + phone, code, CODE_TTL_MINUTES, TimeUnit.MINUTES);
+        stringRedisTemplate.opsForValue().set(lockKey, "1", CODE_SEND_INTERVAL_SECONDS, TimeUnit.SECONDS);
+        // TODO: 对接真实短信服务，当前开发环境通过日志输出 mock 验证码
+        log.info("mock sms verification code generated, phone: {}, code: {}", maskPhone(phone), code);
     }
 
     @Override
@@ -61,7 +84,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setPhone(dto.getPhone());
         user.setPassword(ENCODER.encode(dto.getPassword()));
         user.setNickname("用户" + dto.getPhone().substring(7));
-        user.setCreateTime(LocalDateTime.now());
+        user.setGmtCreate(LocalDateTime.now());
+        user.setGmtModified(LocalDateTime.now());
         save(user);
 
         // 删除已用验证码
@@ -70,7 +94,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public Map<String, String> login(LoginDTO dto) {
+    public TokenVO login(LoginDTO dto) {
         User user = getOne(Wrappers.<User>lambdaQuery().eq(User::getPhone, dto.getPhone()));
         if (user == null) {
             throw new BizException("用户不存在");
@@ -84,12 +108,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
         // 缓存 refreshToken
         stringRedisTemplate.opsForValue().set(
-                "refresh:token:" + user.getId(), refreshToken, 7, TimeUnit.DAYS);
+                REFRESH_TOKEN_PREFIX + user.getId(), refreshToken, REFRESH_TOKEN_TTL_DAYS, TimeUnit.DAYS);
 
-        Map<String, String> result = new HashMap<>();
-        result.put("accessToken", accessToken);
-        result.put("refreshToken", refreshToken);
-        return result;
+        return TokenVO.of(accessToken, refreshToken);
     }
 
     @Override
@@ -99,7 +120,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         Long userId = JwtUtils.getUserId(refreshToken);
-        String cached = stringRedisTemplate.opsForValue().get("refresh:token:" + userId);
+        String cached = stringRedisTemplate.opsForValue().get(REFRESH_TOKEN_PREFIX + userId);
         if (!refreshToken.equals(cached)) {
             throw new BizException(401, "refreshToken 无效");
         }
@@ -127,6 +148,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setId(userId);
         user.setNickname(nickname);
         user.setAvatarUrl(avatarUrl);
+        user.setGmtModified(LocalDateTime.now());
         updateById(user);
+    }
+
+    private String maskPhone(String phone) {
+        if (phone == null || phone.length() < 7) {
+            return phone;
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 }

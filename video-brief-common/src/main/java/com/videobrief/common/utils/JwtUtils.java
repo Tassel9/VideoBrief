@@ -14,33 +14,52 @@ import java.util.Map;
  */
 public class JwtUtils {
 
-    private static final String SECRET = "videobrief-jwt-secret-key-2026-min-length-256-bits!!";
-    private static final SecretKey KEY = Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
-    private static final long ACCESS_EXPIRE = 1000L * 60 * 60 * 2;       // 2h
-    private static final long REFRESH_EXPIRE = 1000L * 60 * 60 * 24 * 7; // 7d
+    private static final int MIN_SECRET_BYTES = 32;
+
+    private static volatile SecretKey key;
+    private static volatile long accessExpireMillis;
+    private static volatile long refreshExpireMillis;
+
+    private JwtUtils() {
+    }
+
+    public static void configure(String secret, long accessExpireMillis, long refreshExpireMillis) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalArgumentException("JWT secret must be at least 32 bytes");
+        }
+        if (accessExpireMillis <= 0 || refreshExpireMillis <= 0) {
+            throw new IllegalArgumentException("JWT expire duration must be positive");
+        }
+        JwtUtils.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        JwtUtils.accessExpireMillis = accessExpireMillis;
+        JwtUtils.refreshExpireMillis = refreshExpireMillis;
+    }
 
     public static String createAccessToken(Long userId, String phone) {
+        SecretKey secretKey = requireKey();
         return Jwts.builder()
                 .claims(Map.of("userId", userId, "phone", phone))
                 .subject(String.valueOf(userId))
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + ACCESS_EXPIRE))
-                .signWith(KEY)
+                .expiration(new Date(System.currentTimeMillis() + accessExpireMillis))
+                .signWith(secretKey)
                 .compact();
     }
 
     public static String createRefreshToken(Long userId) {
+        SecretKey secretKey = requireKey();
         return Jwts.builder()
                 .subject(String.valueOf(userId))
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + REFRESH_EXPIRE))
-                .signWith(KEY)
+                .expiration(new Date(System.currentTimeMillis() + refreshExpireMillis))
+                .signWith(secretKey)
                 .compact();
     }
 
     public static Claims parseToken(String token) {
+        SecretKey secretKey = requireKey();
         return Jwts.parser()
-                .verifyWith(KEY)
+                .verifyWith(secretKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -56,5 +75,13 @@ public class JwtUtils {
         } catch (Exception e) {
             return true;
         }
+    }
+
+    private static SecretKey requireKey() {
+        SecretKey secretKey = key;
+        if (secretKey == null) {
+            throw new IllegalStateException("JWT configuration has not been initialized");
+        }
+        return secretKey;
     }
 }

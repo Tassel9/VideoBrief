@@ -13,6 +13,8 @@ Spring Boot 3.x · MyBatis-Plus · MySQL · Redis · Redisson · RabbitMQ · Min
 docker-compose up -d
 ```
 
+可按 `.env.example` 创建本地 `.env` 覆盖默认口令和连接配置。
+
 ### 2. 初始化数据库
 ```sql
 CREATE DATABASE IF NOT EXISTS videobrief DEFAULT CHARSET utf8mb4;
@@ -34,13 +36,22 @@ http://localhost:8080/doc.html
 VideoBrief/
 ├── video-brief-parent/       # 父 POM
 ├── video-brief-common/       # 公共：R、异常、JWT
-├── video-brief-model/        # 实体 + DTO
+├── video-brief-model/        # 实体 + DTO + VO
 ├── video-brief-service/      # Service + Mapper
 ├── video-brief-api/          # Controller (端口 8080)
 └── video-brief-worker/       # MQ 消费者 (端口 8081)
 ```
 
-## 核心亮点
+## 当前已完成
+- Maven 多模块工程骨架
+- Docker Compose 中间件：MySQL、Redis、RabbitMQ、MinIO
+- 用户注册、登录、Token 刷新、个人信息接口
+- JWT + Spring Security 无状态认证
+- 统一响应体、业务异常、全局异常处理
+- 用户返回对象脱敏，配置支持环境变量覆盖
+- 代码风格基线：UTF-8、LF、4 空格缩进
+
+## 规划亮点
 - RabbitMQ 异步解析：上传即返回，FFmpeg/ASR/LLM 后台处理
 - 分片上传 + Redis 断点续传
 - MD5 内容级去重 + Redisson 短锁并发控制

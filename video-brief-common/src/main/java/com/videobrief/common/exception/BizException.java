@@ -7,11 +7,13 @@ import lombok.Getter;
  */
 @Getter
 public class BizException extends RuntimeException {
+    private static final int DEFAULT_CODE = 400;
+
     private final Integer code;
 
     public BizException(String message) {
         super(message);
-        this.code = 400;
+        this.code = DEFAULT_CODE;
     }
 
     public BizException(Integer code, String message) {

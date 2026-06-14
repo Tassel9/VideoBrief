@@ -3,18 +3,18 @@ spring:
     name: video-brief-worker
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
+    url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
+    username: ${VIDEO_BRIEF_DB_USERNAME:root}
+    password: ${VIDEO_BRIEF_DB_PASSWORD:root}
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${VIDEO_BRIEF_REDIS_HOST:localhost}
+      port: ${VIDEO_BRIEF_REDIS_PORT:6379}
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+    host: ${VIDEO_BRIEF_RABBITMQ_HOST:localhost}
+    port: ${VIDEO_BRIEF_RABBITMQ_PORT:5672}
+    username: ${VIDEO_BRIEF_RABBITMQ_USERNAME:guest}
+    password: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:guest}
     listener:
       simple:
         acknowledge-mode: manual
@@ -27,10 +27,10 @@ mybatis-plus:
     map-underscore-to-camel-case: true
 
 minio:
-  endpoint: http://localhost:9000
-  access-key: minioadmin
-  secret-key: minioadmin
-  bucket: videobrief
+  endpoint: ${VIDEO_BRIEF_MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:minioadmin}
+  secret-key: ${VIDEO_BRIEF_MINIO_SECRET_KEY:minioadmin}
+  bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 server:
   port: 8081

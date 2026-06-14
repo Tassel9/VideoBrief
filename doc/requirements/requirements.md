@@ -186,7 +186,7 @@ TTL 到期后通过 DLX 回到主队列；
 | 表 | 说明 | 核心字段 |
 |---|---|---|
 | `file_object` | 全局文件对象表 | file_md5(UNIQUE), file_name, file_size, duration, object_key |
-| `user_video` | 用户视频关联表 | user_id, file_id, display_name, create_time |
+| `user_video` | 用户视频关联表 | user_id, file_id, display_name, gmt_create |
 | `video_analysis_task` | 解析任务表 | file_id(UNIQUE), submit_user_id, status, retry_count, error_msg |
 | `transcript_segment` | 字幕片段表 | file_id, start_time, end_time, content, segment_index |
 | `video_summary` | 摘要结果表 | file_id(UNIQUE), summary, keywords, chapters_json |

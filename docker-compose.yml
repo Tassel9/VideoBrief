@@ -4,8 +4,8 @@ services:
     image: mysql:8.0
     container_name: videobrief-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: videobrief
+      MYSQL_ROOT_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}
     ports:
       - "3306:3306"
     volumes:
@@ -34,8 +34,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: guest
-      RABBITMQ_DEFAULT_PASS: guest
+      RABBITMQ_DEFAULT_USER: ${VIDEO_BRIEF_RABBITMQ_USERNAME:-guest}
+      RABBITMQ_DEFAULT_PASS: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:-guest}
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
       interval: 10s
@@ -50,8 +50,8 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASS: minioadmin
+      MINIO_ROOT_USER: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASS: ${VIDEO_BRIEF_MINIO_SECRET_KEY:-minioadmin}
     volumes:
       - minio-data:/data
     healthcheck:

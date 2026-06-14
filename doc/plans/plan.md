@@ -277,7 +277,7 @@ public void handleAnalysis(Message message, Channel channel) throws IOException 
 SELECT id
 FROM video_analysis_task
 WHERE status = 'WAITING'
-  AND update_time < DATE_SUB(NOW(), INTERVAL 2 MINUTE);
+  AND gmt_modified < DATE_SUB(NOW(), INTERVAL 2 MINUTE);
 ```
 
 扫描到后重新投递 `video.analysis.queue`。这用于补偿事务提交成功但 MQ 消息发送失败的场景。
@@ -350,8 +350,8 @@ CREATE TABLE tb_user (
     password VARCHAR(255) NOT NULL,
     nickname VARCHAR(50),
     avatar_url VARCHAR(500),
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 全局文件对象表：按 MD5 内容级去重，不直接代表某个用户的视频
@@ -362,8 +362,8 @@ CREATE TABLE file_object (
     file_size BIGINT COMMENT '字节',
     duration INT COMMENT '时长(秒)',
     object_key VARCHAR(500) NOT NULL COMMENT 'MinIO 对象 key',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_file_md5 (file_md5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -373,8 +373,8 @@ CREATE TABLE user_video (
     user_id BIGINT NOT NULL,
     file_id BIGINT NOT NULL,
     display_name VARCHAR(255) NOT NULL,
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_user_file (user_id, file_id),
     INDEX idx_user_id (user_id),
     INDEX idx_file_id (file_id)
@@ -388,11 +388,11 @@ CREATE TABLE video_analysis_task (
     status ENUM('WAITING','PROCESSING','SUCCESS','FAILED') DEFAULT 'WAITING',
     retry_count INT DEFAULT 0,
     error_msg TEXT,
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_file_id (file_id),
     INDEX idx_submit_user_status (submit_user_id, status),
-    INDEX idx_status_update_time (status, update_time)
+    INDEX idx_status_gmt_modified (status, gmt_modified)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 字幕片段表
@@ -400,10 +400,10 @@ CREATE TABLE transcript_segment (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     file_id BIGINT NOT NULL,
     segment_index INT NOT NULL COMMENT '片段序号',
-    start_time DOUBLE COMMENT '开始时间(秒)',
-    end_time DOUBLE COMMENT '结束时间(秒)',
+    start_time DECIMAL(10,3) COMMENT '开始时间(秒)',
+    end_time DECIMAL(10,3) COMMENT '结束时间(秒)',
     content TEXT COMMENT '转写文本',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_file_segment (file_id, segment_index),
     INDEX idx_file_id (file_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -415,8 +415,8 @@ CREATE TABLE video_summary (
     summary TEXT COMMENT '全文摘要',
     keywords VARCHAR(500) COMMENT '关键词，逗号分隔',
     chapters_json TEXT COMMENT '章节JSON [{title,start,end}]',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_file_id (file_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -431,11 +431,11 @@ CREATE TABLE upload_session (
     uploaded_chunks JSON COMMENT '已上传分片序号数组，可由 Redis Set 同步',
     file_size BIGINT,
     status ENUM('UPLOADING','COMPLETED','ABANDONED') DEFAULT 'UPLOADING',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
+    gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     UNIQUE KEY uk_upload_id (upload_id),
     INDEX idx_user_md5 (user_id, file_md5),
-    INDEX idx_status_update_time (status, update_time)
+    INDEX idx_status_gmt_modified (status, gmt_modified)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 

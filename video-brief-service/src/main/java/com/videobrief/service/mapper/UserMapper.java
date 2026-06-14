@@ -1,4 +1,4 @@
-package com.videobrief.service;
+package com.videobrief.service.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.videobrief.model.entity.User;
@@ -11,6 +11,10 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
 
-    @Select("SELECT * FROM tb_user WHERE phone = #{phone}")
+    @Select("""
+            SELECT id, phone, password, nickname, avatar_url, gmt_create, gmt_modified
+            FROM tb_user
+            WHERE phone = #{phone}
+            """)
     User selectByPhone(String phone);
 }
