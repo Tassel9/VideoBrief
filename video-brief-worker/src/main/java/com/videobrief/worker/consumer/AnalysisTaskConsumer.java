@@ -1,0 +1,42 @@
+package com.videobrief.worker.consumer;
+
+import com.rabbitmq.client.Channel;
+import com.videobrief.service.config.VideoAnalysisQueueConfig;
+import com.videobrief.worker.service.AnalysisTaskService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.support.AmqpHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+
+/**
+ * RabbitMQ 视频解析任务消费者
+ */
+@Component
+@Slf4j
+@RequiredArgsConstructor
+public class AnalysisTaskConsumer {
+
+    private final AnalysisTaskService analysisTaskService;
+
+    @RabbitListener(queues = VideoAnalysisQueueConfig.QUEUE, ackMode = "MANUAL")
+    public void onMessage(Long taskId, Channel channel,
+                          @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) {
+        log.info("Received analysis task: taskId={}", taskId);
+        try {
+            analysisTaskService.executeAnalysis(taskId);
+            channel.basicAck(deliveryTag, false);
+        } catch (Exception e) {
+            log.error("Consumer error for taskId={}", taskId, e);
+            try {
+                // 未知异常 NACK 不重回队列，进入 DLQ
+                channel.basicNack(deliveryTag, false, false);
+            } catch (IOException ioException) {
+                log.error("NACK failed", ioException);
+            }
+        }
+    }
+}

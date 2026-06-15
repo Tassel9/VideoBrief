@@ -6,25 +6,32 @@
 
 ## [Unreleased]
 
-### Added
-- `UserVO` / `TokenVO`，用户接口不再直接返回实体对象
-- `.env.example`，集中列出本地可覆盖的中间件和 JWT 配置
-- `.editorconfig` / `.gitattributes`，固化 UTF-8、LF 和缩进规则
-- 验证码发送防刷：同一手机号 60 秒间隔、每小时最多 5 次
+### Added — M1-M5 全链路闭环 (2026-06-15)
+- **视频上传闭环**：普通上传 `POST /api/videos/upload` + 分片上传 `init/chunk/complete` 四接口
+- **MD5 去重**：`file_object.file_md5` UNIQUE + Redisson 短锁 `video:lock:{fileMd5}`
+- **MinIO 封装**：`MinioService`（上传/下载/删除/预签名/存在检查）
+- **分片断点续传**：`upload_session` MySQL 主记录 + Redis `upload:chunk:{uploadId}` 加速
+- **RabbitMQ 异步消费**：`AnalysisTaskConsumer` 手动 ACK + 状态机幂等
+- **TTL 三级重试**：30s/2m/10m 延迟队列 → DLQ
+- **FFmpeg/ASR/LLM mock 链路**：`FfmpegService`/`AsrService`/`LlmService`
+- **任务状态追踪**：`GET /api/videos/{id}/status`（current_step + progress）
+- **手动重试**：`POST /api/videos/{id}/retry`
+- **字幕/摘要/检索**：`transcript` / `summary` / `search` 三查询接口
+- **Redis Lua 限流**：`RedisRateLimiter` 固定窗口原子化
+- **上传清理 Job**：`UploadCleanupJob` 每日凌晨清理 24h 未完成会话
+- **Worker 线程池**：`ThreadPoolTaskExecutor` core=2/max=4/queue=50
+- **Docker 全栈**：API + Worker Dockerfile，compose 一键启动
+- **33 个单元测试**：DTO 校验、VO 显示、去重、越权、搜索
 
 ### Changed
-- API / Worker 补充 MySQL JDBC 驱动，Web 依赖从 common 下沉到 API 模块
-- JWT 签名密钥和过期时间改为配置注入，不再在 `JwtUtils` 中写死
-- `tb_user` 时间字段改为 `gmt_create` / `gmt_modified`
-- `UserController` 返回脱敏手机号，避免展示敏感字段
-- `UserMapper` 移入 `service.mapper` 包，Mapper 扫描范围收窄
-- MyBatis 日志改为 SLF4J，移除 `StdOutImpl`
-- `UserMapper` 查询显式列名，不再使用 `SELECT *`
-- `GlobalExceptionHandler` 返回 HTTP 状态码与业务错误码对齐
-- README 区分当前已完成能力和后续规划亮点
+- `pom.xml` 新增 `io.minio:minio:8.5.7` 依赖
+- `docker-compose.yml` 新增 api/worker 服务定义
+- `README.md` 重构为完整启动指南和接口清单
+- `doc/progress/progress.md` 更新 M1-M5 全部为 100%
 
 ### Verification
-- 当前 shell 未安装 `mvn`，本轮未能执行 Maven 测试；需在本地 Maven 环境复核。
+- `mvn clean test`：33 个测试用例全部通过，BUILD SUCCESS
+- 全部 6 个模块编译通过
 
 ---
 

@@ -63,3 +63,57 @@ services:
 volumes:
   mysql-data:
   minio-data:
+
+  # ============================================================
+  # VideoBrief 应用服务
+  # ============================================================
+  api:
+    build:
+      context: ./video-brief-api
+      dockerfile: Dockerfile
+    container_name: videobrief-api
+    ports:
+      - "8080:8080"
+    environment:
+      VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      VIDEO_BRIEF_DB_USERNAME: root
+      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      VIDEO_BRIEF_REDIS_HOST: redis
+      VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
+      VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
+      VIDEO_BRIEF_JWT_SECRET: ${VIDEO_BRIEF_JWT_SECRET:-videobrief-prod-jwt-secret-change-me-256-bits}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./video-brief-worker
+      dockerfile: Dockerfile
+    container_name: videobrief-worker
+    ports:
+      - "8081:8081"
+    environment:
+      VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+      VIDEO_BRIEF_DB_USERNAME: root
+      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      VIDEO_BRIEF_REDIS_HOST: redis
+      VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
+      VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    restart: unless-stopped

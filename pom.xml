@@ -32,6 +32,7 @@
         <redisson.version>3.27.2</redisson.version>
         <knife4j.version>4.3.0</knife4j.version>
         <hutool.version>5.8.25</hutool.version>
+        <minio.version>8.5.7</minio.version>
     </properties>
 
     <dependencyManagement>
@@ -55,6 +56,11 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
             </dependency>
             <!-- 内部模块 -->
             <dependency>

@@ -1,6 +1,6 @@
-# VideoNote 项目架构分析
+# VideoBrief 项目架构分析
 
-> 日期：2026-06-15 · M0 已完成
+> 日期：2026-06-15 · M1-M5 已完成
 
 ---
 
@@ -15,27 +15,33 @@
 │              video-brief-api :8080 (Spring Boot)          │
 │  ┌──────────┬──────────┬──────────┬──────────────────┐  │
 │  │Controller│ Security │  Config  │ GlobalException  │  │
+│  │ UserCtrl │VideoCtrl │ChunkCtrl │ StatusCtrl      │  │
+│  │ContentCtr│          │          │                  │  │
 │  └──────────┴──────────┴──────────┴──────────────────┘  │
 ├─────────────────────────────────────────────────────────┤
 │              video-brief-service (业务层)                 │
-│  ┌──────────┬──────────┬──────────┐                     │
-│  │  Service │  Mapper  │   Impl   │                     │
-│  └──────────┴──────────┴──────────┘                     │
+│  ┌──────────┬──────────┬──────────┬──────────────────┐  │
+│  │  Service │  Mapper  │  MinIO   │  RateLimiter     │  │
+│  │ User Svc │Upload Svc│Chunk Svc │ Content Svc     │  │
+│  └──────────┴──────────┴──────────┴──────────────────┘  │
 ├─────────────────────────────────────────────────────────┤
 │              video-brief-model (数据层)                   │
-│  ┌──────────┬──────────┐                                │
-│  │  Entity  │   DTO    │                                │
-│  └──────────┴──────────┘                                │
+│  ┌──────────┬──────────┬──────────┐                     │
+│  │  Entity  │   DTO    │    VO    │                     │
+│  │  FileObj │ UserVid  │ VTask    │                     │
+│  │  UploadS │ Segment  │ Summary  │                     │
+│  └──────────┴──────────┴──────────┘                     │
 ├─────────────────────────────────────────────────────────┤
 │              video-brief-common (公共层)                  │
 │  ┌──────┬───────────┬──────────┐                        │
 │  │  R   │ Exception │   Utils  │                        │
 │  └──────┴───────────┴──────────┘                        │
 ├─────────────────────────────────────────────────────────┤
-│              video-brief-worker :8081 (MQ消费者)          │
-│  ┌──────────┬──────────┬──────────┐                     │
-│  │ FFmpeg   │   ASR    │   LLM    │  (M3-M4 实现)       │
-│  └──────────┴──────────┴──────────┘                     │
+│           video-brief-worker :8081 (MQ消费者)             │
+│  ┌──────────┬──────────┬──────────┬──────────────────┐  │
+│  │Consumer  │ FfmpegSvc│ AsrSvc   │ LlmSvc (mock)    │  │
+│  │AnalysisT │          │          │                  │  │
+│  └──────────┴──────────┴──────────┴──────────────────┘  │
 ├─────────────────────────────────────────────────────────┤
 │                    中间件 (Docker)                        │
 │  ┌────────┬────────┬──────────┬────────┐                │
@@ -46,7 +52,30 @@
 
 ---
 
-## 2. 模块依赖图
+## 2. 核心数据流
+
+```
+用户上传
+  ├─ 普通上传: POST /api/videos/upload
+  │    → MinIO 存储 → Redisson 短锁查重
+  │    → 创建 file_object / user_video / video_analysis_task
+  │    → afterCommit 投递 MQ
+  │
+  └─ 分片上传: POST /api/videos/upload/init → chunk → complete
+       → MySQL upload_session + Redis chunk 进度
+       → 合并锁防重复 → MD5 校验 → MinIO → 复用 M1 建记录
+
+Worker 消费
+  → AMQP 手动 ACK → 状态机 WAITING → PROCESSING
+  → FFmpeg 音频提取 → ASR 语音识别 → LLM 摘要
+  → 写字幕/摘要入库 → SUCCESS
+  → 失败 → TTL 重试 (30s/2m/10m) → DLQ
+
+用户查询
+  → GET /api/videos/{id}/transcript → 时序字幕
+  → GET /api/videos/{id}/summary → 全文摘要 + 关键词 + 章节
+  → GET /api/videos/{id}/search → LIKE 检索字幕定位时间点
+```
 
 ```
 video-brief-api ──────→ video-brief-service ──→ video-brief-model
