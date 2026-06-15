@@ -60,10 +60,6 @@ services:
       timeout: 5s
       retries: 5
 
-volumes:
-  mysql-data:
-  minio-data:
-
   # ============================================================
   # VideoBrief 应用服务
   # ============================================================
@@ -117,3 +113,7 @@ volumes:
       minio:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  mysql-data:
+  minio-data:
