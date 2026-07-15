@@ -2,10 +2,11 @@ package com.videobrief.worker.provider;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.model.entity.VideoContextSegment;
-import com.videobrief.service.config.AnalysisProperties;
+import com.videobrief.service.config.AiProviderProperties;
 import com.videobrief.worker.agent.AgentModels;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -16,11 +17,11 @@ import java.util.List;
 public class SpringAiAgentModelProvider implements AgentModelProvider {
     private final ChatClient chatClient;
     private final ObjectMapper objectMapper;
-    private final AnalysisProperties properties;
+    private final AiProviderProperties properties;
 
-    public SpringAiAgentModelProvider(ChatClient.Builder builder, ObjectMapper objectMapper,
-                                      AnalysisProperties properties) {
-        this.chatClient = builder.build();
+    public SpringAiAgentModelProvider(@Qualifier("agentChatClient") ChatClient chatClient,
+                                      ObjectMapper objectMapper, AiProviderProperties properties) {
+        this.chatClient = chatClient;
         this.objectMapper = objectMapper;
         this.properties = properties;
     }
@@ -81,7 +82,7 @@ public class SpringAiAgentModelProvider implements AgentModelProvider {
     }
 
     @Override public String providerName() { return "openai-compatible"; }
-    @Override public String modelName() { return "configured-chat-model"; }
+    @Override public String modelName() { return properties.getChat().getModel(); }
 
     private OpenAiChatOptions options(double temperature) {
         return OpenAiChatOptions.builder().temperature(temperature).build();

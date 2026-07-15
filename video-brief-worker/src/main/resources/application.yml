@@ -23,8 +23,8 @@ spring:
         max-concurrency: 4
   ai:
     openai:
-      api-key: ${VIDEO_BRIEF_AI_API_KEY:disabled}
-      base-url: ${VIDEO_BRIEF_AI_BASE_URL:https://api.openai.com}
+      api-key: disabled
+      base-url: https://api.openai.com
       chat:
         options:
           model: ${VIDEO_BRIEF_AI_CHAT_MODEL:gpt-4o-mini}
@@ -45,12 +45,24 @@ minio:
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 videobrief:
+  ai:
+    chat:
+      base-url: ${VIDEO_BRIEF_AI_CHAT_BASE_URL:https://api.openai.com}
+      api-key: ${VIDEO_BRIEF_AI_CHAT_API_KEY:disabled}
+      model: ${VIDEO_BRIEF_AI_CHAT_MODEL:gpt-4o-mini}
+    vision:
+      base-url: ${VIDEO_BRIEF_AI_VISION_BASE_URL:https://api.openai.com}
+      api-key: ${VIDEO_BRIEF_AI_VISION_API_KEY:disabled}
+      model: ${VIDEO_BRIEF_AI_VISION_MODEL:gpt-4o-mini}
+    transcription:
+      base-url: ${VIDEO_BRIEF_AI_TRANSCRIPTION_BASE_URL:https://api.openai.com}
+      api-key: ${VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY:disabled}
+      model: ${VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL:whisper-1}
   analysis:
     engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
     provider: ${VIDEO_BRIEF_AI_PROVIDER:mock}
     pipeline-version: v2
     prompt-version: v2.0.0
-    vision-model: ${VIDEO_BRIEF_AI_VISION_MODEL:gpt-4o-mini}
     audio-segment-seconds: 600
     context-window-seconds: 30
     scene-threshold: 0.30

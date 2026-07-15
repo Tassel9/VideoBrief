@@ -1,153 +1,145 @@
 package com.videobrief.worker.service;
 
 import com.videobrief.model.entity.FileObject;
-import com.videobrief.model.entity.TranscriptSegment;
 import com.videobrief.model.entity.VideoAnalysisTask;
-import com.videobrief.model.entity.VideoSummary;
+import com.videobrief.model.message.VideoParseRequestedV2;
+import com.videobrief.service.AgentAnalysisService;
+import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.MinioService;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.service.mapper.FileObjectMapper;
 import com.videobrief.service.mapper.VideoAnalysisTaskMapper;
+import com.videobrief.worker.domain.MediaModels;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-/**
- * 视频解析任务编排服务 — 串联 FFmpeg → ASR → LLM 完整链路
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
 public class AnalysisTaskService {
-
     private final VideoAnalysisTaskMapper taskMapper;
     private final FileObjectMapper fileObjectMapper;
+    private final VideoContextPipelineService contextPipelineService;
+    private final AgentAnalysisService agentAnalysisService;
     private final FfmpegService ffmpegService;
     private final AsrService asrService;
     private final LlmService llmService;
     private final MinioService minioService;
     private final RabbitTemplate rabbitTemplate;
+    private final AnalysisProperties properties;
 
-    /**
-     * 执行解析任务主流程
-     */
-    @Transactional
     public void executeAnalysis(Long taskId) {
-        // 1. 状态机条件更新 — 幂等保证
-        int updated = taskMapper.markProcessingIfWaiting(taskId);
-        if (updated == 0) {
-            log.info("Task already processed or not in WAITING state: taskId={}", taskId);
+        VideoAnalysisTask task = taskMapper.selectById(taskId);
+        if (task == null) {
+            log.warn("Ignoring missing parse task: taskId={}", taskId);
             return;
         }
-
-        VideoAnalysisTask task = taskMapper.selectById(taskId);
+        String owner = "worker-" + UUID.randomUUID();
+        LocalDateTime now = LocalDateTime.now();
+        if (taskMapper.claimLease(taskId, owner, now.plusSeconds(properties.getLeaseSeconds()), now) == 0) {
+            log.info("Parse task is already owned or completed: taskId={}, status={}", taskId, task.getStatus());
+            return;
+        }
         FileObject fileObject = fileObjectMapper.selectById(task.getFileId());
         if (fileObject == null) {
-            failTask(taskId, "文件对象不存在");
+            taskMapper.finish(taskId, "FAILED", "MEDIA_PROBE", 0, "FAIL", "文件对象不存在");
             return;
         }
 
-        Path tempDir = null;
         try {
-            tempDir = Files.createTempDirectory("videobrief-analysis-");
-
-            // 步骤1: 下载视频 + 提取音频
-            updateStep(taskId, "EXTRACT_AUDIO", 10);
-            String audioPath = tempDir.resolve("audio.wav").toString();
-            try (InputStream videoStream = minioService.download(fileObject.getObjectKey())) {
-                Files.copy(videoStream, tempDir.resolve("video.mp4"));
+            if ("legacy".equalsIgnoreCase(properties.getEngine())) {
+                executeLegacy(taskId, fileObject);
+                taskMapper.finish(taskId, "SUCCESS", "DONE", 100, "FULL", null);
+            } else {
+                updateStep(taskId, "MEDIA_PROBE", 5);
+                MediaModels.VideoContextResult result = contextPipelineService.build(taskId, fileObject);
+                taskMapper.finish(taskId, "SUCCESS", "CONTEXT_READY", 50,
+                        result.qualityStatus(), result.issues().isEmpty() ? null : String.join("; ", result.issues()));
+                agentAnalysisService.ensureDefaultRunForTask(taskId);
+                agentAnalysisService.publishWaitingRuns(fileObject.getId());
             }
-            double audioDuration = ffmpegService.extractAudio(fileObject.getObjectKey(), audioPath);
-
-            // 步骤2: ASR 语音识别
-            updateStep(taskId, "ASR", 30);
-            List<AsrService.TranscriptSegment> asrSegments = asrService.transcribe(
-                    audioPath, audioDuration, 600); // 10分钟分段
-
-            // 步骤3: 写入字幕（简化：暂存到本地流程，M4完善持久化）
-            updateStep(taskId, "SUMMARY", 60);
-            // 这里保存字幕到 DB 的逻辑在 M4 完善
-
-            // 步骤4: LLM 摘要
-            LlmService.LlmOutput output = llmService.generateSummary(asrSegments);
-
-            // 步骤5: 标记成功
-            updateStep(taskId, "DONE", 100);
-            taskMapper.updateStatus(taskId, "SUCCESS", null);
-            log.info("Analysis completed: taskId={}", taskId);
-
+            log.info("Video context completed: taskId={}, fileId={}", taskId, fileObject.getId());
         } catch (Exception e) {
             log.error("Analysis failed: taskId={}", taskId, e);
-            int currentRetry = task.getRetryCount() != null ? task.getRetryCount() : 0;
-            handleAnalysisFailure(taskId, currentRetry, e.getMessage());
-        } finally {
-            if (tempDir != null) {
-                try { deleteDir(tempDir.toFile()); } catch (Exception ignored) {}
-            }
+            handleAnalysisFailure(task, rootMessage(e));
         }
     }
 
-    /**
-     * 处理失败重试
-     */
-    private void handleAnalysisFailure(Long taskId, int currentRetry, String errorMsg) {
-        int maxRetry = 3;
-        int newRetry = currentRetry + 1;
+    private void executeLegacy(Long taskId, FileObject fileObject) throws Exception {
+        Path tempDir = Files.createTempDirectory("videobrief-legacy-");
+        try {
+            Path videoPath = tempDir.resolve("video");
+            try (InputStream videoStream = minioService.download(fileObject.getObjectKey())) {
+                Files.copy(videoStream, videoPath);
+            }
+            updateStep(taskId, "EXTRACT_AUDIO", 10);
+            String audioPath = tempDir.resolve("audio.wav").toString();
+            double duration = ffmpegService.extractAudio(videoPath.toString(), audioPath);
+            updateStep(taskId, "ASR", 30);
+            List<AsrService.TranscriptSegment> segments = asrService.transcribe(audioPath, duration, 600);
+            updateStep(taskId, "SUMMARY", 60);
+            llmService.generateSummary(segments);
+        } finally {
+            deleteDir(tempDir.toFile());
+        }
+    }
 
-        if (newRetry > maxRetry) {
-            failTask(taskId, errorMsg);
+    private void handleAnalysisFailure(VideoAnalysisTask original, String errorMsg) {
+        int retry = (original.getRetryCount() == null ? 0 : original.getRetryCount()) + 1;
+        if (retry > 3) {
+            taskMapper.finish(original.getId(), "FAILED", original.getCurrentStep(),
+                    original.getProgress(), "FAIL", errorMsg);
             return;
         }
-
-        // 更新重试次数
-        VideoAnalysisTask task = new VideoAnalysisTask();
-        task.setId(taskId);
-        task.setRetryCount(newRetry);
-        task.setErrorMsg(errorMsg);
-        task.setStatus("WAITING");
-        task.setGmtModified(LocalDateTime.now());
-        taskMapper.updateById(task);
-
-        // 投递到 TTL 重试队列
-        String routingKey = switch (newRetry) {
+        VideoAnalysisTask update = new VideoAnalysisTask();
+        update.setId(original.getId());
+        update.setRetryCount(retry);
+        update.setErrorMsg(errorMsg);
+        update.setStatus("RETRYING");
+        update.setLeaseOwner(null);
+        update.setLeaseExpiresAt(null);
+        update.setGmtModified(LocalDateTime.now());
+        taskMapper.updateById(update);
+        String routingKey = switch (retry) {
             case 1 -> VideoAnalysisQueueConfig.RETRY_30S_RK;
             case 2 -> VideoAnalysisQueueConfig.RETRY_2M_RK;
             default -> VideoAnalysisQueueConfig.RETRY_10M_RK;
         };
-        rabbitTemplate.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE, routingKey, taskId);
-        log.info("Retry scheduled: taskId={}, retry={}, routingKey={}", taskId, newRetry, routingKey);
-    }
-
-    private void failTask(Long taskId, String errorMsg) {
-        taskMapper.updateStatus(taskId, "FAILED", errorMsg);
-        log.warn("Task permanently failed: taskId={}, error={}", taskId, errorMsg);
+        rabbitTemplate.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE, routingKey,
+                VideoParseRequestedV2.of(original.getId(), original.getFileId(), "RETRY_" + retry));
+        log.info("Parse retry scheduled: taskId={}, retry={}", original.getId(), retry);
     }
 
     private void updateStep(Long taskId, String step, int progress) {
-        VideoAnalysisTask task = new VideoAnalysisTask();
-        task.setId(taskId);
-        task.setCurrentStep(step);
-        task.setProgress(progress);
-        task.setGmtModified(LocalDateTime.now());
-        taskMapper.updateById(task);
+        VideoAnalysisTask update = new VideoAnalysisTask();
+        update.setId(taskId);
+        update.setCurrentStep(step);
+        update.setProgress(progress);
+        update.setGmtModified(LocalDateTime.now());
+        taskMapper.updateById(update);
+    }
+
+    private String rootMessage(Throwable value) {
+        Throwable current = value;
+        while (current.getCause() != null) current = current.getCause();
+        return current.getMessage() == null ? current.getClass().getSimpleName() : current.getMessage();
     }
 
     private void deleteDir(java.io.File dir) {
+        if (dir == null || !dir.exists()) return;
         if (dir.isDirectory()) {
             java.io.File[] files = dir.listFiles();
-            if (files != null) {
-                for (java.io.File f : files) deleteDir(f);
-            }
+            if (files != null) for (java.io.File file : files) deleteDir(file);
         }
-        dir.delete();
+        if (!dir.delete()) log.debug("Temporary path already removed: {}", dir);
     }
 }

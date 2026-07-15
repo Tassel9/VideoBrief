@@ -2,6 +2,7 @@ package com.videobrief.worker.consumer;
 
 import com.rabbitmq.client.Channel;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
+import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.worker.service.AnalysisTaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,8 +24,9 @@ public class AnalysisTaskConsumer {
     private final AnalysisTaskService analysisTaskService;
 
     @RabbitListener(queues = VideoAnalysisQueueConfig.QUEUE, ackMode = "MANUAL")
-    public void onMessage(Long taskId, Channel channel,
+    public void onMessage(Object payload, Channel channel,
                           @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) {
+        Long taskId = taskId(payload);
         log.info("Received analysis task: taskId={}", taskId);
         try {
             analysisTaskService.executeAnalysis(taskId);
@@ -38,5 +40,15 @@ public class AnalysisTaskConsumer {
                 log.error("NACK failed", ioException);
             }
         }
+    }
+
+    private Long taskId(Object payload) {
+        if (payload instanceof Long value) return value;
+        if (payload instanceof Integer value) return value.longValue();
+        if (payload instanceof VideoParseRequestedV2 value && value.getTaskId() != null) {
+            return value.getTaskId();
+        }
+        throw new IllegalArgumentException("Unsupported parse message: "
+                + (payload == null ? "null" : payload.getClass().getName()));
     }
 }

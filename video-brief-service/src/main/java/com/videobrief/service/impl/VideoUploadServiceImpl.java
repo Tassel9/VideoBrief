@@ -9,6 +9,7 @@ import com.videobrief.model.dto.VideoUploadDTO;
 import com.videobrief.model.entity.FileObject;
 import com.videobrief.model.entity.UserVideo;
 import com.videobrief.model.entity.VideoAnalysisTask;
+import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.model.vo.UploadResultVO;
 import com.videobrief.model.vo.VideoVO;
 import com.videobrief.service.VideoUploadService;
@@ -313,10 +314,11 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                 log.warn("RabbitTemplate unavailable; task remains WAITING: taskId={}", taskId);
                 return;
             }
+            VideoAnalysisTask task = taskMapper.selectById(taskId);
             rabbitTemplate.convertAndSend(
                     VideoAnalysisQueueConfig.EXCHANGE,
                     VideoAnalysisQueueConfig.ROUTING_KEY,
-                    taskId);
+                    VideoParseRequestedV2.of(taskId, task != null ? task.getFileId() : null, "UPLOAD_COMMITTED"));
             log.info("Analysis task published after database commit: taskId={}", taskId);
         } catch (Exception e) {
             log.error("Failed to send task to MQ: taskId={}", taskId, e);

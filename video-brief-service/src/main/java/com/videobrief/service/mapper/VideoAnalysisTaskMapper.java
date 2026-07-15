@@ -48,6 +48,16 @@ public interface VideoAnalysisTaskMapper extends BaseMapper<VideoAnalysisTask> {
 
     @Update("""
             UPDATE video_analysis_task
+            SET status = #{status}, current_step = #{step}, progress = #{progress},
+                quality_status = #{qualityStatus}, error_msg = #{errorMsg},
+                lease_owner = NULL, lease_expires_at = NULL, gmt_modified = NOW()
+            WHERE id = #{id}
+            """)
+    int finish(Long id, String status, String step, Integer progress,
+               String qualityStatus, String errorMsg);
+
+    @Update("""
+            UPDATE video_analysis_task
             SET status = #{status}, error_msg = #{errorMsg}, gmt_modified = NOW()
             WHERE id = #{id}
             """)

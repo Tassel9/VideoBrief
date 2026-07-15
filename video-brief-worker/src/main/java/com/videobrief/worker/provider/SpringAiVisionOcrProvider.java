@@ -1,10 +1,11 @@
 package com.videobrief.worker.provider;
 
-import com.videobrief.service.config.AnalysisProperties;
+import com.videobrief.service.config.AiProviderProperties;
 import com.videobrief.worker.domain.MediaModels;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Component;
@@ -17,10 +18,11 @@ import java.util.List;
 @ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "openai-compatible")
 public class SpringAiVisionOcrProvider implements VisionOcrProvider {
     private final ChatClient chatClient;
-    private final AnalysisProperties properties;
+    private final AiProviderProperties properties;
 
-    public SpringAiVisionOcrProvider(ChatClient.Builder builder, AnalysisProperties properties) {
-        this.chatClient = builder.build();
+    public SpringAiVisionOcrProvider(@Qualifier("visionChatClient") ChatClient chatClient,
+                                     AiProviderProperties properties) {
+        this.chatClient = chatClient;
         this.properties = properties;
     }
 
@@ -28,7 +30,7 @@ public class SpringAiVisionOcrProvider implements VisionOcrProvider {
     public List<MediaModels.OcrEvidence> recognize(List<MediaModels.KeyFrame> frames) {
         List<MediaModels.OcrEvidence> result = new ArrayList<>();
         OpenAiChatOptions options = OpenAiChatOptions.builder()
-                .model(properties.getVisionModel()).temperature(0.0).build();
+                .model(properties.getVision().getModel()).temperature(0.0).build();
         for (MediaModels.KeyFrame frame : frames) {
             OcrResponse response = chatClient.prompt()
                     .options(options)
@@ -44,7 +46,7 @@ public class SpringAiVisionOcrProvider implements VisionOcrProvider {
     }
 
     @Override public String providerName() { return "openai-compatible"; }
-    @Override public String modelName() { return properties.getVisionModel(); }
+    @Override public String modelName() { return properties.getVision().getModel(); }
 
     public record OcrResponse(String text, Double confidence) {}
 }

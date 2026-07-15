@@ -7,6 +7,7 @@ import com.videobrief.common.utils.HashUtils;
 import com.videobrief.model.dto.AnalysisCreateDTO;
 import com.videobrief.model.entity.*;
 import com.videobrief.model.message.AgentRunMessage;
+import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.model.vo.*;
 import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
@@ -179,8 +180,10 @@ public class AgentAnalysisService {
 
     private void publishParseTask(Long taskId) {
         RabbitTemplate template = rabbitTemplateProvider.getIfAvailable();
+        VideoAnalysisTask task = taskMapper.selectById(taskId);
         if (template != null) template.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
-                VideoAnalysisQueueConfig.ROUTING_KEY, taskId);
+                VideoAnalysisQueueConfig.ROUTING_KEY,
+                VideoParseRequestedV2.of(taskId, task != null ? task.getFileId() : null, "ANALYSIS_REQUEST"));
     }
 
     private void publishAgentRun(Long runId, String trigger) {
