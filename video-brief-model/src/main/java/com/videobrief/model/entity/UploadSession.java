@@ -23,6 +23,7 @@ public class UploadSession {
     private Long fileSize;
     private Long chunkSize;
     private Integer totalChunks;
+    private Boolean autoAnalyze;
     private String status; // UPLOADING / MERGING / COMPLETED / FAILED / ABANDONED
     private String errorMsg;
     private LocalDateTime gmtCreate;

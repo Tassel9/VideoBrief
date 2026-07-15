@@ -24,6 +24,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
@@ -53,10 +54,55 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
     @Transactional
     public ChunkInitVO initUpload(Long userId, ChunkInitDTO dto) {
         validateInitParams(dto);
-
-        String uploadId = UUID.randomUUID().toString().replace("-", "");
         String fileMd5 = dto.getFileMd5().toLowerCase();
         int totalChunks = (int) Math.ceil((double) dto.getFileSize() / dto.getChunkSize());
+
+        var uploadDto = new com.videobrief.model.dto.VideoUploadDTO();
+        uploadDto.setFileMd5(fileMd5);
+        uploadDto.setFileName(dto.getFileName());
+        uploadDto.setFileSize(dto.getFileSize());
+        uploadDto.setContentType(dto.getContentType());
+        uploadDto.setVideoTitle(dto.getVideoTitle());
+        uploadDto.setAutoAnalyze(dto.getAutoAnalyze());
+        UploadResultVO instant = videoUploadService.reuseExistingVideo(userId, uploadDto);
+        if (instant != null) {
+            return ChunkInitVO.builder()
+                    .fileMd5(fileMd5)
+                    .fileName(dto.getFileName())
+                    .fileSize(dto.getFileSize())
+                    .chunkSize(dto.getChunkSize())
+                    .totalChunks(0)
+                    .uploadedChunks(Collections.emptySet())
+                    .status(instant.getStatus())
+                    .instantUpload(true)
+                    .resumed(false)
+                    .userVideoId(instant.getUserVideoId())
+                    .build();
+        }
+
+        UploadSession resumable = sessionMapper.selectResumable(userId, fileMd5, dto.getFileSize());
+        if (resumable != null && resumable.getChunkSize().equals(dto.getChunkSize())) {
+            if ("FAILED".equals(resumable.getStatus())) {
+                sessionMapper.updateStatus(resumable.getUploadId(), "UPLOADING", null);
+                resumable.setStatus("UPLOADING");
+            }
+            cacheSession(resumable);
+            Set<Integer> uploadedChunks = getUploadedChunks(resumable.getUploadId());
+            return ChunkInitVO.builder()
+                    .uploadId(resumable.getUploadId())
+                    .fileMd5(fileMd5)
+                    .fileName(resumable.getFileName())
+                    .fileSize(resumable.getFileSize())
+                    .chunkSize(resumable.getChunkSize())
+                    .totalChunks(resumable.getTotalChunks())
+                    .uploadedChunks(uploadedChunks)
+                    .status(resumable.getStatus())
+                    .instantUpload(false)
+                    .resumed(true)
+                    .build();
+        }
+
+        String uploadId = UUID.randomUUID().toString().replace("-", "");
 
         // 写入 MySQL
         UploadSession session = new UploadSession();
@@ -67,21 +113,13 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
         session.setFileSize(dto.getFileSize());
         session.setChunkSize(dto.getChunkSize());
         session.setTotalChunks(totalChunks);
+        session.setAutoAnalyze(!Boolean.FALSE.equals(dto.getAutoAnalyze()));
         session.setStatus("UPLOADING");
         session.setGmtCreate(LocalDateTime.now());
         session.setGmtModified(LocalDateTime.now());
         sessionMapper.insert(session);
 
-        // 写入 Redis 加速层
-        Map<String, String> infoMap = new HashMap<>();
-        infoMap.put("userId", userId.toString());
-        infoMap.put("fileMd5", fileMd5);
-        infoMap.put("fileName", dto.getFileName());
-        infoMap.put("fileSize", dto.getFileSize().toString());
-        infoMap.put("chunkSize", dto.getChunkSize().toString());
-        infoMap.put("totalChunks", String.valueOf(totalChunks));
-        stringRedisTemplate.opsForHash().putAll(REDIS_INFO_PREFIX + uploadId, infoMap);
-        stringRedisTemplate.expire(REDIS_INFO_PREFIX + uploadId, 25, TimeUnit.HOURS);
+        cacheSession(session);
 
         // 确保临时目录存在
         Path chunkDir = getChunkDir(uploadId);
@@ -103,33 +141,71 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
                 .totalChunks(totalChunks)
                 .uploadedChunks(uploadedChunks)
                 .status("UPLOADING")
+                .instantUpload(false)
+                .resumed(false)
                 .build();
     }
 
     @Override
-    public void uploadChunk(Long userId, String uploadId, int chunkIndex, InputStream inputStream, long chunkSize) {
+    public void uploadChunk(Long userId, String uploadId, int chunkIndex, String chunkMd5,
+                            InputStream inputStream, long chunkSize) {
         // 校验归属
         UploadSession session = getAndValidateSession(uploadId, userId);
         if (chunkIndex < 0 || chunkIndex >= session.getTotalChunks()) {
             throw new BizException("分片序号超出范围: " + chunkIndex);
         }
+        if (StrUtil.isBlank(chunkMd5) || !chunkMd5.matches("^[a-fA-F0-9]{32}$")) {
+            throw new BizException("分片 MD5 格式不正确");
+        }
+        long expectedSize = chunkIndex == session.getTotalChunks() - 1
+                ? session.getFileSize() - session.getChunkSize() * (session.getTotalChunks() - 1L)
+                : session.getChunkSize();
+        if (chunkSize != expectedSize) {
+            throw new BizException("分片大小不正确: expected=" + expectedSize + ", actual=" + chunkSize);
+        }
 
         // 写入本地临时文件
         Path chunkDir = getChunkDir(uploadId);
         Path chunkFile = chunkDir.resolve(String.valueOf(chunkIndex));
+        if (Files.exists(chunkFile)) {
+            try {
+                if (computeFileMd5(chunkFile).equalsIgnoreCase(chunkMd5)) {
+                    markChunkUploaded(uploadId, chunkIndex);
+                    return;
+                }
+            } catch (Exception e) {
+                throw new BizException("读取已有分片失败");
+            }
+            throw new BizException("同一分片序号已存在不同内容");
+        }
+        Path partFile = chunkDir.resolve(chunkIndex + "." + UUID.randomUUID() + ".part");
         try {
             Files.createDirectories(chunkDir);
-            try (OutputStream os = Files.newOutputStream(chunkFile)) {
+            try (OutputStream os = Files.newOutputStream(partFile)) {
                 inputStream.transferTo(os);
             }
+            String actualMd5 = computeFileMd5(partFile);
+            if (!actualMd5.equalsIgnoreCase(chunkMd5)) {
+                Files.deleteIfExists(partFile);
+                throw new BizException("分片 MD5 校验失败");
+            }
+            try {
+                Files.move(partFile, chunkFile, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(partFile, chunkFile);
+            }
+        } catch (BizException e) {
+            throw e;
         } catch (IOException e) {
+            try { Files.deleteIfExists(partFile); } catch (IOException ignored) {}
             log.error("Chunk write failed: uploadId={}, index={}", uploadId, chunkIndex, e);
             throw new BizException("分片写入失败");
+        } catch (Exception e) {
+            try { Files.deleteIfExists(partFile); } catch (IOException ignored) {}
+            throw new BizException("分片校验失败");
         }
 
-        // 更新 Redis 进度
-        stringRedisTemplate.opsForSet().add(REDIS_CHUNK_PREFIX + uploadId, String.valueOf(chunkIndex));
-        stringRedisTemplate.expire(REDIS_CHUNK_PREFIX + uploadId, 25, TimeUnit.HOURS);
+        markChunkUploaded(uploadId, chunkIndex);
 
         log.debug("Chunk uploaded: uploadId={}, index={}, size={}", uploadId, chunkIndex, chunkSize);
     }
@@ -155,7 +231,6 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
     }
 
     @Override
-    @Transactional
     public UploadResultVO completeUpload(Long userId, String uploadId) {
         String lockKey = REDIS_LOCK_PREFIX + uploadId;
         RLock lock = redissonClient.getLock(lockKey);
@@ -174,11 +249,15 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
             UploadSession session = getAndValidateSession(uploadId, userId);
 
             if ("COMPLETED".equals(session.getStatus())) {
-                throw new BizException("该上传会话已完成");
+                var dto = toVideoUploadDto(session);
+                UploadResultVO existing = videoUploadService.reuseExistingVideo(userId, dto);
+                if (existing != null) return existing;
+                throw new BizException("该上传会话已完成但视频记录不存在");
             }
 
-            // 标记为 MERGING
-            sessionMapper.updateStatus(uploadId, "MERGING", null);
+            if (sessionMapper.markMerging(uploadId) == 0) {
+                throw new BizException("上传会话状态已变化，请刷新后重试");
+            }
 
             // 校验所有分片存在
             Path chunkDir = getChunkDir(uploadId);
@@ -207,6 +286,7 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
 
             // 合并分片
             Path mergedFile = Paths.get(uploadProps.getTempDir(), "merge", uploadId + ".mp4");
+            boolean mergeCompleted = false;
             try {
                 Files.createDirectories(mergedFile.getParent());
                 try (OutputStream os = Files.newOutputStream(mergedFile)) {
@@ -225,16 +305,13 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
                 }
 
                 // 上传到 MinIO 并创建视频记录（复用 M1 逻辑）
-                var dto = new com.videobrief.model.dto.VideoUploadDTO();
-                dto.setFileMd5(session.getFileMd5());
-                dto.setFileName(session.getFileName());
-                dto.setFileSize(session.getFileSize());
-                dto.setContentType("video/mp4");
+                var dto = toVideoUploadDto(session);
 
                 try (InputStream fis = Files.newInputStream(mergedFile)) {
                     UploadResultVO result = videoUploadService.createOrReuseVideo(userId, dto, fis);
                     // 标记完成
                     sessionMapper.updateStatus(uploadId, "COMPLETED", null);
+                    mergeCompleted = true;
                     return result;
                 }
 
@@ -247,7 +324,9 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
             } finally {
                 // 清理临时文件
                 try { FileUtil.del(mergedFile); } catch (Exception ignored) {}
-                cleanupTempDir(uploadId);
+                if (mergeCompleted) {
+                    cleanupTempDir(uploadId);
+                }
             }
         } finally {
             if (lock.isHeldByCurrentThread()) {
@@ -335,5 +414,33 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
         } catch (Exception e) {
             log.warn("Cleanup temp dir failed: uploadId={}", uploadId, e);
         }
+    }
+
+    private void cacheSession(UploadSession session) {
+        Map<String, String> infoMap = new HashMap<>();
+        infoMap.put("userId", session.getUserId().toString());
+        infoMap.put("fileMd5", session.getFileMd5());
+        infoMap.put("fileName", session.getFileName());
+        infoMap.put("fileSize", session.getFileSize().toString());
+        infoMap.put("chunkSize", session.getChunkSize().toString());
+        infoMap.put("totalChunks", String.valueOf(session.getTotalChunks()));
+        infoMap.put("autoAnalyze", String.valueOf(!Boolean.FALSE.equals(session.getAutoAnalyze())));
+        stringRedisTemplate.opsForHash().putAll(REDIS_INFO_PREFIX + session.getUploadId(), infoMap);
+        stringRedisTemplate.expire(REDIS_INFO_PREFIX + session.getUploadId(), 25, TimeUnit.HOURS);
+    }
+
+    private void markChunkUploaded(String uploadId, int chunkIndex) {
+        stringRedisTemplate.opsForSet().add(REDIS_CHUNK_PREFIX + uploadId, String.valueOf(chunkIndex));
+        stringRedisTemplate.expire(REDIS_CHUNK_PREFIX + uploadId, 25, TimeUnit.HOURS);
+    }
+
+    private com.videobrief.model.dto.VideoUploadDTO toVideoUploadDto(UploadSession session) {
+        var dto = new com.videobrief.model.dto.VideoUploadDTO();
+        dto.setFileMd5(session.getFileMd5());
+        dto.setFileName(session.getFileName());
+        dto.setFileSize(session.getFileSize());
+        dto.setContentType("video/mp4");
+        dto.setAutoAnalyze(!Boolean.FALSE.equals(session.getAutoAnalyze()));
+        return dto;
     }
 }

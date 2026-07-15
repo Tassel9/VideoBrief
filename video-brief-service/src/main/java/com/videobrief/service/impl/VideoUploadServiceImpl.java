@@ -13,6 +13,8 @@ import com.videobrief.model.vo.UploadResultVO;
 import com.videobrief.model.vo.VideoVO;
 import com.videobrief.service.VideoUploadService;
 import com.videobrief.service.config.MinioService;
+import com.videobrief.service.config.AnalysisProperties;
+import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.service.mapper.FileObjectMapper;
 import com.videobrief.service.mapper.UserVideoMapper;
 import com.videobrief.service.mapper.VideoAnalysisTaskMapper;
@@ -21,9 +23,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.InputStream;
 import java.time.LocalDateTime;
@@ -47,6 +49,9 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     private final VideoAnalysisTaskMapper taskMapper;
     private final MinioService minioService;
     private final RedissonClient redissonClient;
+    private final TransactionTemplate transactionTemplate;
+    private final ObjectProvider<RabbitTemplate> rabbitTemplateProvider;
+    private final AnalysisProperties analysisProperties;
 
     private static final Set<String>
             ALLOWED_EXTENSIONS = Set.of("mp4", "mov", "avi", "mkv", "flv", "wmv", "webm");
@@ -58,41 +63,24 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     private static final long MAX_FILE_SIZE = 2L * 1024 * 1024 * 1024; // 2GB
 
     @Override
-    @Transactional
     public UploadResultVO createOrReuseVideo(Long userId, VideoUploadDTO dto, InputStream inputStream) {
-        // 1. 参数校验
         validateUploadParams(dto);
-
         String fileMd5 = dto.getFileMd5().toLowerCase();
+        UploadResultVO reusable = reuseExistingVideo(userId, dto);
+        if (reusable != null) {
+            return reusable;
+        }
 
-        // 2. 上传到 MinIO（不放在锁内）
+        // 外部存储调用明确位于数据库事务外。
         String objectKey = buildObjectKey(fileMd5, dto.getFileName());
         minioService.upload(objectKey, inputStream, dto.getFileSize(), dto.getContentType());
 
-        boolean minioUploaded = true;
+        RLock lock = acquireFileLock(fileMd5);
         try {
-            // 3. 获取短锁，保护查重和建记录临界区
-            String lockKey = "video:lock:" + fileMd5;
-            RLock lock = redissonClient.getLock(lockKey);
-            boolean locked;
-            try {
-                locked = lock.tryLock(10, 30, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new BizException("系统繁忙，请稍后重试");
-            }
-
-            if (!locked) {
-                throw new BizException("系统繁忙，请稍后重试");
-            }
-
-            try {
-                // 4. 再查 file_object
+            Registration registration = transactionTemplate.execute(status -> {
                 FileObject fileObject = fileObjectMapper.selectByMd5(fileMd5);
                 boolean isNewFile = (fileObject == null);
-
                 if (isNewFile) {
-                    // 4a. 创建 file_object
                     fileObject = new FileObject();
                     fileObject.setFileMd5(fileMd5);
                     fileObject.setFileName(dto.getFileName());
@@ -104,14 +92,10 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                     fileObject.setGmtModified(LocalDateTime.now());
                     fileObjectMapper.insert(fileObject);
                 } else {
-                    // 文件已存在 -> 删除刚上传的 MinIO 临时对象（MinIO 本身会覆盖，此处做清理标记）
                     log.info("File already exists in MinIO, reusing existing object: md5={}", fileMd5);
                 }
-
-                // 5. 检查 user_video 是否已存在
                 UserVideo existVideo = userVideoMapper.selectByUserIdAndFileId(userId, fileObject.getId());
                 boolean isNewUserVideo = (existVideo == null);
-
                 if (isNewUserVideo) {
                     UserVideo userVideo = new UserVideo();
                     userVideo.setUserId(userId);
@@ -122,9 +106,7 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                     userVideoMapper.insert(userVideo);
                     existVideo = userVideo;
                 }
-
-                // 6. 如果是新文件，创建解析任务
-                VideoAnalysisTask task = null;
+                VideoAnalysisTask task;
                 if (isNewFile) {
                     task = new VideoAnalysisTask();
                     task.setFileId(fileObject.getId());
@@ -132,45 +114,76 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                     task.setStatus("WAITING");
                     task.setProgress(0);
                     task.setRetryCount(0);
+                    task.setPipelineVersion(analysisProperties.getPipelineVersion());
+                    task.setQualityStatus("PENDING");
+                    task.setVersion(0);
                     task.setGmtCreate(LocalDateTime.now());
                     task.setGmtModified(LocalDateTime.now());
                     taskMapper.insert(task);
                 } else {
-                    // 文件已存在 -> 读取已有任务
                     task = taskMapper.selectByFileId(fileObject.getId());
                 }
-
-                // 7. 事务提交后投递 MQ
-                final Long taskId = task != null ? task.getId() : null;
-                final boolean shouldSendMq = isNewFile && taskId != null;
-                if (shouldSendMq) {
-                    TransactionSynchronizationManager.registerSynchronization(
-                            new TransactionSynchronization() {
-                                @Override
-                                public void afterCommit() {
-                                    sendTaskToMq(taskId);
-                                }
-                            });
-                }
-
-                return UploadResultVO.builder()
+                UploadResultVO result = UploadResultVO.builder()
                         .userVideoId(existVideo.getId())
                         .fileId(fileObject.getId())
-                        .taskId(taskId)
+                        .taskId(task != null ? task.getId() : null)
                         .fileMd5(fileMd5)
                         .fileName(dto.getFileName())
                         .fileSize(dto.getFileSize())
                         .status(task != null ? task.getStatus() : "WAITING")
                         .reused(!isNewFile || !isNewUserVideo)
                         .build();
-            } finally {
-                if (lock.isHeldByCurrentThread()) {
-                    lock.unlock();
-                }
+                return new Registration(result, isNewFile, task != null ? task.getId() : null);
+            });
+            if (registration == null) {
+                throw new BizException("视频记录创建失败");
             }
-        } catch (BizException e) {
-            minioUploaded = false;
-            throw e;
+            if (registration.newFile() && registration.taskId() != null
+                    && !Boolean.FALSE.equals(dto.getAutoAnalyze())) {
+                sendTaskToMq(registration.taskId());
+            }
+            return registration.result();
+        } finally {
+            unlock(lock);
+        }
+    }
+
+    @Override
+    public UploadResultVO reuseExistingVideo(Long userId, VideoUploadDTO dto) {
+        validateUploadParams(dto);
+        String fileMd5 = dto.getFileMd5().toLowerCase();
+        if (fileObjectMapper.selectByMd5(fileMd5) == null) {
+            return null;
+        }
+        RLock lock = acquireFileLock(fileMd5);
+        try {
+            return transactionTemplate.execute(status -> {
+                FileObject fileObject = fileObjectMapper.selectByMd5(fileMd5);
+                if (fileObject == null) return null;
+                UserVideo userVideo = userVideoMapper.selectByUserIdAndFileId(userId, fileObject.getId());
+                if (userVideo == null) {
+                    userVideo = new UserVideo();
+                    userVideo.setUserId(userId);
+                    userVideo.setFileId(fileObject.getId());
+                    userVideo.setVideoTitle(StrUtil.blankToDefault(dto.getVideoTitle(), dto.getFileName()));
+                    userVideo.setGmtCreate(LocalDateTime.now());
+                    userVideo.setGmtModified(LocalDateTime.now());
+                    userVideoMapper.insert(userVideo);
+                }
+                VideoAnalysisTask task = taskMapper.selectByFileId(fileObject.getId());
+                return UploadResultVO.builder()
+                        .userVideoId(userVideo.getId())
+                        .fileId(fileObject.getId())
+                        .taskId(task != null ? task.getId() : null)
+                        .fileMd5(fileObject.getFileMd5())
+                        .fileName(fileObject.getFileName())
+                        .fileSize(fileObject.getFileSize())
+                        .status(task != null ? task.getStatus() : "WAITING")
+                        .reused(true)
+                        .build();
+            });
+        } finally {
+            unlock(lock);
         }
     }
 
@@ -252,6 +265,13 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     // ---- 私有方法 ----
 
     private void validateUploadParams(VideoUploadDTO dto) {
+        if (dto == null || StrUtil.isBlank(dto.getFileMd5())
+                || !dto.getFileMd5().matches("^[a-fA-F0-9]{32}$")) {
+            throw new BizException("MD5 格式不正确");
+        }
+        if (StrUtil.isBlank(dto.getFileName())) {
+            throw new BizException("文件名不能为空");
+        }
         // 校验文件后缀
         String ext = getFileExtension(dto.getFileName());
         if (ext != null && !ALLOWED_EXTENSIONS.contains(ext.toLowerCase())) {
@@ -265,7 +285,10 @@ public class VideoUploadServiceImpl implements VideoUploadService {
         }
 
         // 校验文件大小
-        if (dto.getFileSize() != null && dto.getFileSize() > MAX_FILE_SIZE) {
+        if (dto.getFileSize() == null || dto.getFileSize() <= 0) {
+            throw new BizException("文件大小必须为正数");
+        }
+        if (dto.getFileSize() > MAX_FILE_SIZE) {
             throw new BizException("文件大小超过限制（最大 2GB）");
         }
     }
@@ -283,16 +306,41 @@ public class VideoUploadServiceImpl implements VideoUploadService {
         return fileName.substring(fileName.lastIndexOf('.') + 1);
     }
 
-    /**
-     * 事务提交后投递 MQ。
-     * M1 阶段先记录日志；M3 正式接入 RabbitMQ 消费者。
-     */
     private void sendTaskToMq(Long taskId) {
         try {
-            log.info("Transaction committed, task ready for MQ delivery: taskId={}", taskId);
-            // TODO M3: rabbitTemplate.convertAndSend("video.analysis.exchange", "video.analysis", taskId);
+            RabbitTemplate rabbitTemplate = rabbitTemplateProvider.getIfAvailable();
+            if (rabbitTemplate == null) {
+                log.warn("RabbitTemplate unavailable; task remains WAITING: taskId={}", taskId);
+                return;
+            }
+            rabbitTemplate.convertAndSend(
+                    VideoAnalysisQueueConfig.EXCHANGE,
+                    VideoAnalysisQueueConfig.ROUTING_KEY,
+                    taskId);
+            log.info("Analysis task published after database commit: taskId={}", taskId);
         } catch (Exception e) {
             log.error("Failed to send task to MQ: taskId={}", taskId, e);
         }
     }
+
+    private RLock acquireFileLock(String fileMd5) {
+        RLock lock = redissonClient.getLock("video:lock:" + fileMd5);
+        try {
+            if (!lock.tryLock(10, 30, TimeUnit.SECONDS)) {
+                throw new BizException("系统繁忙，请稍后重试");
+            }
+            return lock;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BizException("系统繁忙，请稍后重试");
+        }
+    }
+
+    private void unlock(RLock lock) {
+        if (lock != null && lock.isHeldByCurrentThread()) {
+            lock.unlock();
+        }
+    }
+
+    private record Registration(UploadResultVO result, boolean newFile, Long taskId) {}
 }

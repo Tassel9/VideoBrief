@@ -20,7 +20,8 @@ public interface ChunkUploadService {
     /**
      * 上传单个分片
      */
-    void uploadChunk(Long userId, String uploadId, int chunkIndex, InputStream inputStream, long chunkSize);
+    void uploadChunk(Long userId, String uploadId, int chunkIndex, String chunkMd5,
+                     InputStream inputStream, long chunkSize);
 
     /**
      * 查询上传进度

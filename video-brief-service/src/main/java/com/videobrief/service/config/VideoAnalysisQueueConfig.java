@@ -21,6 +21,10 @@ public class VideoAnalysisQueueConfig {
     public static final String RETRY_2M_RK = "video.analysis.retry.2m";
     public static final String RETRY_10M_RK = "video.analysis.retry.10m";
     public static final String DLQ_RK = "video.analysis.dlq";
+    public static final String AGENT_QUEUE = "video.agent.v2.queue";
+    public static final String AGENT_ROUTING_KEY = "video.agent.v2";
+    public static final String AGENT_RETRY_QUEUE = "video.agent.v2.retry.30s";
+    public static final String AGENT_RETRY_ROUTING_KEY = "video.agent.v2.retry.30s";
 
     @Bean
     public TopicExchange videoAnalysisExchange() {
@@ -100,5 +104,32 @@ public class VideoAnalysisQueueConfig {
         return BindingBuilder.bind(dlqQueue())
                 .to(videoAnalysisExchange())
                 .with(DLQ_RK);
+    }
+
+    @Bean
+    public Queue agentQueue() {
+        return QueueBuilder.durable(AGENT_QUEUE)
+                .deadLetterExchange(EXCHANGE)
+                .deadLetterRoutingKey(DLQ_RK)
+                .build();
+    }
+
+    @Bean
+    public Binding agentBinding() {
+        return BindingBuilder.bind(agentQueue()).to(videoAnalysisExchange()).with(AGENT_ROUTING_KEY);
+    }
+
+    @Bean
+    public Queue agentRetryQueue() {
+        return QueueBuilder.durable(AGENT_RETRY_QUEUE)
+                .ttl(30_000)
+                .deadLetterExchange(EXCHANGE)
+                .deadLetterRoutingKey(AGENT_ROUTING_KEY)
+                .build();
+    }
+
+    @Bean
+    public Binding agentRetryBinding() {
+        return BindingBuilder.bind(agentRetryQueue()).to(videoAnalysisExchange()).with(AGENT_RETRY_ROUTING_KEY);
     }
 }

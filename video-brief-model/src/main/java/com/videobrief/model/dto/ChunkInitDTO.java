@@ -30,4 +30,7 @@ public class ChunkInitDTO {
 
     @Size(max = 200, message = "视频标题长度不能超过200")
     private String videoTitle;
+
+    /** 上传完成后是否自动触发默认分析。 */
+    private Boolean autoAnalyze = true;
 }

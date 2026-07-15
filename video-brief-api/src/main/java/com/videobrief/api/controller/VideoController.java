@@ -39,7 +39,8 @@ public class VideoController {
             @Parameter(description = "视频文件") @RequestParam("file") MultipartFile file,
             @Parameter(description = "MD5（前端计算）") @RequestParam("fileMd5") String fileMd5,
             @Parameter(description = "文件名") @RequestParam(value = "fileName", required = false) String fileName,
-            @Parameter(description = "视频标题") @RequestParam(value = "videoTitle", required = false) String videoTitle) {
+            @Parameter(description = "视频标题") @RequestParam(value = "videoTitle", required = false) String videoTitle,
+            @Parameter(description = "上传后自动分析") @RequestParam(value = "autoAnalyze", defaultValue = "true") boolean autoAnalyze) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Long userId = (Long) auth.getPrincipal();
@@ -51,6 +52,7 @@ public class VideoController {
         dto.setFileSize(file.getSize());
         dto.setContentType(file.getContentType());
         dto.setVideoTitle(videoTitle);
+        dto.setAutoAnalyze(autoAnalyze);
 
         // 再校验一次
         dto.setFileMd5(dto.getFileMd5());

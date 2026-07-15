@@ -23,6 +23,11 @@ public interface VideoUploadService {
     UploadResultVO createOrReuseVideo(Long userId, VideoUploadDTO dto, InputStream inputStream);
 
     /**
+     * 仅尝试复用已经持久化的文件；未命中时返回 null，且不会读取或上传文件流。
+     */
+    UploadResultVO reuseExistingVideo(Long userId, VideoUploadDTO dto);
+
+    /**
      * 查询当前用户的视频列表
      *
      * @param userId  当前用户 ID

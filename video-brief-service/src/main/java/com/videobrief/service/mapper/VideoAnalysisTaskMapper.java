@@ -13,7 +13,9 @@ import org.apache.ibatis.annotations.Update;
 public interface VideoAnalysisTaskMapper extends BaseMapper<VideoAnalysisTask> {
 
     @Select("""
-            SELECT id, file_id, user_video_id, status, current_step, progress, retry_count, error_msg, gmt_create, gmt_modified
+            SELECT id, file_id, user_video_id, status, current_step, progress, retry_count, error_msg,
+                   pipeline_version, quality_status, lease_owner, lease_expires_at, version,
+                   gmt_create, gmt_modified
             FROM video_analysis_task
             WHERE file_id = #{fileId}
             """)
@@ -25,6 +27,24 @@ public interface VideoAnalysisTaskMapper extends BaseMapper<VideoAnalysisTask> {
             WHERE id = #{id} AND status = 'WAITING'
             """)
     int markProcessingIfWaiting(Long id);
+
+    @Update("""
+            UPDATE video_analysis_task
+            SET status = 'PROCESSING', lease_owner = #{owner}, lease_expires_at = #{leaseExpiresAt},
+                version = version + 1, gmt_modified = NOW()
+            WHERE id = #{id}
+              AND (status IN ('WAITING', 'RETRYING')
+                   OR (status = 'PROCESSING' AND lease_expires_at < #{now}))
+            """)
+    int claimLease(Long id, String owner, java.time.LocalDateTime leaseExpiresAt,
+                   java.time.LocalDateTime now);
+
+    @Update("""
+            UPDATE video_analysis_task
+            SET lease_expires_at = #{leaseExpiresAt}, gmt_modified = NOW()
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+            """)
+    int renewLease(Long id, String owner, java.time.LocalDateTime leaseExpiresAt);
 
     @Update("""
             UPDATE video_analysis_task

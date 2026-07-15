@@ -20,4 +20,7 @@ public class ChunkInitVO {
     private Integer totalChunks;
     private Set<Integer> uploadedChunks;
     private String status;
+    private Boolean instantUpload;
+    private Boolean resumed;
+    private Long userVideoId;
 }

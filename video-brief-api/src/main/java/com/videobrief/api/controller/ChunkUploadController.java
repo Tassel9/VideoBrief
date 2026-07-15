@@ -45,11 +45,12 @@ public class ChunkUploadController {
     public R<Void> uploadChunk(
             @Parameter(description = "uploadId") @RequestParam("uploadId") String uploadId,
             @Parameter(description = "分片序号（从0开始）") @RequestParam("chunkIndex") int chunkIndex,
+            @Parameter(description = "分片 MD5") @RequestParam("chunkMd5") String chunkMd5,
             @Parameter(description = "分片文件") @RequestParam("chunk") MultipartFile chunk) {
 
         Long userId = getCurrentUserId();
         try {
-            chunkUploadService.uploadChunk(userId, uploadId, chunkIndex,
+            chunkUploadService.uploadChunk(userId, uploadId, chunkIndex, chunkMd5,
                     chunk.getInputStream(), chunk.getSize());
         } catch (IOException e) {
             return R.fail("分片读取失败");

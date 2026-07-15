@@ -28,4 +28,6 @@ public class VideoUploadDTO {
 
     @Size(max = 200, message = "视频标题长度不能超过200")
     private String videoTitle;
+
+    private Boolean autoAnalyze = true;
 }

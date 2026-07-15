@@ -21,6 +21,18 @@ spring:
         prefetch: 1
         concurrency: 2
         max-concurrency: 4
+  ai:
+    openai:
+      api-key: ${VIDEO_BRIEF_AI_API_KEY:disabled}
+      base-url: ${VIDEO_BRIEF_AI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: ${VIDEO_BRIEF_AI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.1
+      audio:
+        transcription:
+          options:
+            model: ${VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL:whisper-1}
 
 mybatis-plus:
   configuration:
@@ -31,6 +43,46 @@ minio:
   access-key: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:minioadmin}
   secret-key: ${VIDEO_BRIEF_MINIO_SECRET_KEY:minioadmin}
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
+
+videobrief:
+  analysis:
+    engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
+    provider: ${VIDEO_BRIEF_AI_PROVIDER:mock}
+    pipeline-version: v2
+    prompt-version: v2.0.0
+    vision-model: ${VIDEO_BRIEF_AI_VISION_MODEL:gpt-4o-mini}
+    audio-segment-seconds: 600
+    context-window-seconds: 30
+    scene-threshold: 0.30
+    minimum-frame-interval-seconds: 2
+    fallback-frame-interval-seconds: 30
+    max-keyframes: 600
+    max-plan-steps: 8
+    max-replans: 2
+    lease-seconds: 120
+    ffmpeg-path: ${VIDEO_BRIEF_FFMPEG_PATH:ffmpeg}
+    ffprobe-path: ${VIDEO_BRIEF_FFPROBE_PATH:ffprobe}
+    work-dir: ${VIDEO_BRIEF_ANALYSIS_WORK_DIR:${java.io.tmpdir}/videobrief/analysis}
+    executors:
+      media-core: 2
+      media-max: 4
+      media-queue: 32
+      ai-core: 4
+      ai-max: 8
+      ai-queue: 100
+      agent-core: 2
+      agent-max: 4
+      agent-queue: 50
+  ai-rate-limit:
+    chat-capacity: 20
+    chat-refill-per-second: 2.0
+    vision-capacity: 10
+    vision-refill-per-second: 1.0
+    transcription-capacity: 5
+    transcription-refill-per-second: 0.5
+    max-attempts: 4
+    base-delay-ms: 1000
+    max-delay-ms: 30000
 
 server:
   port: 8081
