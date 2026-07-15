@@ -42,6 +42,7 @@ public class VideoContextPipelineService {
     private final OcrSegmentMapper ocrMapper;
     private final VideoContextSegmentMapper contextMapper;
     private final CheckpointService checkpointService;
+    private final AiCallExecutor aiCallExecutor;
     private final VideoContextAssembler contextAssembler;
     private final AnalysisProperties properties;
     private final ObjectMapper objectMapper;
@@ -117,7 +118,13 @@ public class VideoContextPipelineService {
                     try {
                         limit.acquire();
                         acquired = true;
-                        List<MediaModels.TranscriptEvidence> values = transcriptionProvider.transcribe(slice);
+                        AiCallExecutor.CallRequest request = new AiCallExecutor.CallRequest(null, taskId,
+                                "ASR_SEGMENT:" + slice.index(), inputHash,
+                                transcriptionProvider.providerName(), transcriptionProvider.modelName(),
+                                AiCallExecutor.Modality.TRANSCRIPTION);
+                        List<MediaModels.TranscriptEvidence> values = aiCallExecutor.execute(request,
+                                new TypeReference<List<MediaModels.TranscriptEvidence>>() {},
+                                () -> transcriptionProvider.transcribe(slice)).value();
                         checkpointService.save("PARSE", taskId, "ASR_SEGMENT",
                                 String.valueOf(slice.index()), inputHash, values);
                         return values;
@@ -151,7 +158,13 @@ public class VideoContextPipelineService {
                     try {
                         limit.acquire();
                         acquired = true;
-                        List<MediaModels.OcrEvidence> values = visionOcrProvider.recognize(List.of(frame));
+                        AiCallExecutor.CallRequest request = new AiCallExecutor.CallRequest(null, taskId,
+                                "OCR_BATCH:" + frame.index(), inputHash,
+                                visionOcrProvider.providerName(), visionOcrProvider.modelName(),
+                                AiCallExecutor.Modality.VISION);
+                        List<MediaModels.OcrEvidence> values = aiCallExecutor.execute(request,
+                                new TypeReference<List<MediaModels.OcrEvidence>>() {},
+                                () -> visionOcrProvider.recognize(List.of(frame))).value();
                         checkpointService.save("PARSE", taskId, "OCR_BATCH",
                                 String.valueOf(frame.index()), inputHash, values);
                         return values;

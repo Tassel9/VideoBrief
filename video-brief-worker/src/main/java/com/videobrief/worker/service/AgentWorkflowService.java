@@ -39,6 +39,7 @@ public class AgentWorkflowService {
     private final AgentWorkflowValidator validator;
     private final ArtifactAssembler artifactAssembler;
     private final CheckpointService checkpointService;
+    private final AiCallExecutor aiCallExecutor;
     private final AnalysisProperties properties;
     private final ObjectMapper objectMapper;
     private final RabbitTemplate rabbitTemplate;
@@ -72,8 +73,9 @@ public class AgentWorkflowService {
                     properties.getPromptVersion(), modelProvider.modelName());
             AgentModels.AnalysisPlan plan = checkpointService.load("AGENT", runId, "PLAN", "",
                     planHash, AgentModels.AnalysisPlan.class).orElseGet(() -> {
-                stats.calls.incrementAndGet();
-                AgentModels.AnalysisPlan value = modelProvider.plan(run.getGoal(), requested, context);
+                AgentModels.AnalysisPlan value = callModel(run, "PLAN", planHash,
+                        AgentModels.AnalysisPlan.class,
+                        () -> modelProvider.plan(run.getGoal(), requested, context), stats);
                 validator.validatePlan(value, requested);
                 checkpointService.save("AGENT", runId, "PLAN", "", planHash, value);
                 return value;
@@ -100,9 +102,10 @@ public class AgentWorkflowService {
                 AgentModels.AnalysisPlan replacement = checkpointService.load("AGENT", runId,
                         "REPLAN", String.valueOf(round), replanHash, AgentModels.AnalysisPlan.class)
                         .orElseGet(() -> {
-                            stats.calls.incrementAndGet();
-                            AgentModels.AnalysisPlan value = modelProvider.replan(run.getGoal(), currentPlan,
-                                    roundCritique, new ArrayList<>(accepted.values()));
+                            AgentModels.AnalysisPlan value = callModel(run, "REPLAN:" + round, replanHash,
+                                    AgentModels.AnalysisPlan.class,
+                                    () -> modelProvider.replan(run.getGoal(), currentPlan,
+                                            roundCritique, new ArrayList<>(accepted.values())), stats);
                             validator.validatePlan(value, requested, accepted.keySet());
                             checkpointService.save("AGENT", runId, "REPLAN", String.valueOf(round),
                                     replanHash, value);
@@ -189,8 +192,9 @@ public class AgentWorkflowService {
             output = cached.get();
             stats.reused.incrementAndGet();
         } else {
-            stats.calls.incrementAndGet();
-            output = modelProvider.execute(step, run.getGoal(), context, dependencies);
+            output = callModel(run, "EXECUTE_STEP:" + step.stepKey(), inputHash,
+                    AgentModels.StepOutput.class,
+                    () -> modelProvider.execute(step, run.getGoal(), context, dependencies), stats);
             if (output == null || !step.stepKey().equals(output.stepKey())
                     || !step.stepType().equalsIgnoreCase(output.stepType())) {
                 throw new AgentWorkflowValidator.ValidationException("Executor changed step identity");
@@ -217,9 +221,9 @@ public class AgentWorkflowService {
             stats.reused.incrementAndGet();
             return cached.get();
         }
-        stats.calls.incrementAndGet();
-        AgentModels.Critique critique = modelProvider.critique(run.getGoal(),
-                new ArrayList<>(outputs.values()), context);
+        AgentModels.Critique critique = callModel(run, "CRITIQUE:" + round, inputHash,
+                AgentModels.Critique.class,
+                () -> modelProvider.critique(run.getGoal(), new ArrayList<>(outputs.values()), context), stats);
         if (critique == null || !Set.of("PASS", "REVISE", "FAIL").contains(critique.verdict())) {
             throw new AgentWorkflowValidator.ValidationException("Critic returned an invalid verdict");
         }
@@ -287,6 +291,17 @@ public class AgentWorkflowService {
     private String contextVersion(List<VideoContextSegment> context) {
         return hash(properties.getPipelineVersion(), write(context.stream()
                 .map(VideoContextSegment::getContextHash).toList()));
+    }
+
+    private <T> T callModel(AgentRun run, String stageKey, String idempotencyKey, Class<T> type,
+                            AiCallExecutor.CheckedSupplier<T> supplier, RunStats stats) {
+        AiCallExecutor.CallResult<T> result = aiCallExecutor.execute(
+                new AiCallExecutor.CallRequest(run.getId(), null, stageKey, idempotencyKey,
+                        modelProvider.providerName(), modelProvider.modelName(), AiCallExecutor.Modality.CHAT),
+                type, supplier);
+        if (result.reused()) stats.reused.incrementAndGet();
+        else stats.calls.addAndGet(result.attempts());
+        return result.value();
     }
 
     private String hash(String... values) { return HashUtils.sha256(String.join("|", values)); }
