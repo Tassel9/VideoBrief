@@ -1,0 +1,130 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { api, errorMessage } from '../api'
+import type { AnalysisRun, Artifact, Video, VideoContext } from '../types'
+import { formatBytes, formatTime } from '../utils'
+
+const route = useRoute()
+const router = useRouter()
+const videoId = Number(route.params.id)
+const video = ref<Video>()
+const run = ref<AnalysisRun>()
+const context = ref<VideoContext[]>([])
+const artifact = ref<Artifact>()
+const notice = ref('')
+const starting = ref(false)
+let timer: number | undefined
+
+const finished = computed(() => ['SUCCESS', 'FAILED'].includes(run.value?.status ?? ''))
+const phaseLabel = computed(() => run.value?.currentPhase || video.value?.currentStep || '等待启动')
+
+async function loadVideo() {
+  video.value = await api.video(videoId)
+}
+
+async function startAnalysis() {
+  starting.value = true
+  notice.value = ''
+  try {
+    const created = await api.createAnalysis(videoId)
+    await router.replace({ query: { runId: created.runId } })
+    await poll()
+  } catch (cause) {
+    notice.value = errorMessage(cause)
+  } finally {
+    starting.value = false
+  }
+}
+
+async function poll() {
+  const runId = Number(route.query.runId)
+  try {
+    await loadVideo()
+    if (!runId) return
+    run.value = await api.analysis(videoId, runId)
+    context.value = await api.context(videoId)
+    if (run.value.status === 'SUCCESS') artifact.value = await api.artifact(videoId, runId)
+  } catch (cause) {
+    notice.value = errorMessage(cause)
+  }
+}
+
+async function retry() {
+  if (!run.value) return
+  await api.retryAnalysis(videoId, run.value.runId)
+  notice.value = '已从最近成功 Checkpoint 提交恢复。'
+  await poll()
+}
+
+onMounted(async () => {
+  await poll()
+  timer = window.setInterval(poll, 2_000)
+})
+onBeforeUnmount(() => window.clearInterval(timer))
+</script>
+
+<template>
+  <RouterLink class="back" to="/">← 返回工作台</RouterLink>
+  <section v-if="video" class="detail-head">
+    <div>
+      <p class="eyebrow">VIDEO #{{ video.id }}</p>
+      <h1>{{ video.videoTitle || video.fileName }}</h1>
+      <p class="muted">{{ formatBytes(video.fileSize) }} · {{ video.fileMd5 }}</p>
+    </div>
+    <button v-if="!run" class="primary" :disabled="starting" @click="startAnalysis">
+      {{ starting ? '提交中…' : '创建 V2 分析' }}
+    </button>
+    <button v-else-if="run.status === 'FAILED'" class="primary" @click="retry">从 Checkpoint 恢复</button>
+  </section>
+
+  <p v-if="notice" class="notice">{{ notice }}</p>
+
+  <section class="metrics">
+    <article><span>解析状态</span><strong>{{ video?.status || '—' }}</strong></article>
+    <article><span>Agent 阶段</span><strong>{{ phaseLabel }}</strong></article>
+    <article><span>整体进度</span><strong>{{ run?.progress ?? video?.progress ?? 0 }}%</strong></article>
+    <article><span>质量</span><strong :class="{ warn: run?.qualityStatus === 'DEGRADED' }">{{ run?.qualityStatus || 'PENDING' }}</strong></article>
+  </section>
+
+  <section v-if="run" class="panel run-panel">
+    <div class="section-heading"><h2>Agent 运行</h2><span :class="['badge', run.status.toLowerCase()]">{{ run.status }}</span></div>
+    <div class="progress"><span :style="{ width: `${run.progress}%` }" /></div>
+    <div class="run-stats">
+      <span>模型调用 {{ run.modelCallCount }}</span><span>Checkpoint 复用 {{ run.reusedCallCount }}</span>
+      <span>重规划 {{ run.replanCount }} / {{ run.maxReplans }}</span>
+    </div>
+    <p v-if="run.errorMsg" class="error">{{ run.errorMsg }}</p>
+  </section>
+
+  <section class="two-column">
+    <div class="panel">
+      <div class="section-heading"><h2>ASR / OCR 对齐时间轴</h2><span>{{ context.length }} 个窗口</span></div>
+      <div class="timeline">
+        <article v-for="segment in context" :key="segment.segmentIndex">
+          <time>{{ formatTime(segment.startMs) }} — {{ formatTime(segment.endMs) }}</time>
+          <p><b>ASR</b>{{ segment.transcript || '此窗口无语音' }}</p>
+          <p><b>OCR</b>{{ segment.ocrText || '此窗口无画面文字' }}</p>
+          <small>{{ segment.evidenceIds.join(' · ') }}</small>
+        </article>
+        <p v-if="!context.length" class="empty">VideoContext 构建后将在这里显示。</p>
+      </div>
+    </div>
+
+    <div class="panel artifact">
+      <div class="section-heading"><h2>结构化产物</h2><span>{{ artifact?.schemaVersion || '等待生成' }}</span></div>
+      <template v-if="artifact">
+        <h3>概览</h3><p>{{ artifact.overview }}</p>
+        <h3>关键点</h3>
+        <ul><li v-for="item in artifact.keyPoints" :key="item.text">{{ item.text }} <small>{{ item.evidenceIds.join(', ') }}</small></li></ul>
+        <h3>章节</h3>
+        <article v-for="chapter in artifact.chapters" :key="`${chapter.startMs}-${chapter.title}`" class="chapter">
+          <time>{{ formatTime(chapter.startMs) }}</time><div><b>{{ chapter.title }}</b><p>{{ chapter.summary }}</p></div>
+        </article>
+        <h3>质量</h3><p>{{ artifact.quality.status }} · 重规划 {{ artifact.quality.replanRounds }} 轮</p>
+        <ul v-if="artifact.quality.issues.length"><li v-for="issue in artifact.quality.issues" :key="issue">{{ issue }}</li></ul>
+      </template>
+      <p v-else class="empty">Agent 成功发布后显示 VideoBriefArtifactV1。</p>
+    </div>
+  </section>
+</template>

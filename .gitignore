@@ -21,3 +21,7 @@ Thumbs.db
 # Temp
 temp/
 *.tmp
+
+# Web
+node_modules/
+dist/
