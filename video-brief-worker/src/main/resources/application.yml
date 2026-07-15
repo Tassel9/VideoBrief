@@ -1,6 +1,8 @@
 spring:
   application:
     name: video-brief-worker
+  main:
+    web-application-type: none
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
@@ -95,6 +97,3 @@ videobrief:
     max-attempts: 4
     base-delay-ms: 1000
     max-delay-ms: 30000
-
-server:
-  port: 8081

@@ -1,100 +1,105 @@
-# VideoBrief V2 多模态 Agent 平台升级需求
+# VideoBrief V2 多模态 Agent 平台需求
 
-> 状态：实施中  
-> 基线：VideoBrief M1-M5（Spring Boot 3.2.6，33 个既有测试）  
-> 目标版本：Java 17、Spring Boot 3.5.16、Spring AI 1.1.8
+状态：工程实现完成，外部门禁待执行
 
-## 1. 目标与边界
+基线：VideoBrief M1–M5
 
-V2 将现有“上传 → FFmpeg/ASR/LLM mock → 摘要”的单链路升级为可恢复、可审计的多模态视频理解工作流。系统必须真实支持音频转写、关键帧 OCR、时间轴融合、Planner-Executor-Critic-Replanner 协作、阶段级 Checkpoint、模型限流重试和结构化产物。
+目标版本：Java 17、Spring Boot 3.5.16、Spring AI 1.1.8
 
-本轮不引入向量数据库、RAG、Kubernetes、任意工具自治 Agent 或商业化前端。Spring AI 只承担模型抽象、Prompt 和结构化输出；工作流、权限、状态机与恢复均由 Java 代码控制。
+## 1. 范围
 
-## 2. 多模态 VideoContext
+V2 将“上传 → 单链路 Mock 摘要”升级为可恢复、可审计的长视频多模态 Agent 流水线。必须保留旧上传、字幕、摘要、搜索和重试接口。本轮不引入 RAG、向量数据库、开放式工具 Agent、Kubernetes 或商业化前端。
 
-| 编号 | 需求 |
-|---|---|
-| REQ-V2-CONTEXT-01 | 使用 FFprobe 获取时长、音视频轨、分辨率；使用 FFmpeg 提取 16 kHz 单声道 WAV。 |
-| REQ-V2-CONTEXT-02 | 音频按 600 秒切片，ASR 返回片段内时间戳后叠加切片偏移，形成全局毫秒时间戳。 |
-| REQ-V2-CONTEXT-03 | 关键帧默认使用场景阈值 0.30、最小间隔 2 秒；静态画面每 30 秒补帧，单视频最多 600 帧。 |
-| REQ-V2-CONTEXT-04 | ASR 与 OCR 顶层并行执行；各模态内部默认并发 2，线程池和队列必须有界。 |
-| REQ-V2-CONTEXT-05 | 以 30 秒窗口融合字幕与 OCR，生成包含 transcript、ocrText、evidenceIds 的 `VideoContextSegment`。 |
-| REQ-V2-CONTEXT-06 | ASR 证据 ID 为 `asr:{fileId}:{segmentIndex}`，OCR 证据 ID 为 `ocr:{fileId}:{frameIndex}`。 |
-| REQ-V2-CONTEXT-07 | 天然缺少音轨或视频轨允许单模态成功；存在的模态处理失败时结果必须标记 `DEGRADED`。 |
+Mock 是默认可复现模式；真实模式由环境变量显式启用，密钥不得进入 Git。数据库继续采用显式增量 SQL。
+
+## 2. VideoContext
+
+| 编号 | 需求 | 状态 |
+|---|---|---|
+| CONTEXT-01 | FFprobe 获取时长、轨道、分辨率；FFmpeg 提取 16 kHz 单声道音频 | 已实现 |
+| CONTEXT-02 | 音频按 600 秒切片，ASR 局部时间加切片偏移成为全局毫秒时间 | 已实现 |
+| CONTEXT-03 | 场景阈值 0.30、最小间隔 2 秒；静态视频每 30 秒补帧，最多 600 帧 | 已实现 |
+| CONTEXT-04 | ASR/OCR 顶层并行，各模态内部并发 2，使用有界执行器 | 已实现 |
+| CONTEXT-05 | 按 30 秒窗口融合 transcript、ocrText 和 evidenceIds | 已实现 |
+| CONTEXT-06 | 证据 ID 固定为 `asr:{fileId}:{segmentIndex}`、`ocr:{fileId}:{frameIndex}` | 已实现 |
+| CONTEXT-07 | 天然缺轨允许单模态成功；已有模态失败标记 `DEGRADED` 并记录原因 | 已实现 |
+| CONTEXT-08 | 上下文持久化后发送 Agent 事件，不在解析消费者内同步执行 Agent | 已实现 |
 
 ## 3. Agent 工作流
 
-| 编号 | 需求 |
-|---|---|
-| REQ-V2-AGENT-01 | Planner 输出最多 8 个步骤，只允许 SUMMARY、CHAPTERS、KEY_POINTS、TIMELINE、ACTION_ITEMS，并校验依赖存在且无环。 |
-| REQ-V2-AGENT-02 | Executor 仅使用持久化 VideoContext，独立步骤可并行；所有内容结论必须带合法 evidenceIds。 |
-| REQ-V2-AGENT-03 | Critic 先做 Schema、时间范围、证据存在、必填字段和章节覆盖校验，再做低温度模型评审。 |
-| REQ-V2-AGENT-04 | Critic 结果只能为 PASS、REVISE、FAIL，并返回需重做的 stepKeys 和明确原因。 |
-| REQ-V2-AGENT-05 | Replanner 最多执行 2 轮，仅替换失败或缺失步骤，已通过步骤不得再次调用模型。 |
-| REQ-V2-AGENT-06 | 最终产物 `VideoBriefArtifactV1` 包含 overview、chapters、keyPoints、timeline、actionItems、quality 和 schemaVersion。 |
-| REQ-V2-AGENT-07 | 默认系统目标可按文件和配置 Hash 跨用户复用；自定义目标必须按用户隔离。 |
+| 编号 | 需求 | 状态 |
+|---|---|---|
+| AGENT-01 | Planner 最多 8 步，只允许五类产物；stepKey 唯一、依赖存在、DAG 无环 | 已实现 |
+| AGENT-02 | Executor 只读取持久化 VideoContext，无依赖步骤并行 | 已实现 |
+| AGENT-03 | 所有内容输出引用合法 evidence ID | 已实现 |
+| AGENT-04 | Critic 先做 Schema、必填、时间、证据和章节覆盖校验，再做模型评审 | 已实现 |
+| AGENT-05 | Critic 结果只能是 `PASS`、`REVISE`、`FAIL` | 已实现 |
+| AGENT-06 | Replanner 最多两轮，只重做失败/缺失步骤，已通过步骤复用 | 已实现 |
+| AGENT-07 | 产物为 `VideoBriefArtifactV1`，含 overview、chapters、keyPoints、timeline、actionItems、quality、schemaVersion | 已实现 |
+| AGENT-08 | 同时回写旧摘要表，保证旧查询接口兼容 | 已实现 |
 
-## 4. Checkpoint、幂等与恢复
+## 4. Checkpoint、幂等与消息
 
-| 编号 | 需求 |
-|---|---|
-| REQ-V2-RECOVERY-01 | Checkpoint 覆盖 MEDIA_PROBE、ASR_SEGMENT、OCR_BATCH、CONTEXT_FUSE、PLAN、EXECUTE_STEP、CRITIQUE、REPLAN、PUBLISH。 |
-| REQ-V2-RECOVERY-02 | `inputHash` 由文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照计算。 |
-| REQ-V2-RECOVERY-03 | 成功 Checkpoint 且 Hash 一致时直接复用；Hash 变化仅使当前阶段及下游失效。 |
-| REQ-V2-RECOVERY-04 | RabbitMQ 消费使用状态 CAS、处理租约、租约超时接管与手动 ACK；重复消息不得重复执行成功阶段。 |
-| REQ-V2-RECOVERY-05 | 模型调用使用唯一 idempotencyKey，记录模型、阶段、延迟、Token、重试次数和 Checkpoint 命中情况。 |
-| REQ-V2-RECOVERY-06 | FFmpeg、ASR、OCR、LLM 不得运行在数据库长事务内；事务只包围状态、结果和 Checkpoint 短写入。 |
+| 编号 | 需求 | 状态 |
+|---|---|---|
+| RECOVERY-01 | 覆盖 MEDIA_PROBE、ASR_SEGMENT、OCR_BATCH、CONTEXT_FUSE、PLAN、EXECUTE_STEP、CRITIQUE、REPLAN、PUBLISH | 已实现 |
+| RECOVERY-02 | inputHash 包含文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照 | 已实现 |
+| RECOVERY-03 | Hash 命中直接复用；变化仅重做当前阶段及下游 | 已实现 |
+| RECOVERY-04 | 解析和 Agent 使用状态 CAS、租约、超时接管和手动 ACK | 已实现 |
+| RECOVERY-05 | 使用版本化 V2 消息，同时兼容解析队列的旧 Long 消息 | 已实现 |
+| RECOVERY-06 | 未知消息进入 DLQ，可恢复错误进入 TTL 重试队列 | 已实现 |
+| RECOVERY-07 | model_invocation 记录模型、阶段、延迟、Token、重试、幂等键与复用状态 | 已实现 |
+| RECOVERY-08 | FFmpeg/AI 在长事务外执行，事务只做状态、产物和 Checkpoint 短写入 | 已实现 |
 
-## 5. 上传与外部模型稳定性
+消息契约：
 
-| 编号 | 需求 |
-|---|---|
-| REQ-V2-UPLOAD-01 | init 先按 MD5 判断秒传，再恢复同用户、同 MD5、同大小的有效上传会话。 |
-| REQ-V2-UPLOAD-02 | 每个分片必须提交 `chunkMd5`；写入 `.part` 后校验，再原子移动为正式分片。 |
-| REQ-V2-UPLOAD-03 | 重复上传相同分片返回成功；同序号不同内容拒绝并保留原分片。 |
-| REQ-V2-UPLOAD-04 | complete 使用 Redisson 短锁和 UPLOADING/FAILED → MERGING 状态 CAS，校验齐片、大小和完整文件 MD5。 |
-| REQ-V2-UPLOAD-05 | `file_object.file_md5`、用户文件关系和解析任务唯一索引继续作为最终幂等兜底。 |
-| REQ-V2-AI-01 | 所有 Chat、Vision、Transcription 调用前必须通过 Redis Lua 令牌桶。 |
-| REQ-V2-AI-02 | 默认容量/补充速率：Chat 20/2s、Vision 10/1s、Transcription 5/0.5s，可由环境变量覆盖。 |
-| REQ-V2-AI-03 | 429、408、5xx、连接/读取超时最多调用 4 次，使用 Full Jitter：`random(0,min(30s,1s*2^retry))`。 |
-| REQ-V2-AI-04 | 存在 Retry-After 时优先使用；Redis 不可用时外部 AI 调用 fail-closed，任务进入可恢复重试。 |
+```text
+VideoParseRequestedV2(schemaVersion, taskId, fileId, trigger, idempotencyKey, occurredAt)
+AgentRunRequestedV2(schemaVersion, runId, fileId, trigger, idempotencyKey, occurredAt)
+```
 
-## 6. API 契约
+代码中的 Agent 消息类名为 `AgentRunMessage`，字段与上述 V2 契约一致。
 
-### 6.1 上传
+## 5. 上传与 AI 稳定性
 
-- `POST /api/videos/upload/init`
-  - 新增请求字段：`autoAnalyze`，默认 `true`。
-  - 新增响应字段：`instantUpload`、`resumed`、`userVideoId`。
-- `POST /api/videos/upload/chunk`
-  - 新增必填表单字段：`chunkMd5`，32 位十六进制。
+| 编号 | 需求 | 状态 |
+|---|---|---|
+| UPLOAD-01 | init 先秒传，再恢复同用户、同 MD5、同大小会话 | 已实现 |
+| UPLOAD-02 | 每片提交 chunkMd5，写 `.part`、校验后原子移动 | 已实现 |
+| UPLOAD-03 | 相同重复片幂等成功；同序号不同内容拒绝 | 已实现 |
+| UPLOAD-04 | complete 使用短锁、状态 CAS、齐片/大小/完整 MD5 校验 | 已实现 |
+| UPLOAD-05 | 文件、用户文件关系和任务唯一约束作为最终兜底 | 已实现 |
+| AI-01 | Chat/Vision/Transcription 使用独立 base URL、key、model | 已实现 |
+| AI-02 | 所有模型调用前经过 Redis Lua 令牌桶 | 已实现 |
+| AI-03 | 429/408/5xx/连接与读取超时最多调用 4 次 | 已实现 |
+| AI-04 | 优先 Retry-After，否则使用上限 30 秒 Full Jitter | 已实现 |
+| AI-05 | Redis 不可用时 fail-closed，任务进入可恢复失败 | 已实现 |
 
-### 6.2 分析
+## 6. API 与演示端
 
 - `POST /api/videos/{id}/analyses`
-  - 请求：`goal`（可选，最大 500）、`artifactTypes`（可选）、`force`（默认 false）。
-  - 响应：HTTP 202，返回 `runId/status/parseTaskId/reused`。
-- `GET /api/videos/{id}/analyses/{runId}`：返回阶段、进度、重规划次数、调用数、复用数、质量状态和错误。
-- `GET /api/videos/{id}/analyses/{runId}/artifact`：返回 `VideoBriefArtifactV1`。
-- `GET /api/videos/{id}/context?startMs=&endMs=`：返回时间范围内的融合上下文与证据。
-- `POST /api/videos/{id}/analyses/{runId}/retry`：从最近有效 Checkpoint 恢复。
+- `GET /api/videos/{id}/analyses/{runId}`
+- `GET /api/videos/{id}/analyses/{runId}/artifact`
+- `GET /api/videos/{id}/context?startMs=&endMs=`
+- `POST /api/videos/{id}/analyses/{runId}/retry`
 
-现有 status、transcript、summary、search、retry 接口保持可用，并继续执行用户视频归属校验。
+上传 init 增加 `autoAnalyze`，chunk 增加必填 `chunkMd5`，响应增加 `instantUpload`、`resumed` 和 `userVideoId`。所有查询与恢复接口必须做用户视频归属校验。
 
-## 7. 数据要求
+Vue 演示端必须支持登录/Token、spark-md5 分片上传、断点与秒传提示、视频列表详情、2 秒阶段轮询、ASR/OCR 时间轴、降级原因、结构化产物和失败恢复。
 
-- 扩展 `video_analysis_task`：pipelineVersion、qualityStatus、leaseOwner、leaseExpiresAt、version。
-- 新增 `ocr_segment`、`video_context_segment`、`agent_run`、`agent_step`、`analysis_checkpoint`、`model_invocation`、`structured_artifact`。
-- Agent 与 Checkpoint JSON 使用 LONGTEXT；查询字段独立成列并建立状态、范围和唯一索引。
-- V2 RabbitMQ 消息为版本化 JSON；V1 Long 消息在旧队列排空前继续兼容。
+## 7. 验收门禁
 
-## 8. 验收与指标
+工程门禁：
 
-- 现有 33 个测试必须保持通过；Worker 必须新增 VideoContext、Agent、Checkpoint、重试测试。
-- 故障注入覆盖 ASR、OCR、Executor、Critic，每阶段至少 20 次；恢复产物 Hash 必须与无故障运行一致。
-- 课程、会议、录屏三类视频分别准备 10/30/60 分钟样本；串行/并行各运行 3 次，报告 p50/p95。
-- 解析耗时降低率：`(serialP50-parallelP50)/serialP50`。
-- 恢复成功率：`成功且产物一致的注入运行数/注入总数`。
-- 重复调用减少率：`(无Checkpoint调用数-Checkpoint恢复调用数)/无Checkpoint调用数`。
-- Mock 指标只用于回归；简历中的 X/Y 仅可填写真实供应商、固定数据集的最终报告值。
+- `mvn clean test`
+- `npm ci && npm run test && npm run typecheck && npm run build`
+- `docker compose config`
+- Mock Compose 上传、解析、Agent、产物、秒传与恢复冒烟
 
+外部门禁：
+
+- 通过环境变量提供三类 API key 后执行真实模式小视频冒烟。
+- 固定供应商、模型版本、硬件和样本，动态生成 10/30/60 分钟视频，串/并行各运行 3 次并报告 p50/p95。
+- 对 ASR、OCR、Executor、Critic 执行故障注入矩阵，验证恢复产物 Hash 一致和重复模型调用减少率。
+
+Mock 结果只用于回归，不得替代真实供应商性能数据；未执行项必须明确标记，不允许填写推算数字。

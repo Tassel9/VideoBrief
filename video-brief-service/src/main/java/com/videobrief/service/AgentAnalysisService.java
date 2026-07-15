@@ -107,12 +107,9 @@ public class AgentAnalysisService {
 
     public void publishWaitingRuns(Long fileId) {
         for (AgentRun run : runMapper.selectWaitingByFileId(fileId)) {
-            run.setStatus("WAITING");
-            run.setCurrentPhase("PLAN");
-            run.setProgress(50);
-            run.setGmtModified(LocalDateTime.now());
-            runMapper.updateById(run);
-            publishAgentRun(run.getId(), "CONTEXT_READY");
+            if (runMapper.markContextReady(run.getId(), run.getVersion()) == 1) {
+                publishAgentRun(run.getId(), "CONTEXT_READY");
+            }
         }
     }
 
@@ -142,10 +139,9 @@ public class AgentAnalysisService {
         if (!Set.of("FAILED", "RETRYING").contains(run.getStatus())) {
             throw new BizException("只有失败或等待重试的分析可恢复");
         }
-        run.setStatus("WAITING");
-        run.setErrorMsg(null);
-        run.setGmtModified(LocalDateTime.now());
-        runMapper.updateById(run);
+        if (runMapper.resetForRetry(run.getId(), run.getVersion()) != 1) {
+            throw new BizException("分析运行状态已变化，请刷新后重试");
+        }
         if (contextMapper.selectByFileId(run.getFileId()).isEmpty()) {
             VideoAnalysisTask task = taskMapper.selectByFileId(run.getFileId());
             if (task != null) publishParseTask(task.getId());

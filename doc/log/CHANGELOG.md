@@ -1,92 +1,48 @@
-# 修改日志 (CHANGELOG)
+# Changelog
 
-> 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)
-
----
-
-## [Unreleased]
-
-### Added — M1-M5 全链路闭环 (2026-06-15)
-- **视频上传闭环**：普通上传 `POST /api/videos/upload` + 分片上传 `init/chunk/complete` 四接口
-- **MD5 去重**：`file_object.file_md5` UNIQUE + Redisson 短锁 `video:lock:{fileMd5}`
-- **MinIO 封装**：`MinioService`（上传/下载/删除/预签名/存在检查）
-- **分片断点续传**：`upload_session` MySQL 主记录 + Redis `upload:chunk:{uploadId}` 加速
-- **RabbitMQ 异步消费**：`AnalysisTaskConsumer` 手动 ACK + 状态机幂等
-- **TTL 三级重试**：30s/2m/10m 延迟队列 → DLQ
-- **FFmpeg/ASR/LLM mock 链路**：`FfmpegService`/`AsrService`/`LlmService`
-- **任务状态追踪**：`GET /api/videos/{id}/status`（current_step + progress）
-- **手动重试**：`POST /api/videos/{id}/retry`
-- **字幕/摘要/检索**：`transcript` / `summary` / `search` 三查询接口
-- **Redis Lua 限流**：`RedisRateLimiter` 固定窗口原子化
-- **上传清理 Job**：`UploadCleanupJob` 每日凌晨清理 24h 未完成会话
-- **Worker 线程池**：`ThreadPoolTaskExecutor` core=2/max=4/queue=50
-- **Docker 全栈**：API + Worker Dockerfile，compose 一键启动
-- **33 个单元测试**：DTO 校验、VO 显示、去重、越权、搜索
-
-### Changed
-- `pom.xml` 新增 `io.minio:minio:8.5.7` 依赖
-- `docker-compose.yml` 新增 api/worker 服务定义
-- `README.md` 重构为完整启动指南和接口清单
-- `doc/progress/progress.md` 更新 M1-M5 全部为 100%
-
-### Verification
-- `mvn clean test`：33 个测试用例全部通过，BUILD SUCCESS
-- 全部 6 个模块编译通过
-
----
-
-## [v4.1] — 2026-06-15
-
-### Added (M0 完成)
-- 多模块 Maven 工程骨架（common / model / service / api / worker）
-- `docker-compose.yml`：MySQL 8.0 + Redis 7 + RabbitMQ 3.12 + MinIO
-- 统一响应体 `R<T>`：`ok()` / `fail()` / `unauthorized()`
-- 业务异常 `BizException` + 全局异常处理器 `GlobalExceptionHandler`
-- JWT 工具类：`createAccessToken` / `createRefreshToken` / `parseToken`
-- 用户实体 `User` + `UserMapper` + `UserService` / `UserServiceImpl`
-- 注册（Redis 验证码）、登录（JWT）、Token 刷新、个人信息接口
-- Spring Security 无状态配置 + `JwtAuthFilter`
-- 11 个单元测试：`RTest(5)` + `BizExceptionTest(2)` + `JwtUtilsTest(4)`
-- `README.md` 项目说明
-- Git 初始化 + 首次 commit（33 files, 2138 lines）
-
-### Changed
-- 从 "VideoBrief 平台" 更名为 "VideoNote 智能视频笔记系统"
-- 数据模型：`file_object` + `user_video` 拆分（MD5去重 + 用户归属解耦）
-- 分布式锁策略：从长锁改为仅短临界区锁
-- 去掉 outbox 模式，改用 `afterCommit` 发 MQ
-- 去掉熔断器四组件、Function Calling、向量检索等过度设计
-
-### Doc
-- `doc/analysis/architecture.md` — 架构分析
-- `doc/analysis/tech-stack.md` — 技术栈分析
-- `doc/log/CHANGELOG.md` — 本文件
-- `doc/progress/progress.md` — 模块进度
-
----
-
-## [v3.0] — 2026-06-14
-
-### Changed
-- MVP 范围收敛：砍掉 URL 导入、智能问答、章节分割、多格式导出
-- 拆离 `AsrProvider` 和 `LlmAnalysisStrategy` 接口
-- 新增 `tb_video_task` 任务编排表
-- Redisson 短锁 + WatchDog 设计
-- S3 Multipart 分片上传协议设计
-
----
-
-## [v2.0] — 2026-06-14
+## [V2 Agent Platform] - 2026-07-15
 
 ### Added
-- URL 视频导入、智能问答、章节分割、多格式导出
-- Redisson WatchDog、LangChain4j、AI 策略模式
 
----
+- 增量数据库迁移：OCR、VideoContext、Agent Run/Step、Checkpoint、模型调用和结构化产物。
+- FFprobe/FFmpeg 媒体流水线，以及并行 ASR/OCR、全局毫秒时间戳与 30 秒上下文融合。
+- 三套独立 OpenAI-compatible Transcription、Vision、Chat 适配器和默认 Mock Provider。
+- Planner–Executor–Critic–Replanner 工作流、DAG 校验、证据校验和 `VideoBriefArtifactV1`。
+- 阶段级 Checkpoint、运行租约、版本化 RabbitMQ 消息、TTL 重试和 DLQ。
+- Redis Lua 令牌桶、`Retry-After`、Full Jitter 退避和 `model_invocation` 审计。
+- 上传秒传、断点续传、chunk MD5、原子移动、完整文件 MD5 和合并状态 CAS。
+- V2 analyses、artifact、context、retry API，以及 Vue 3 + TypeScript 演示端。
+- Testcontainers 基础设施测试、独立三 API Stub 测试、恢复测试和 Compose Mock 冒烟。
 
-## [v1.0] — 2026-06-14
+### Changed
 
-### Added
-- 初始需求文档和执行计划
-- 技术栈选型（对齐黑马点评）
-- 三大痛点定义
+- 统一到 Java 17、Spring Boot 3.5.16、Spring AI 1.1.8 和 Redisson 3.52。
+- API 与 Worker 镜像改为从仓库根目录执行 Maven 多阶段构建，并缓存 Maven 依赖。
+- Worker 改为非 Web 进程；Web Nginx 使用 Docker DNS 动态解析 API 服务。
+- 旧摘要接口由 V2 产物回写，原 M1–M5 API 保持兼容。
+
+### Fixed
+
+- 修复 V2 草稿中上传服务未定义 `taskId` 导致的编译失败。
+- 修复 Spring AMQP 反序列化白名单升级后版本化消息无法消费的问题。
+- 修复 MyBatis-Plus 通用 `updateById` 在 Agent 恢复路径上的乐观锁参数绑定异常，改为显式版本 CAS。
+- 修复旧 Redisson 与 Spring Data Redis 3.5 组合造成的运行期递归异常。
+- 修复 Linux Web 镜像缺少可选原生依赖，以及 API 重建后 Nginx 缓存旧容器地址的问题。
+
+### Verified
+
+- `mvn clean test`：57 个测试通过。
+- `npm ci && npm run test && npm run typecheck && npm run build`：通过。
+- `docker compose config` 和 API/Worker/Web 镜像构建：通过。
+- Mock Compose 上传、解析、Agent、产物、秒传和失败恢复：通过。
+
+### External gates
+
+- 当前环境未提供三类真实模型密钥，因此真实 API 小视频冒烟未执行。
+- 固定环境 10/30/60 分钟串/并行性能报告尚未生成，不在文档中填入推算数据。
+- 内置浏览器无可用实例，未执行可视化点击测试。
+
+## [M1–M5] - 2026-06-15
+
+- 完成用户/JWT、普通与分片上传、MinIO、RabbitMQ 异步解析、字幕/摘要/搜索、限流、清理任务和初版 Docker 部署。
+- 该版本是 V2 的兼容基线；详细历史可从 Git 提交记录查看。

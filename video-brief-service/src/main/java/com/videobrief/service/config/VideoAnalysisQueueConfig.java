@@ -1,6 +1,8 @@
 package com.videobrief.service.config;
 
 import org.springframework.amqp.core.*;
+import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.amqp.support.converter.SimpleMessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,6 +27,13 @@ public class VideoAnalysisQueueConfig {
     public static final String AGENT_ROUTING_KEY = "video.agent.v2";
     public static final String AGENT_RETRY_QUEUE = "video.agent.v2.retry.30s";
     public static final String AGENT_RETRY_ROUTING_KEY = "video.agent.v2.retry.30s";
+
+    @Bean
+    public MessageConverter videoMessageConverter() {
+        SimpleMessageConverter converter = new SimpleMessageConverter();
+        converter.addAllowedListPatterns("com.videobrief.model.message.*", "java.lang.*", "java.time.*");
+        return converter;
+    }
 
     @Bean
     public TopicExchange videoAnalysisExchange() {

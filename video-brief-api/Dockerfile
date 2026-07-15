@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM maven:3.9.11-eclipse-temurin-17 AS builder
 WORKDIR /workspace
 COPY pom.xml ./
@@ -10,7 +11,7 @@ COPY video-brief-common/src video-brief-common/src
 COPY video-brief-model/src video-brief-model/src
 COPY video-brief-service/src video-brief-service/src
 COPY video-brief-api/src video-brief-api/src
-RUN mvn -pl video-brief-api -am -DskipTests package
+RUN --mount=type=cache,target=/root/.m2 mvn -pl video-brief-api -am -DskipTests package
 
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app

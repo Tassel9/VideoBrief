@@ -1,95 +1,76 @@
 # VideoBrief V2 多模态 Agent 平台实施计划
 
-> 对应需求：`doc/requirements/v2-agent-platform-upgrade-requirements.md`
+对应需求：`doc/requirements/v2-agent-platform-upgrade-requirements.md`
 
-## 1. 基线修正
+状态：阶段 A–F 工程工作已完成；真实 API、性能基准和可视化浏览器门禁待外部条件满足。
 
-- 将 Spring Boot 3.2.6 升至 3.5.16，引入 Spring AI BOM 1.1.8，保留 Java 17。
-- Worker 提供 `mock` 与 `openai-compatible` 两种 Provider Profile；默认 mock，避免无密钥启动失败。
-- 将现有 `AnalysisTaskService.executeAnalysis()` 的长事务拆为短状态事务和事务外执行。
-- 将已声明但未使用的 `analysisExecutor` 拆为有界 media/ai/agent 执行器并实际注入工作流。
-- 修复上传事务提交后只记录日志但未真实投递 RabbitMQ 的缺口。
+## 阶段 A：稳定 V2 基线
 
-## 2. 里程碑
+- [x] 在 `feature/v2-agent-platform` 保留并接管原未提交草稿。
+- [x] 修复 `VideoUploadServiceImpl` 未定义 `taskId`、事务边界、SQL 与格式问题。
+- [x] M1 作为旧基线，V2 作为可独立执行的增量 SQL。
+- [x] 统一 Java 17、Spring Boot 3.5.16、Spring AI 1.1.8。
+- [x] 提交 `chore: stabilize v2 upgrade baseline`。
 
-### M0 — 依赖、配置与数据库
+## 阶段 B：多模态 VideoContext
 
-1. 升级父 POM，增加 Spring AI、Spring Retry 和测试依赖。
-2. 新增 V2 增量 DDL，并同步 H2 测试 Schema。
-3. 增加实体、Mapper、DTO/VO、枚举和配置属性。
-4. 验收：`mvn clean test` 通过，API/Worker 均可在 mock profile 启动。
+- [x] FFprobe 探测与 FFmpeg 音频/切片/关键帧处理。
+- [x] ASR/OCR 顶层并行和模态内并发 2。
+- [x] 三类独立 OpenAI-compatible 配置与默认 Mock。
+- [x] 全局时间戳、固定 evidence ID、30 秒融合和降级语义。
+- [x] 上下文成功后以消息驱动 Agent。
+- [x] 提交 `feat: build parallel multimodal video context`。
 
-### M1 — 上传可靠性
+## 阶段 C：多 Agent 工作流
 
-1. init 查询秒传与可恢复会话，恢复 Redis 快照和本地分片清单。
-2. chunk 使用 `.part`、MD5 校验和原子移动，实现分片幂等。
-3. complete 增加状态 CAS、完整 MD5 校验和重复合并保护。
-4. 验收：重传、断点、并发 complete、错误 chunkMd5、秒传均有测试。
+- [x] Agent 队列、运行租约、状态 CAS 和手动 ACK。
+- [x] Planner 白名单、8 步上限和 DAG 校验。
+- [x] Executor 上下文隔离、DAG wave 并行和证据校验。
+- [x] 确定性 Critic + 模型 Critic。
+- [x] 最多两轮局部 Replanner。
+- [x] `VideoBriefArtifactV1` 与旧摘要兼容回写。
+- [x] 提交 `feat: add checkpointed multi-agent workflow`。
 
-### M2 — 多模态 VideoContext
+## 阶段 D：恢复、幂等与 AI 稳定性
 
-1. FFprobe 获取媒体元数据；FFmpeg 提取音频、音频切片和关键帧。
-2. 实现 ASR/OCR Provider、Mock 夹具和 OpenAI-compatible Spring AI 适配。
-3. 使用 `CompletableFuture` 在 aiExecutor 上并行 ASR/OCR，并逐片 Checkpoint。
-4. 融合为 30 秒 VideoContext，持久化证据和 DEGRADED 原因。
-5. 验收：并行与串行产物等价、全局时间戳正确、缺失模态语义正确。
+- [x] 9 类 Checkpoint 和配置感知 inputHash。
+- [x] V2 消息、旧 Long 兼容、TTL/DLQ、安全反序列化。
+- [x] 秒传、恢复、chunk MD5、原子移动、完整 MD5、短锁和 CAS。
+- [x] Redis 令牌桶、最多 4 次、Retry-After、Full Jitter 和调用审计。
+- [x] 外部媒体/模型调用移出长事务。
+- [x] 提交 `feat: harden messaging idempotency and ai retries`。
 
-### M3 — Agent、Checkpoint 与恢复
+## 阶段 E：API、Vue 与 Compose
 
-1. 实现 Planner、Executor、Critic、Replanner 的结构化输入输出。
-2. 实现计划白名单、DAG 校验、证据校验、最多两轮局部重规划。
-3. 实现 Checkpoint Hash、模型调用幂等、任务租约和超时接管。
-4. 发布 `VideoBriefArtifactV1`，同步旧 summary 表用于兼容查询。
-5. 验收：重复消息、进程重启、Executor/Critic 注入失败后不重做成功步骤。
+- [x] 五个 V2 API 与上传契约扩展。
+- [x] 统一用户视频归属校验。
+- [x] Vue 3/TypeScript/Vite/Pinia/Router/Axios 演示端。
+- [x] spark-md5 上传、轮询、时间轴、降级、产物和恢复入口。
+- [x] Nginx Web 镜像和 API/Worker 根目录 Maven 多阶段构建。
+- [x] 提交 `feat: add minimal vue demonstration`。
 
-### M4 — 令牌桶与退避
+## 阶段 F：测试、文档与交付
 
-1. Redis Lua 实现浮点补充速率令牌桶，返回 retryAfterMs。
-2. 所有 Provider 经统一 AiCallExecutor 调用，记录 invocation 审计。
-3. 实现 429/408/5xx/超时分类、Retry-After 和 Full Jitter。
-4. 验收：并发令牌不超发、固定随机种子退避可测试、Redis 故障 fail-closed。
+- [x] 时间戳、融合、DAG、证据、Checkpoint、重规划、令牌桶与 Full Jitter 单元测试。
+- [x] 上传秒传/恢复/错误 MD5/重复片/并发 complete/完整 MD5 测试。
+- [x] Testcontainers 的 MySQL、Redis、RabbitMQ 验证。
+- [x] 三类 OpenAI-compatible 地址、认证和结构化响应 Stub 测试。
+- [x] Vue Vitest、TypeScript 与生产构建。
+- [x] Mock Compose 全链路和 Checkpoint 恢复冒烟。
+- [x] 提交 `test: verify v2 recovery and multimodal pipeline`。
+- [x] 同步 README、架构、进度、CHANGELOG 和验证报告。
+- [ ] 三套真实 API 小视频冒烟：等待密钥。
+- [ ] 10/30/60 分钟固定环境串/并行各 3 次：等待基准环境和真实模型配置。
+- [ ] 可视化浏览器点击：本轮浏览器实例不可用。
+- [ ] 提交 `docs: complete v2 delivery documentation`。
 
-### M5 — API 与 Vue
+## 最终 Git 流程
 
-1. 增加 analyses、artifact、context、retry API，统一权限校验。
-2. 新增 Vue 3 + TypeScript + Vite 工程：登录、上传续传、视频详情三类页面。
-3. 视频详情每 2 秒轮询，展示 ASR/OCR 时间轴、Agent 阶段和结构化产物。
-4. 验收：旧接口无破坏，新接口越权返回 403，前端可完成演示闭环。
+1. 在功能分支完成全部本地门禁与最后文档提交。
+2. 将本地 `master` 快进到功能分支并重命名为 `main`。
+3. 配置 `origin=https://github.com/Tassel9/VideoBrief.git`。
+4. 推送前重新读取远端 `main` OID。
+5. 使用 `git push --force-with-lease=main:<fresh-oid> -u origin main` 精确替换远端 `main`。
+6. 校验远端 `main` 与本地 HEAD 一致，并确认 `experiment/laptop-h23qk3kf` 未变化。
 
-### M6 — 灰度、指标与收尾
-
-1. `videobrief.analysis.engine=legacy|agent` 控制新任务入口；数据库变更只做增量。
-2. 运行确定性故障矩阵和真实供应商性能数据集，生成基准报告。
-3. 同步 README、架构、进度和 CHANGELOG；X/Y 只取真实报告。
-4. 完成全量 Maven 测试、前端构建、Docker Compose 配置校验。
-
-## 3. 数据流与恢复顺序
-
-```text
-上传/秒传
-  -> ParseTask(V2 JSON MQ)
-  -> claim lease
-  -> MEDIA_PROBE checkpoint
-  -> [ASR_SEGMENT:* || OCR_BATCH:*] checkpoints
-  -> CONTEXT_FUSE checkpoint
-  -> AgentRun
-  -> PLAN
-  -> EXECUTE_STEP:* (DAG parallel)
-  -> CRITIQUE
-  -> REPLAN(最多2轮，仅失败步骤)
-  -> PUBLISH VideoBriefArtifactV1
-  -> ACK
-```
-
-Worker 重启后重新 claim 已过期租约，按 inputHash 读取最近成功 Checkpoint。业务失败在数据库落状态并投递 TTL 重试队列后 ACK；未知消费者异常 NACK 到 DLQ。
-
-## 4. 测试与交付门槛
-
-- 单元测试：计划校验、上下文融合、证据校验、Hash、退避、令牌桶结果解释。
-- 数据库测试：唯一索引、CAS、租约接管、Checkpoint 命中与失效。
-- 消息测试：V1/V2 消息兼容、重复投递、重试和 DLQ。
-- API 测试：创建/查询/重试分析、上下文范围、产物、全链路权限。
-- 前端：`npm run build` 通过，无 TypeScript 错误。
-- 后端：`mvn clean test` 通过；不得以关闭测试、删除旧测试或静默降级换取通过。
-- 指标：报告串行/并行 p50/p95、80 次故障注入恢复结果和模型调用复用统计，不预设或伪造 X/Y。
-
+GitHub 凭证不可用时只停止在推送步骤，本地已验收提交保持完整。按用户明确选择，不创建远端旧 main 的备份分支。

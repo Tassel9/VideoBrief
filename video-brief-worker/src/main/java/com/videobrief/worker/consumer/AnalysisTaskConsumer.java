@@ -4,10 +4,12 @@ import com.rabbitmq.client.Channel;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.worker.service.AnalysisTaskService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.amqp.support.AmqpHeaders;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
 
@@ -18,17 +20,29 @@ import java.io.IOException;
  */
 @Component
 @Slf4j
-@RequiredArgsConstructor
 public class AnalysisTaskConsumer {
 
     private final AnalysisTaskService analysisTaskService;
+    private final MessageConverter videoMessageConverter;
 
-    @RabbitListener(queues = VideoAnalysisQueueConfig.QUEUE, ackMode = "MANUAL")
-    public void onMessage(Object payload, Channel channel,
+    public AnalysisTaskConsumer(
+            AnalysisTaskService analysisTaskService,
+            @Qualifier("videoMessageConverter") MessageConverter videoMessageConverter) {
+        this.analysisTaskService = analysisTaskService;
+        this.videoMessageConverter = videoMessageConverter;
+    }
+
+    @RabbitListener(
+            queues = VideoAnalysisQueueConfig.QUEUE,
+            ackMode = "MANUAL",
+            messageConverter = "videoMessageConverter"
+    )
+    public void onMessage(Message message, Channel channel,
                           @Header(AmqpHeaders.DELIVERY_TAG) long deliveryTag) {
-        Long taskId = taskId(payload);
-        log.info("Received analysis task: taskId={}", taskId);
+        Long taskId = null;
         try {
+            taskId = taskId(videoMessageConverter.fromMessage(message));
+            log.info("Received analysis task: taskId={}", taskId);
             analysisTaskService.executeAnalysis(taskId);
             channel.basicAck(deliveryTag, false);
         } catch (Exception e) {

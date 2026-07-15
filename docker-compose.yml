@@ -98,8 +98,6 @@ services:
       context: .
       dockerfile: video-brief-worker/Dockerfile
     container_name: videobrief-worker
-    ports:
-      - "${VIDEO_BRIEF_WORKER_PORT:-8081}:8081"
     environment:
       VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
       VIDEO_BRIEF_DB_USERNAME: root

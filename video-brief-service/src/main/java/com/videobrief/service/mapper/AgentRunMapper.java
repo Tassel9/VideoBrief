@@ -51,4 +51,23 @@ public interface AgentRunMapper extends BaseMapper<AgentRun> {
     int finish(Long id, String status, String phase, Integer progress, Integer replanCount,
                Integer modelCallCount, Integer reusedCallCount, String qualityStatus,
                String contextVersion, String errorMsg);
+
+    @Update("""
+            UPDATE agent_run
+            SET status = 'WAITING', current_phase = 'PLAN', progress = 50,
+                error_msg = NULL, lease_owner = NULL, lease_expires_at = NULL,
+                version = version + 1, gmt_modified = NOW()
+            WHERE id = #{id} AND status = 'WAITING_CONTEXT' AND version = #{version}
+            """)
+    int markContextReady(Long id, Integer version);
+
+    @Update("""
+            UPDATE agent_run
+            SET status = 'WAITING', current_phase = 'PLAN', progress = 50,
+                model_call_count = 0, reused_call_count = 0, quality_status = 'PENDING',
+                error_msg = NULL, lease_owner = NULL, lease_expires_at = NULL,
+                version = version + 1, gmt_modified = NOW()
+            WHERE id = #{id} AND status IN ('FAILED', 'RETRYING') AND version = #{version}
+            """)
+    int resetForRetry(Long id, Integer version);
 }
