@@ -8,6 +8,9 @@ import com.videobrief.service.mapper.ModelInvocationMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -74,6 +77,31 @@ class AiCallExecutorTest {
         assertTrue(result.reused());
         verifyNoInteractions(bucket);
         verify(supplier, never()).get();
+    }
+
+    @Test
+    void honorsRetryable429WithRetryAfterHeader() {
+        RedisTokenBucket bucket = mock(RedisTokenBucket.class);
+        when(bucket.tryAcquire(anyString(), anyInt(), anyDouble()))
+                .thenReturn(new RedisTokenBucket.TokenDecision(true, 1, 0, null));
+        ModelInvocationMapper mapper = mock(ModelInvocationMapper.class);
+        AiRateLimitProperties properties = properties();
+        AiCallExecutor executor = new AiCallExecutor(bucket, properties,
+                new FullJitterBackoff(properties), mapper, new ObjectMapper());
+        AtomicInteger calls = new AtomicInteger();
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.RETRY_AFTER, "1");
+
+        AiCallExecutor.CallResult<String> result = executor.execute(request(), String.class, () -> {
+            if (calls.getAndIncrement() == 0) {
+                throw HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS,
+                        "limited", headers, new byte[0], null);
+            }
+            return "recovered";
+        });
+
+        assertEquals("recovered", result.value());
+        assertEquals(2, result.attempts());
     }
 
     private AiRateLimitProperties properties() {

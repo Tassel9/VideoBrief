@@ -87,8 +87,17 @@ public class VideoContextPipelineService {
             String quality = issues.isEmpty() ? "FULL" : "DEGRADED";
 
             persistEvidence(fileObject.getId(), asrResult.values(), ocrResult.values());
-            List<VideoContextSegment> context = contextAssembler.assemble(fileObject.getId(), metadata.durationMs(),
-                    asrResult.values(), ocrResult.values());
+            String fuseHash = hash(fileObject.getFileMd5(), properties.getPipelineVersion(),
+                    String.valueOf(properties.getContextWindowSeconds()), String.valueOf(metadata.durationMs()),
+                    write(asrResult.values()), write(ocrResult.values()));
+            List<VideoContextSegment> context = checkpointService.load("PARSE", taskId,
+                    "CONTEXT_FUSE", "", fuseHash, new TypeReference<List<VideoContextSegment>>() {})
+                    .orElseGet(() -> {
+                        List<VideoContextSegment> value = contextAssembler.assemble(fileObject.getId(),
+                                metadata.durationMs(), asrResult.values(), ocrResult.values());
+                        checkpointService.save("PARSE", taskId, "CONTEXT_FUSE", "", fuseHash, value);
+                        return value;
+                    });
             persistContext(fileObject.getId(), context);
             return new MediaModels.VideoContextResult(asrResult.values(), ocrResult.values(),
                     quality, issues, contextVersion(context));
@@ -109,7 +118,8 @@ public class VideoContextPipelineService {
                 .map(slice -> CompletableFuture.supplyAsync(() -> {
                     String inputHash = hash(file.getFileMd5(), "ASR", String.valueOf(slice.index()),
                             transcriptionProvider.providerName(), transcriptionProvider.modelName(),
-                            properties.getPipelineVersion());
+                            properties.getPipelineVersion(), properties.getPromptVersion(),
+                            String.valueOf(properties.getAudioSegmentSeconds()), properties.getFfmpegPath());
                     Optional<List<MediaModels.TranscriptEvidence>> cached = checkpointService.load(
                             "PARSE", taskId, "ASR_SEGMENT", String.valueOf(slice.index()), inputHash,
                             new TypeReference<>() {});
@@ -149,7 +159,11 @@ public class VideoContextPipelineService {
                 .map(frame -> CompletableFuture.supplyAsync(() -> {
                     String inputHash = hash(file.getFileMd5(), "OCR", String.valueOf(frame.index()),
                             visionOcrProvider.providerName(), visionOcrProvider.modelName(),
-                            properties.getPipelineVersion());
+                            properties.getPipelineVersion(), properties.getPromptVersion(),
+                            String.valueOf(properties.getSceneThreshold()),
+                            String.valueOf(properties.getMinimumFrameIntervalSeconds()),
+                            String.valueOf(properties.getFallbackFrameIntervalSeconds()),
+                            String.valueOf(properties.getMaxKeyframes()), properties.getFfmpegPath());
                     Optional<List<MediaModels.OcrEvidence>> cached = checkpointService.load(
                             "PARSE", taskId, "OCR_BATCH", String.valueOf(frame.index()), inputHash,
                             new TypeReference<>() {});

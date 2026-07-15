@@ -6,7 +6,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: ${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}
     ports:
-      - "3306:3306"
+      - "${VIDEO_BRIEF_MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./doc/sql/m1-schema.sql:/docker-entrypoint-initdb.d/01-m1-schema.sql:ro
@@ -21,7 +21,7 @@ services:
     image: redis:7-alpine
     container_name: videobrief-redis
     ports:
-      - "6379:6379"
+      - "${VIDEO_BRIEF_REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -32,8 +32,8 @@ services:
     image: rabbitmq:3.12-management-alpine
     container_name: videobrief-rabbitmq
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "${VIDEO_BRIEF_RABBITMQ_PORT:-5672}:5672"
+      - "${VIDEO_BRIEF_RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${VIDEO_BRIEF_RABBITMQ_USERNAME:-guest}
       RABBITMQ_DEFAULT_PASS: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:-guest}
@@ -48,8 +48,8 @@ services:
     container_name: videobrief-minio
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${VIDEO_BRIEF_MINIO_PORT:-9000}:9000"
+      - "${VIDEO_BRIEF_MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
       MINIO_ROOT_USER: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${VIDEO_BRIEF_MINIO_SECRET_KEY:-minioadmin}
@@ -67,7 +67,7 @@ services:
       dockerfile: video-brief-api/Dockerfile
     container_name: videobrief-api
     ports:
-      - "8080:8080"
+      - "${VIDEO_BRIEF_API_PORT:-8080}:8080"
     environment:
       VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
       VIDEO_BRIEF_DB_USERNAME: root
@@ -99,7 +99,7 @@ services:
       dockerfile: video-brief-worker/Dockerfile
     container_name: videobrief-worker
     ports:
-      - "8081:8081"
+      - "${VIDEO_BRIEF_WORKER_PORT:-8081}:8081"
     environment:
       VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
       VIDEO_BRIEF_DB_USERNAME: root
@@ -139,7 +139,7 @@ services:
       dockerfile: video-brief-web/Dockerfile
     container_name: videobrief-web
     ports:
-      - "80:80"
+      - "${VIDEO_BRIEF_WEB_PORT:-80}:80"
     depends_on:
       - api
     restart: unless-stopped

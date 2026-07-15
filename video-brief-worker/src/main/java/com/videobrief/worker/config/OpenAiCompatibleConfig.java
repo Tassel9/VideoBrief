@@ -33,7 +33,9 @@ public class OpenAiCompatibleConfig {
         OpenAiAudioApi api = OpenAiAudioApi.builder()
                 .baseUrl(endpoint.getBaseUrl()).apiKey(endpoint.getApiKey()).build();
         OpenAiAudioTranscriptionOptions options = OpenAiAudioTranscriptionOptions.builder()
-                .model(endpoint.getModel()).build();
+                .model(endpoint.getModel())
+                .responseFormat(OpenAiAudioApi.TranscriptResponseFormat.JSON)
+                .build();
         return new OpenAiAudioTranscriptionModel(api, options);
     }
 

@@ -70,7 +70,8 @@ public class AgentWorkflowService {
 
             runMapper.updatePhase(runId, "PROCESSING", "PLAN", 55, "PENDING", null);
             String planHash = hash(run.getGoalHash(), write(requested), contextVersion,
-                    properties.getPromptVersion(), modelProvider.modelName());
+                    properties.getPipelineVersion(), properties.getPromptVersion(),
+                    modelProvider.modelName(), String.valueOf(properties.getMaxPlanSteps()));
             AgentModels.AnalysisPlan plan = checkpointService.load("AGENT", runId, "PLAN", "",
                     planHash, AgentModels.AnalysisPlan.class).orElseGet(() -> {
                 AgentModels.AnalysisPlan value = callModel(run, "PLAN", planHash,
@@ -95,7 +96,9 @@ public class AgentWorkflowService {
                 Map<String, AgentModels.StepOutput> accepted = new LinkedHashMap<>(outputs);
                 redo.forEach(accepted::remove);
                 String replanHash = hash(run.getGoalHash(), write(plan), write(critique),
-                        String.valueOf(replans), contextVersion, properties.getPromptVersion());
+                        String.valueOf(replans), contextVersion, properties.getPipelineVersion(),
+                        properties.getPromptVersion(), modelProvider.modelName(),
+                        String.valueOf(properties.getMaxPlanSteps()));
                 int round = replans;
                 AgentModels.Critique roundCritique = critique;
                 AgentModels.AnalysisPlan currentPlan = plan;
@@ -183,8 +186,8 @@ public class AgentWorkflowService {
         List<AgentModels.StepOutput> dependencies = step.dependencies().stream()
                 .map(outputs::get).filter(Objects::nonNull).toList();
         String inputHash = hash(run.getGoalHash(), run.getContextVersion() == null ? "" : run.getContextVersion(),
-                write(step), write(dependencies), properties.getPromptVersion(), modelProvider.modelName(),
-                String.valueOf(attemptNo));
+                write(step), write(dependencies), properties.getPipelineVersion(),
+                properties.getPromptVersion(), modelProvider.modelName(), String.valueOf(attemptNo));
         Optional<AgentModels.StepOutput> cached = checkpointService.load("AGENT", run.getId(),
                 "EXECUTE_STEP", step.stepKey(), inputHash, AgentModels.StepOutput.class);
         AgentModels.StepOutput output;
@@ -214,7 +217,7 @@ public class AgentWorkflowService {
                 new ArrayList<>(outputs.values()), context, requested);
         if (!"PASS".equals(deterministic.verdict())) return deterministic;
         String inputHash = hash(run.getGoalHash(), write(outputs.values()), String.valueOf(round),
-                properties.getPromptVersion(), modelProvider.modelName());
+                properties.getPipelineVersion(), properties.getPromptVersion(), modelProvider.modelName());
         Optional<AgentModels.Critique> cached = checkpointService.load("AGENT", run.getId(),
                 "CRITIQUE", String.valueOf(round), inputHash, AgentModels.Critique.class);
         if (cached.isPresent()) {
