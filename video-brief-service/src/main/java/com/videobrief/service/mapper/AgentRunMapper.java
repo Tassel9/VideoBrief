@@ -38,4 +38,17 @@ public interface AgentRunMapper extends BaseMapper<AgentRun> {
             """)
     int updatePhase(Long id, String status, String phase, Integer progress,
                     String qualityStatus, String errorMsg);
+
+    @Update("""
+            UPDATE agent_run
+            SET status = #{status}, current_phase = #{phase}, progress = #{progress},
+                replan_count = #{replanCount}, model_call_count = #{modelCallCount},
+                reused_call_count = #{reusedCallCount}, quality_status = #{qualityStatus},
+                context_version = #{contextVersion}, error_msg = #{errorMsg},
+                lease_owner = NULL, lease_expires_at = NULL, gmt_modified = NOW()
+            WHERE id = #{id}
+            """)
+    int finish(Long id, String status, String phase, Integer progress, Integer replanCount,
+               Integer modelCallCount, Integer reusedCallCount, String qualityStatus,
+               String contextVersion, String errorMsg);
 }
