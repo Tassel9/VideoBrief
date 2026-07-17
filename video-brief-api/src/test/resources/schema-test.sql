@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS video_analysis_task (
     error_msg     TEXT,
     pipeline_version VARCHAR(50) NOT NULL DEFAULT 'v1',
     quality_status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    context_version VARCHAR(64),
     lease_owner VARCHAR(100),
     lease_expires_at DATETIME,
     version INT NOT NULL DEFAULT 0,
@@ -62,6 +63,11 @@ CREATE TABLE IF NOT EXISTS upload_session (
     chunk_size    BIGINT       NOT NULL,
     total_chunks  INT          NOT NULL,
     auto_analyze BOOLEAN NOT NULL DEFAULT TRUE,
+    version INT NOT NULL DEFAULT 0,
+    cleanup_status VARCHAR(20) NOT NULL DEFAULT 'NONE',
+    cleanup_attempt_count INT NOT NULL DEFAULT 0,
+    cleanup_next_attempt_at DATETIME,
+    cleanup_error CLOB,
     status        VARCHAR(20)  NOT NULL DEFAULT 'UPLOADING',
     error_msg     TEXT,
     gmt_create    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -112,6 +118,7 @@ CREATE TABLE IF NOT EXISTS agent_run (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, file_id BIGINT NOT NULL, user_video_id BIGINT NOT NULL,
     request_user_id BIGINT NOT NULL, goal VARCHAR(500) NOT NULL, goal_hash VARCHAR(64) NOT NULL,
     artifact_types VARCHAR(500) NOT NULL, request_key VARCHAR(64) NOT NULL UNIQUE,
+    visibility VARCHAR(20) NOT NULL DEFAULT 'PRIVATE',
     status VARCHAR(20) DEFAULT 'WAITING', current_phase VARCHAR(50), progress INT DEFAULT 0,
     replan_count INT DEFAULT 0, max_replans INT DEFAULT 2, model_call_count INT DEFAULT 0,
     reused_call_count INT DEFAULT 0, quality_status VARCHAR(20) DEFAULT 'PENDING', error_msg CLOB,
@@ -151,4 +158,16 @@ CREATE TABLE IF NOT EXISTS structured_artifact (
     schema_version VARCHAR(50), artifact_type VARCHAR(50), content_json CLOB, content_hash VARCHAR(64),
     quality_status VARCHAR(20), gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,
     gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP, UNIQUE(run_id, artifact_type)
+);
+
+CREATE TABLE IF NOT EXISTS message_outbox (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY, event_key VARCHAR(64) NOT NULL UNIQUE,
+    aggregate_type VARCHAR(30) NOT NULL, aggregate_id BIGINT NOT NULL,
+    aggregate_version INT NOT NULL, event_type VARCHAR(50) NOT NULL,
+    exchange_name VARCHAR(200) NOT NULL, routing_key VARCHAR(200) NOT NULL,
+    payload_json CLOB NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    attempt_count INT NOT NULL DEFAULT 0, next_attempt_at DATETIME NOT NULL,
+    lease_owner VARCHAR(100), lease_expires_at DATETIME, version INT NOT NULL DEFAULT 0,
+    published_at DATETIME, last_error VARCHAR(1000),
+    gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP, gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP
 );

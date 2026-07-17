@@ -7,7 +7,10 @@ import com.videobrief.model.entity.ModelInvocation;
 import com.videobrief.service.config.AiRateLimitProperties;
 import com.videobrief.service.config.RedisTokenBucket;
 import com.videobrief.service.mapper.ModelInvocationMapper;
+import com.videobrief.worker.lease.FencedWriteExecutor;
+import com.videobrief.worker.lease.LeaseToken;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.ResourceAccessException;
@@ -29,6 +32,12 @@ public class AiCallExecutor {
     private final FullJitterBackoff backoff;
     private final ModelInvocationMapper invocationMapper;
     private final ObjectMapper objectMapper;
+    @Autowired(required = false)
+    private FencedWriteExecutor fencedWriteExecutor;
+
+    void setFencedWriteExecutorForTests(FencedWriteExecutor value) {
+        this.fencedWriteExecutor = value;
+    }
 
     public <T> CallResult<T> execute(CallRequest request, Class<T> type,
                                      CheckedSupplier<T> supplier) {
@@ -40,13 +49,29 @@ public class AiCallExecutor {
         return execute(request, objectMapper.getTypeFactory().constructType(type), supplier);
     }
 
+    public <T> CallResult<T> execute(LeaseToken token, CallRequest request, Class<T> type,
+                                     CheckedSupplier<T> supplier) {
+        return execute(token, request, objectMapper.constructType(type), supplier);
+    }
+
+    public <T> CallResult<T> execute(LeaseToken token, CallRequest request, TypeReference<T> type,
+                                     CheckedSupplier<T> supplier) {
+        return execute(token, request, objectMapper.getTypeFactory().constructType(type), supplier);
+    }
+
     private <T> CallResult<T> execute(CallRequest request, JavaType type,
                                       CheckedSupplier<T> supplier) {
+        return execute(null, request, type, supplier);
+    }
+
+    private <T> CallResult<T> execute(LeaseToken token, CallRequest request, JavaType type,
+                                      CheckedSupplier<T> supplier) {
+        if (token != null) token.ensureOwned();
         ModelInvocation prior = invocationMapper.selectSuccessful(request.idempotencyKey());
         if (prior != null && prior.getResponseJson() != null) {
             try {
                 T value = objectMapper.readValue(prior.getResponseJson(), type);
-                audit(request, "SUCCESS", 0, 0, true, prior.getResponseJson(), null, null);
+                audit(token, request, "SUCCESS", 0, 0, true, prior.getResponseJson(), null, null);
                 return new CallResult<>(value, true, 0);
             } catch (Exception ignored) {
                 // Corrupt audit payload must not block a recoverable call.
@@ -60,9 +85,11 @@ public class AiCallExecutor {
             attempts++;
             try {
                 acquire(request.modality());
+                if (token != null) token.ensureOwned();
                 T value = supplier.get();
+                if (token != null) token.ensureOwned();
                 String json = objectMapper.writeValueAsString(value);
-                audit(request, "SUCCESS", attempts - 1, elapsedMs(started), false, json, null, null);
+                audit(token, request, "SUCCESS", attempts - 1, elapsedMs(started), false, json, null, null);
                 return new CallResult<>(value, false, attempts);
             } catch (Throwable e) {
                 last = e;
@@ -72,7 +99,7 @@ public class AiCallExecutor {
         }
         String code = errorCode(last);
         String message = rootMessage(last);
-        audit(request, "FAILED", Math.max(0, attempts - 1), elapsedMs(started), false,
+        audit(token, request, "FAILED", Math.max(0, attempts - 1), elapsedMs(started), false,
                 null, code, message);
         throw new AiCallException(code, message, last);
     }
@@ -144,7 +171,7 @@ public class AiCallExecutor {
         }
     }
 
-    private void audit(CallRequest request, String status, int retryCount, long latencyMs,
+    private void audit(LeaseToken token, CallRequest request, String status, int retryCount, long latencyMs,
                        boolean reused, String responseJson, String errorCode, String errorMsg) {
         ModelInvocation value = new ModelInvocation();
         value.setRunId(request.runId());
@@ -162,7 +189,14 @@ public class AiCallExecutor {
         value.setErrorMsg(errorMsg);
         value.setGmtCreate(LocalDateTime.now());
         value.setGmtModified(LocalDateTime.now());
-        invocationMapper.insert(value);
+        if (token == null) {
+            invocationMapper.insert(value);
+        } else {
+            if (fencedWriteExecutor == null) {
+                throw new IllegalStateException("FencedWriteExecutor is required for leased invocation writes");
+            }
+            fencedWriteExecutor.write(token, () -> invocationMapper.insert(value));
+        }
     }
 
     private long elapsedMs(long started) { return (System.nanoTime() - started) / 1_000_000; }

@@ -1,6 +1,6 @@
 # VideoBrief V2 多模态 Agent 平台需求
 
-状态：工程实现完成，外部门禁待执行
+状态：工程实现与项目加固完成；真实模型、性能基准等外部门禁待执行
 
 基线：VideoBrief M1–M5
 
@@ -10,7 +10,7 @@
 
 V2 将“上传 → 单链路 Mock 摘要”升级为可恢复、可审计的长视频多模态 Agent 流水线。必须保留旧上传、字幕、摘要、搜索和重试接口。本轮不引入 RAG、向量数据库、开放式工具 Agent、Kubernetes 或商业化前端。
 
-Mock 是默认可复现模式；真实模式由环境变量显式启用，密钥不得进入 Git。数据库继续采用显式增量 SQL。
+Mock 是默认可复现模式；真实模式由环境变量显式启用，密钥不得进入 Git。历史 M1/V2 SQL 已固化为 Flyway V1/V2，后续变更只追加 migration；详细治理要求见 `project-hardening-requirements-2026-07-17.md`。
 
 ## 2. VideoContext
 
@@ -45,7 +45,7 @@ Mock 是默认可复现模式；真实模式由环境变量显式启用，密钥
 | RECOVERY-01 | 覆盖 MEDIA_PROBE、ASR_SEGMENT、OCR_BATCH、CONTEXT_FUSE、PLAN、EXECUTE_STEP、CRITIQUE、REPLAN、PUBLISH | 已实现 |
 | RECOVERY-02 | inputHash 包含文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照 | 已实现 |
 | RECOVERY-03 | Hash 命中直接复用；变化仅重做当前阶段及下游 | 已实现 |
-| RECOVERY-04 | 解析和 Agent 使用状态 CAS、租约、超时接管和手动 ACK | 已实现 |
+| RECOVERY-04 | 解析和 Agent 使用状态 CAS、lease/3 心跳、owner/version fencing、超时接管和手动 ACK | 已加固 |
 | RECOVERY-05 | 使用版本化 V2 消息，同时兼容解析队列的旧 Long 消息 | 已实现 |
 | RECOVERY-06 | 未知消息进入 DLQ，可恢复错误进入 TTL 重试队列 | 已实现 |
 | RECOVERY-07 | model_invocation 记录模型、阶段、延迟、Token、重试、幂等键与复用状态 | 已实现 |
@@ -67,7 +67,7 @@ AgentRunRequestedV2(schemaVersion, runId, fileId, trigger, idempotencyKey, occur
 | UPLOAD-01 | init 先秒传，再恢复同用户、同 MD5、同大小会话 | 已实现 |
 | UPLOAD-02 | 每片提交 chunkMd5，写 `.part`、校验后原子移动 | 已实现 |
 | UPLOAD-03 | 相同重复片幂等成功；同序号不同内容拒绝 | 已实现 |
-| UPLOAD-04 | complete 使用短锁、状态 CAS、齐片/大小/完整 MD5 校验 | 已实现 |
+| UPLOAD-04 | complete 使用 watchdog 锁、状态 CAS、齐片/大小/完整 MD5 校验；普通上传复算服务端 MD5 | 已加固 |
 | UPLOAD-05 | 文件、用户文件关系和任务唯一约束作为最终兜底 | 已实现 |
 | AI-01 | Chat/Vision/Transcription 使用独立 base URL、key、model | 已实现 |
 | AI-02 | 所有模型调用前经过 Redis Lua 令牌桶 | 已实现 |
@@ -85,7 +85,7 @@ AgentRunRequestedV2(schemaVersion, runId, fileId, trigger, idempotencyKey, occur
 
 上传 init 增加 `autoAnalyze`，chunk 增加必填 `chunkMd5`，响应增加 `instantUpload`、`resumed` 和 `userVideoId`。所有查询与恢复接口必须做用户视频归属校验。
 
-Vue 演示端必须支持登录/Token、spark-md5 分片上传、断点与秒传提示、视频列表详情、2 秒阶段轮询、ASR/OCR 时间轴、降级原因、结构化产物和失败恢复。
+Vue 演示端必须支持注册、登录/Token 单飞刷新、spark-md5 分片上传、断点与秒传提示、视频列表详情、受控阶段轮询、ASR/OCR 时间轴、降级原因、结构化产物和失败恢复。
 
 ## 7. 验收门禁
 
@@ -95,6 +95,7 @@ Vue 演示端必须支持登录/Token、spark-md5 分片上传、断点与秒传
 - `npm ci && npm run test && npm run typecheck && npm run build`
 - `docker compose config`
 - Mock Compose 上传、解析、Agent、产物、秒传与恢复冒烟
+- `scripts/verify-hardening.ps1`：基础设施测试 0 skipped、local/prod Compose 正反检查、空库注册登录和 Playwright E2E
 
 外部门禁：
 

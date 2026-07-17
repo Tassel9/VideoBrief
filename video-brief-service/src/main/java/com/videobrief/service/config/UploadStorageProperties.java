@@ -23,4 +23,19 @@ public class UploadStorageProperties {
 
     /** 清理超时（小时） */
     private int cleanupHours = 24;
+
+    private int maxConcurrent = 2;
+    private long tempCapacity = 10L * 1024 * 1024 * 1024;
+    private long tempReserve = 1024L * 1024 * 1024;
+    private int reservationLeaseSeconds = 120;
+    private int cleanupBatchSize = 100;
+    private int cleanupLeaseSeconds = 300;
+    private int cleanupScanIntervalSeconds = 60;
+    private int cleanupRetryBaseSeconds = 60;
+    private int cleanupRetryMaxSeconds = 3600;
+    private int orphanMinAgeHours = 24;
+    private int orphanScanIntervalMinutes = 60;
+    private String ffprobePath = "ffprobe";
+    private int ffprobeTimeoutSeconds = 30;
+    private boolean cleanupEnabled = true;
 }

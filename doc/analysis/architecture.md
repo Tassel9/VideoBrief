@@ -1,6 +1,6 @@
 # VideoBrief V2 架构说明
 
-最后更新：2026-07-15。本文只描述已经落地的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
+最后更新：2026-07-17。本文只描述已经落地并通过本地门禁的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
 
 ## 1. 组件边界
 
@@ -9,8 +9,10 @@ Vue 3 / Nginx
       |
       v
 video-brief-api ----> MySQL / Redis / MinIO
-      |
-      v  VideoParseRequestedV2
+      |                  |
+      |  business tx     +--> message_outbox
+      |                              |
+      v                              v confirm/return publisher
 RabbitMQ
       |
       v
@@ -33,9 +35,11 @@ video-brief-worker --> FFprobe / FFmpeg
 
 ## 2. 上传与消息边界
 
-上传 init 先按完整文件 MD5 查找已有对象，命中时直接返回 `instantUpload=true`；否则恢复同用户、同 MD5、同大小的有效会话，或创建新会话。分片写入 `.part`，完成 MD5 校验后原子移动。complete 使用 Redisson 短锁和数据库状态 CAS，齐片、大小与完整 MD5 全部通过后才写入 MinIO。
+上传 init 先按完整文件 MD5 查找已有对象，命中时直接返回 `instantUpload=true`；否则恢复同用户、同 MD5、同大小的有效会话，或创建新会话。分片写入 `.part`，完成 MD5 校验后原子移动。complete 使用 Redisson 锁和数据库状态 CAS，齐片、大小与完整 MD5 全部通过后才写入 MinIO。
 
-提交数据库短事务后发送：
+普通上传不信任客户端 MD5：请求体先落到随机临时文件并流式计算服务端 MD5，FFprobe 确认存在视频轨后上传随机 `staging/uploads/*` 对象；随后以实际 MD5 获取 watchdog 锁、二次查重、server-side copy 到正式 key，并在短事务中写 file/user/task/outbox。数据库失败时只清理本请求创建且仍无数据库引用的正式对象，finally 清理 staging 与本地临时文件。
+
+业务状态和待投递事件在同一个数据库短事务中提交：
 
 ```text
 VideoParseRequestedV2(
@@ -43,7 +47,9 @@ VideoParseRequestedV2(
 )
 ```
 
-解析消费者暂时兼容旧 Java 序列化 `Long taskId`。自定义 Converter 只允许 `com.videobrief.model.message.*`、`java.lang.*` 和 `java.time.*`，消费者再显式转换原始 AMQP Message，避免任意类反序列化。
+Worker 的 Outbox 发布器使用 correlated confirm 与 mandatory return；只有 broker ACK 且消息未被退回才把事件标记为 `PUBLISHED`，失败事件按 owner/version 发布租约回到 `PENDING` 并退避。补偿扫描恢复历史卡单，单 key maintenance runner 支持人工重放；消费者仍以业务 CAS 和 Checkpoint 承受重复投递。
+
+解析消费者兼容旧 Java 序列化 `Long taskId`。自定义 Converter 只允许 `com.videobrief.model.message.*`、`java.lang.*` 和 `java.time.*`，消费者再显式转换原始 AMQP Message，避免任意类反序列化。
 
 ## 3. VideoContext 流水线
 
@@ -67,7 +73,7 @@ Replanner 最多两轮，仅移除并重做 Critic 指定的失败步骤；已�
 
 Checkpoint 主键语义为 `scopeType + scopeId + stageKey + itemKey`，并保存 `inputHash`、状态、输出 JSON/对象键和输出 Hash。`inputHash` 包含文件 MD5、阶段输入、Pipeline/Prompt/模型版本与影响本阶段的配置快照。
 
-解析与 Agent Run 通过 SQL CAS 获取租约：`WAITING/RETRYING` 可直接领取，`PROCESSING` 仅在租约过期后接管。成功阶段 Hash 命中时不调用外部模型。手动恢复也先以 `id + status + version` CAS 重置状态，防止并发恢复重复投递。
+解析与 Agent Run 通过 SQL CAS 获取租约：`WAITING/RETRYING` 可直接领取，`PROCESSING` 仅在租约过期后接管。领取后按 `max(1s, floor(leaseSeconds/3))` 心跳；所有阶段/旁表/终态写入都在短事务中校验 `lease_owner + version + lease_expires_at > DB NOW()`。失租后停止创建新 Future，已返回的外部结果也不能落库。成功阶段 Hash 命中时不调用外部模型。手动恢复先以 `id + status + version` CAS 重置状态，并在同一事务写 Outbox。
 
 ## 6. AI 稳定性
 
@@ -80,6 +86,10 @@ Checkpoint 主键语义为 `scopeType + scopeId + stageKey + itemKey`，并保�
 
 FFmpeg、ASR、OCR 和 Chat 均在数据库长事务之外运行，事务只用于 CAS、产物和 Checkpoint 短写入。
 
-## 7. 灰度与兼容
+## 7. 权限、迁移与部署边界
 
-`VIDEO_BRIEF_ANALYSIS_ENGINE=agent` 启用 V2 入口；旧接口与旧表保留。数据库升级使用 M1 基线 SQL 加 V2 增量 SQL，不引入 Flyway。Mock 是默认回归模式，真实 API 必须通过环境变量显式启用。
+旧 status/retry URL 保留，但 id 唯一解释为 `user_video.id`。Agent Run 通过 `visibility=GLOBAL_DEFAULT|PRIVATE` 隔离：只有严格默认且非 force 的分析可按 file 复用，custom/force 的查询、产物和 retry 均要求 `request_user_id` 匹配。
+
+数据库由 API 的自定义 Flyway strategy 单点迁移：advisory lock 覆盖 preflight/baseline/migrate，支持空库、纯 M1、完整 V2 和已有合法 history；部分 V2 或漂移库在写 schema 前 fail-fast。Worker 禁用 Flyway，Compose 以 API 内部 readiness 为启动依赖，RabbitMQ 不属于 API readiness。
+
+`docker-compose.yml` 仅用于 local，宿主端口绑定 `127.0.0.1`。`docker-compose.prod.yml` 激活 production profile、清除基础设施宿主端口并强制强凭据。Mock 是默认回归模式，真实 API 必须通过环境变量显式启用。

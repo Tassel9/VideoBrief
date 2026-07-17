@@ -1,14 +1,16 @@
-import axios from 'axios'
+import axios, { AxiosHeaders } from 'axios'
 import type {
   AnalysisCreate,
   AnalysisRun,
   Artifact,
   TokenPair,
+  SendCodeResult,
   UploadInit,
   UploadResult,
   Video,
   VideoContext
 } from './types'
+import { createSingleFlightRefresh } from './auth-refresh'
 
 interface Envelope<T> {
   code: number
@@ -17,9 +19,13 @@ interface Envelope<T> {
 }
 
 const http = axios.create({ baseURL: '/api', timeout: 60_000 })
+const refreshClient = axios.create({ baseURL: '/api', timeout: 15_000 })
+const ACCESS_KEY = 'videobrief.accessToken'
+const REFRESH_KEY = 'videobrief.refreshToken'
+let sessionCleanupStarted = false
 
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('videobrief.accessToken')
+  const token = localStorage.getItem(ACCESS_KEY)
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
@@ -30,15 +36,52 @@ http.interceptors.response.use(
     if (envelope?.code && envelope.code !== 200) return Promise.reject(new Error(envelope.msg))
     return response
   },
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('videobrief.accessToken')
-      localStorage.removeItem('videobrief.refreshToken')
-      if (location.pathname !== '/login') location.assign('/login')
+  async (error) => {
+    const original = error.config as (typeof error.config & { _retry?: boolean }) | undefined
+    if (error.response?.status !== 401 || !original || original._retry || original.url?.includes('/user/refresh')) {
+      if (error.response?.status === 401) clearSessionOnce()
+      return Promise.reject(error)
     }
-    return Promise.reject(error)
+    const refreshToken = localStorage.getItem(REFRESH_KEY)
+    if (!refreshToken) {
+      clearSessionOnce()
+      return Promise.reject(error)
+    }
+    original._retry = true
+    try {
+      const accessToken = await refreshAccessToken(refreshToken)
+      const headers = AxiosHeaders.from(original.headers)
+      headers.set('Authorization', `Bearer ${accessToken}`)
+      original.headers = headers
+      return http.request(original)
+    } catch (refreshError) {
+      clearSessionOnce()
+      return Promise.reject(refreshError)
+    }
   }
 )
+
+const refreshAccessToken = createSingleFlightRefresh((refreshToken: string): Promise<string> => {
+  return refreshClient.post<Envelope<TokenPair>>('/user/refresh', undefined, {
+      headers: { Authorization: `Bearer ${refreshToken}` }
+    }).then((response) => {
+      if (response.data.code !== 200 || !response.data.data?.accessToken) {
+        throw new Error(response.data.msg || '刷新登录状态失败')
+      }
+      const tokens = response.data.data
+      localStorage.setItem(ACCESS_KEY, tokens.accessToken)
+      if (tokens.refreshToken) localStorage.setItem(REFRESH_KEY, tokens.refreshToken)
+      return tokens.accessToken
+    })
+})
+
+function clearSessionOnce() {
+  if (sessionCleanupStarted) return
+  sessionCleanupStarted = true
+  localStorage.removeItem(ACCESS_KEY)
+  localStorage.removeItem(REFRESH_KEY)
+  if (location.pathname !== '/login') location.assign('/login')
+}
 
 async function data<T>(promise: Promise<{ data: Envelope<T> }>): Promise<T> {
   return (await promise).data.data
@@ -47,8 +90,12 @@ async function data<T>(promise: Promise<{ data: Envelope<T> }>): Promise<T> {
 export const api = {
   login: (phone: string, password: string) =>
     data<TokenPair>(http.post('/user/login', { phone, password })),
+  sendCode: (phone: string) =>
+    data<SendCodeResult>(http.post('/user/send-code', undefined, { params: { phone } })),
+  register: (phone: string, password: string, code: string) =>
+    data<unknown>(http.post('/user/register', { phone, password, code })),
   videos: () => data<Video[]>(http.get('/videos', { params: { page: 1, size: 100 } })),
-  video: (id: number) => data<Video>(http.get(`/videos/${id}`)),
+  video: (id: number, signal?: AbortSignal) => data<Video>(http.get(`/videos/${id}`, { signal })),
   initUpload: (payload: Record<string, unknown>) =>
     data<UploadInit>(http.post('/videos/upload/init', payload)),
   uploadChunk: (uploadId: string, chunkIndex: number, chunkMd5: string, chunk: Blob) => {
@@ -63,14 +110,14 @@ export const api = {
     data<UploadResult>(http.post('/videos/upload/complete', { uploadId })),
   createAnalysis: (videoId: number) =>
     data<AnalysisCreate>(http.post(`/videos/${videoId}/analyses`, {})),
-  analysis: (videoId: number, runId: number) =>
-    data<AnalysisRun>(http.get(`/videos/${videoId}/analyses/${runId}`)),
+  analysis: (videoId: number, runId: number, signal?: AbortSignal) =>
+    data<AnalysisRun>(http.get(`/videos/${videoId}/analyses/${runId}`, { signal })),
   retryAnalysis: (videoId: number, runId: number) =>
     data<void>(http.post(`/videos/${videoId}/analyses/${runId}/retry`)),
-  context: (videoId: number, startMs = 0, endMs = Number.MAX_SAFE_INTEGER) =>
-    data<VideoContext[]>(http.get(`/videos/${videoId}/context`, { params: { startMs, endMs } })),
-  artifact: (videoId: number, runId: number) =>
-    data<Artifact>(http.get(`/videos/${videoId}/analyses/${runId}/artifact`))
+  context: (videoId: number, startMs = 0, endMs = Number.MAX_SAFE_INTEGER, signal?: AbortSignal) =>
+    data<VideoContext[]>(http.get(`/videos/${videoId}/context`, { params: { startMs, endMs }, signal })),
+  artifact: (videoId: number, runId: number, signal?: AbortSignal) =>
+    data<Artifact>(http.get(`/videos/${videoId}/analyses/${runId}/artifact`, { signal }))
 }
 
 export function errorMessage(error: unknown): string {

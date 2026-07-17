@@ -22,4 +22,9 @@ public class VideoParseRequestedV2 implements Serializable {
         return new VideoParseRequestedV2(2, taskId, fileId, trigger,
                 "parse:" + taskId + ":" + fileId, LocalDateTime.now());
     }
+
+    public static VideoParseRequestedV2 of(Long taskId, Long fileId, String trigger,
+                                           String eventKey) {
+        return new VideoParseRequestedV2(2, taskId, fileId, trigger, eventKey, LocalDateTime.now());
+    }
 }

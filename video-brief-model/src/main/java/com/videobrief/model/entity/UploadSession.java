@@ -24,6 +24,11 @@ public class UploadSession {
     private Long chunkSize;
     private Integer totalChunks;
     private Boolean autoAnalyze;
+    private Integer version;
+    private String cleanupStatus;
+    private Integer cleanupAttemptCount;
+    private LocalDateTime cleanupNextAttemptAt;
+    private String cleanupError;
     private String status; // UPLOADING / MERGING / COMPLETED / FAILED / ABANDONED
     private String errorMsg;
     private LocalDateTime gmtCreate;

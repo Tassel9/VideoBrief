@@ -6,6 +6,7 @@ import com.videobrief.model.dto.RegisterDTO;
 import com.videobrief.model.entity.User;
 import com.videobrief.model.vo.TokenVO;
 import com.videobrief.model.vo.UserVO;
+import com.videobrief.model.vo.SendCodeVO;
 import com.videobrief.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,10 +35,9 @@ public class UserController {
 
     @Operation(summary = "发送验证码")
     @PostMapping("/send-code")
-    public R<Void> sendCode(@Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
+    public R<SendCodeVO> sendCode(@Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
                             @RequestParam String phone) {
-        userService.sendCode(phone);
-        return R.ok();
+        return R.ok(userService.sendCode(phone));
     }
 
     @Operation(summary = "用户注册")

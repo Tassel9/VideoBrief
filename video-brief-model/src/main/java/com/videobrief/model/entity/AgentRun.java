@@ -20,6 +20,7 @@ public class AgentRun {
     private String goalHash;
     private String artifactTypes;
     private String requestKey;
+    private String visibility;
     private String status;
     private String currentPhase;
     private Integer progress;

@@ -21,6 +21,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,6 +53,9 @@ class VideoUploadServiceTest {
     private com.videobrief.service.config.MinioService minioService;
 
     @MockBean
+    private com.videobrief.service.config.VideoMediaValidator mediaValidator;
+
+    @MockBean
     private org.redisson.api.RedissonClient redissonClient;
 
     @MockBean
@@ -69,15 +74,18 @@ class VideoUploadServiceTest {
     private org.springframework.data.redis.core.StringRedisTemplate stringRedisTemplate;
 
     private static final Long TEST_USER_ID = 1L;
-    private static final String TEST_MD5 = "d41d8cd98f00b204e9800998ecf8427e";
+    private static final String TEST_MD5 = "0f343b0931126a20f133d67c2b018a3b";
 
     @BeforeEach
     void setUp() throws InterruptedException {
         // Mock MinIO 上传为无操作
         doNothing().when(minioService).upload(anyString(), any(InputStream.class), anyLong(), anyString());
+        doNothing().when(minioService).copy(anyString(), anyString());
+        doNothing().when(minioService).delete(anyString());
+        doNothing().when(mediaValidator).validate(any());
 
         // Mock Redisson 锁 — 模拟获取锁成功
-        when(rLock.tryLock(anyLong(), anyLong(), any())).thenReturn(true);
+        when(rLock.tryLock(anyLong(), any())).thenReturn(true);
         when(rLock.isHeldByCurrentThread()).thenReturn(true);
         when(redissonClient.getLock(anyString())).thenReturn(rLock);
 
@@ -216,7 +224,7 @@ class VideoUploadServiceTest {
         VideoVO detail = videoUploadService.getVideoDetail(TEST_USER_ID, result.getUserVideoId());
         assertNotNull(detail);
         assertEquals("detail.mp4", detail.getFileName());
-        assertEquals(TEST_MD5, detail.getFileMd5());
+        assertEquals(dto.getFileMd5(), detail.getFileMd5());
     }
 
     @Test
@@ -250,10 +258,32 @@ class VideoUploadServiceTest {
 
     private VideoUploadDTO buildDto(String md5, String fileName, long fileSize) {
         VideoUploadDTO dto = new VideoUploadDTO();
-        dto.setFileMd5(md5);
+        dto.setFileMd5(fileSize <= 1024 * 1024 ? md5OfZeros((int) fileSize) : md5);
         dto.setFileName(fileName);
         dto.setFileSize(fileSize);
         dto.setContentType("video/mp4");
         return dto;
+    }
+
+    @Test
+    @DisplayName("客户端 MD5 与真实内容不一致时必须拒绝")
+    void shouldRejectWrongContentMd5() {
+        VideoUploadDTO dto = buildDto(TEST_MD5, "wrong.mp4", 32L);
+        dto.setFileMd5(TEST_MD5);
+
+        assertThrows(Exception.class, () -> videoUploadService.createOrReuseVideo(
+                TEST_USER_ID, dto, new ByteArrayInputStream(new byte[32])));
+
+        assertEquals(0, fileObjectMapper.selectCount(null));
+    }
+
+    private String md5OfZeros(int size) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("MD5");
+            digest.update(new byte[size]);
+            return HexFormat.of().formatHex(digest.digest());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

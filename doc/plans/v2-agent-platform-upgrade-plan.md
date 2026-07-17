@@ -2,7 +2,7 @@
 
 对应需求：`doc/requirements/v2-agent-platform-upgrade-requirements.md`
 
-状态：阶段 A–F 工程工作已完成；真实 API、性能基准和可视化浏览器门禁待外部条件满足。
+状态：阶段 A–F 工程工作及 2026-07-17 项目加固已完成；真实 API 和性能基准待外部条件满足。
 
 ## 阶段 A：稳定 V2 基线
 
@@ -61,8 +61,10 @@
 - [x] 同步 README、架构、进度、CHANGELOG 和验证报告。
 - [ ] 三套真实 API 小视频冒烟：等待密钥。
 - [ ] 10/30/60 分钟固定环境串/并行各 3 次：等待基准环境和真实模型配置。
-- [ ] 可视化浏览器点击：本轮浏览器实例不可用。
+- [x] Playwright 浏览器闭环：首次注册、登录和真实短 TTL Access Token 自动刷新通过。
 - [ ] 提交 `docs: complete v2 delivery documentation`。
+
+加固批次补充完成了旧 API/Agent 权限隔离、租约 fencing、事务 Outbox、普通上传服务端校验、完整清理、Flyway 和 local/production Compose 边界。实施与证据分别见 `project-hardening-plan-2026-07-17.md` 和 `../verification/project-hardening-verification-2026-07-17.md`。
 
 ## 最终 Git 流程
 

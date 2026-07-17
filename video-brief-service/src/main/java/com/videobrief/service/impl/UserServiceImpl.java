@@ -1,6 +1,5 @@
 package com.videobrief.service.impl;
 
-import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -10,13 +9,16 @@ import com.videobrief.model.dto.LoginDTO;
 import com.videobrief.model.dto.RegisterDTO;
 import com.videobrief.model.entity.User;
 import com.videobrief.model.vo.TokenVO;
+import com.videobrief.model.vo.SendCodeVO;
 import com.videobrief.service.UserService;
+import com.videobrief.service.sms.SmsSender;
 import com.videobrief.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -31,6 +33,7 @@ import java.util.concurrent.TimeUnit;
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
     private final StringRedisTemplate stringRedisTemplate;
+    private final ObjectProvider<SmsSender> smsSenderProvider;
     private static final String CODE_PREFIX = "verify:code:";
     private static final String CODE_LOCK_PREFIX = "verify:lock:";
     private static final String CODE_LIMIT_PREFIX = "verify:limit:";
@@ -42,7 +45,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
 
     @Override
-    public void sendCode(String phone) {
+    public SendCodeVO sendCode(String phone) {
         String lockKey = CODE_LOCK_PREFIX + phone;
         if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(lockKey))) {
             throw new BizException("验证码发送过于频繁，请稍后再试");
@@ -57,11 +60,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             throw new BizException("验证码发送次数过多，请一小时后再试");
         }
 
-        String code = RandomUtil.randomNumbers(6);
+        SmsSender sender = smsSenderProvider.getIfAvailable();
+        if (sender == null) {
+            throw new BizException(503, "短信服务未配置");
+        }
+        SmsSender.Delivery delivery = sender.send(phone);
+        String code = delivery.code();
         stringRedisTemplate.opsForValue().set(CODE_PREFIX + phone, code, CODE_TTL_MINUTES, TimeUnit.MINUTES);
         stringRedisTemplate.opsForValue().set(lockKey, "1", CODE_SEND_INTERVAL_SECONDS, TimeUnit.SECONDS);
-        // TODO: 对接真实短信服务，当前开发环境通过日志输出 mock 验证码
-        log.info("mock sms verification code generated, phone: {}, code: {}", maskPhone(phone), code);
+        log.info("verification code delivery accepted, phone={}", maskPhone(phone));
+        return delivery.exposeCode() ? new SendCodeVO(code) : SendCodeVO.hidden();
     }
 
     @Override

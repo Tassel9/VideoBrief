@@ -1,6 +1,9 @@
 package com.videobrief.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.common.exception.BizException;
 import com.videobrief.model.entity.TranscriptSegment;
 import com.videobrief.model.entity.UserVideo;
@@ -29,6 +32,7 @@ public class VideoContentServiceImpl implements VideoContentService {
     private final UserVideoMapper userVideoMapper;
     private final TranscriptSegmentMapper transcriptSegmentMapper;
     private final VideoSummaryMapper videoSummaryMapper;
+    private final ObjectMapper objectMapper;
 
     @Override
     public List<VideoStatusVO.TranscriptVO> getTranscript(Long userId, Long userVideoId) {
@@ -99,31 +103,35 @@ public class VideoContentServiceImpl implements VideoContentService {
                       .replace("_", "\\_");
     }
 
-    @SuppressWarnings("unchecked")
     private List<String> parseKeywords(String keywordsJson) {
         if (StrUtil.isBlank(keywordsJson)) return Collections.emptyList();
         try {
-            // 简单 JSON 解析（假设格式为 ["k1","k2"]）
-            String trimmed = keywordsJson.trim();
-            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
-                return List.of(trimmed.substring(1, trimmed.length() - 1)
-                        .replace("\"", "")
-                        .split(","));
-            }
+            return objectMapper.readValue(keywordsJson, new TypeReference<List<String>>() { });
         } catch (Exception e) {
-            log.warn("Failed to parse keywords: {}", keywordsJson);
+            log.warn("Failed to parse legacy summary keywords for file-safe response");
         }
         return Collections.emptyList();
     }
 
-    @SuppressWarnings("unchecked")
     private List<VideoStatusVO.ChapterVO> parseChapters(String chaptersJson) {
         if (StrUtil.isBlank(chaptersJson)) return Collections.emptyList();
         try {
-            // Mock: 返回空，M4 完善 JSON 解析
-            return Collections.emptyList();
+            JsonNode chapters = objectMapper.readTree(chaptersJson);
+            if (!chapters.isArray()) return Collections.emptyList();
+            java.util.ArrayList<VideoStatusVO.ChapterVO> values = new java.util.ArrayList<>();
+            for (JsonNode chapter : chapters) {
+                long startMs = chapter.path("startMs").asLong(chapter.path("start").asLong(0));
+                long endMs = chapter.path("endMs").asLong(chapter.path("end").asLong(startMs));
+                values.add(VideoStatusVO.ChapterVO.builder()
+                        .title(chapter.path("title").asText(""))
+                        .start(startMs / 1000.0)
+                        .end(endMs / 1000.0)
+                        .summary(chapter.path("summary").asText(""))
+                        .build());
+            }
+            return values;
         } catch (Exception e) {
-            log.warn("Failed to parse chapters: {}", chaptersJson);
+            log.warn("Failed to parse legacy summary chapters for file-safe response");
         }
         return Collections.emptyList();
     }

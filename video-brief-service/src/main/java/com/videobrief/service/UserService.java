@@ -4,6 +4,7 @@ import com.videobrief.model.dto.LoginDTO;
 import com.videobrief.model.dto.RegisterDTO;
 import com.videobrief.model.entity.User;
 import com.videobrief.model.vo.TokenVO;
+import com.videobrief.model.vo.SendCodeVO;
 
 /**
  * 用户服务接口
@@ -13,7 +14,7 @@ public interface UserService {
     /**
      * 发送验证码
      */
-    void sendCode(String phone);
+    SendCodeVO sendCode(String phone);
 
     /**
      * 用户注册

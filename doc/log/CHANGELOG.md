@@ -1,5 +1,42 @@
 # Changelog
 
+## [Project Hardening] - 2026-07-17
+
+### Added
+
+- Flyway V1–V4、schema preflight/advisory lock、Agent visibility/contextVersion 回填和 `message_outbox`。
+- Parse/Agent lease/3 心跳、owner/version fencing 写入、Outbox confirm/return 发布、卡单补偿、maintenance 重放和已发布事件保留。
+- 普通上传服务端 MD5、FFprobe、随机本地/MinIO staging、server-side copy、watchdog 锁和数据库失败对象回收。
+- 上传 reservation/空间门禁、UPLOADING/FAILED/MERGING 清理状态机、Redis/分片/merge 回收和分页重试。
+- local-only Mock 验证码、注册页面、Axios 单飞 refresh、JSON 401、终态停止轮询与 contextVersion 增量加载。
+- local/prod/test Compose 分层、生产强凭据校验、隔离 HTTP 冒烟、Playwright E2E 和一键加固门禁脚本。
+
+### Changed
+
+- 旧 `/status/{id}`、`/retry/{id}` 的 id 统一解释为 `user_video.id`，并提供 404/403/409 语义。
+- Agent Run 仅允许严格默认、非 force 分析按文件全局复用；custom/force Run 按用户隔离。
+- 关键 RabbitMQ 投递从业务路径直接发送改为事务 Outbox，API 成功不再依赖 broker 当时在线。
+- local 宿主端口全部绑定 `127.0.0.1`；production overlay 清除基础设施宿主端口并拒绝弱/默认 secret。
+- API/Worker/Web 与基础设施镜像固定到精确版本；API/Worker 镜像安装固定 FFmpeg/FFprobe `8.0.1-r1`。
+
+### Fixed
+
+- 修复跨用户读取/重试旧解析任务和同文件自定义 Agent Run 的越权问题。
+- 修复长任务租约不续期导致重复接管、旧 Worker 晚到结果覆盖的问题。
+- 修复数据库提交成功但 MQ 投递失败造成任务永久卡单的问题。
+- 修复普通上传信任客户端 MD5、失败对象残留，以及 MERGING/分片/Redis 临时资源无法完整回收的问题。
+- 修复 Access Token 到期中断会话、旧摘要 JSON/章节解析、详情页永久全量 Context 轮询和空环境无法注册的问题。
+
+### Verified
+
+- `.\scripts\verify-hardening.ps1`：通过。
+- Maven：31 suites、81 tests、0 failure、0 error、0 skipped。
+- 前端：3 个 Vitest 文件、6 tests；TypeScript、Vite build、Playwright 1/1 通过。
+- Flyway 真实 MySQL和生产 Mapper/Redis/RabbitMQ Testcontainers：通过且基础设施测试 0 skipped。
+- local/test/prod Compose、production secret 正反检查、空卷注册登录 smoke：通过。
+
+详细追踪见 `doc/verification/project-hardening-verification-2026-07-17.md`。
+
 ## [V2 Agent Platform] - 2026-07-15
 
 ### Added

@@ -8,10 +8,10 @@ VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频
 - ASR 与 OCR 顶层并行，各模态内部最多并发 2；按时间戳合并为 30 秒 `VideoContextSegment`。
 - Planner–Executor–Critic–Replanner 工作流，计划最多 8 步，Executor 仅使用已持久化上下文且必须引用合法 evidence ID。
 - `MEDIA_PROBE`、`ASR_SEGMENT`、`OCR_BATCH`、`CONTEXT_FUSE`、`PLAN`、`EXECUTE_STEP`、`CRITIQUE`、`REPLAN`、`PUBLISH` 阶段 Checkpoint。
-- RabbitMQ 手动 ACK、租约与状态 CAS、TTL 重试和 DLQ；同时兼容旧 `Long taskId` 消息。
+- RabbitMQ 手动 ACK、事务 Outbox、确认式发布、租约心跳与 fencing CAS、TTL 重试和 DLQ；同时兼容旧 `Long taskId` 消息。
 - Redis Lua 令牌桶、`Retry-After`、Full Jitter 指数退避，以及 `model_invocation` 调用审计。
-- MD5 秒传、分片 MD5、断点续传、`.part` 原子移动、完整文件 MD5 校验和 Redisson 合并短锁。
-- Vue 3 演示端展示上传状态、ASR/OCR 时间轴、质量降级原因、Agent 阶段和 `VideoBriefArtifactV1`。
+- MD5 秒传、分片 MD5、断点续传、`.part` 原子移动、普通上传服务端完整 MD5/FFprobe 校验、MinIO staging 提交和 Redisson watchdog 锁。
+- Vue 3 演示端提供首次注册、单飞 Token 刷新、终态停止轮询，并展示 ASR/OCR 时间轴、质量降级原因、Agent 阶段和 `VideoBriefArtifactV1`。
 
 ## 技术栈
 
@@ -21,7 +21,7 @@ VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频
 
 ## 一键启动
 
-默认是无密钥、可复现的 Mock 模式：
+默认是无模型密钥、可复现的 local Mock 模式。所有宿主端口只绑定 `127.0.0.1`：
 
 ```bash
 docker compose up -d --build
@@ -37,13 +37,29 @@ docker compose up -d --build
 
 端口占用时可先设置 `VIDEO_BRIEF_WEB_PORT`、`VIDEO_BRIEF_API_PORT`、`VIDEO_BRIEF_MYSQL_PORT`、`VIDEO_BRIEF_REDIS_PORT`、`VIDEO_BRIEF_RABBITMQ_PORT`、`VIDEO_BRIEF_RABBITMQ_MANAGEMENT_PORT`、`VIDEO_BRIEF_MINIO_PORT` 和 `VIDEO_BRIEF_MINIO_CONSOLE_PORT`。
 
+首次使用可直接在页面点击“注册”。local profile 会返回可见的 Mock 验证码；production profile 不会装配 Mock 短信实现，也不会在响应或日志输出明文验证码。
+
 ## 数据库升级
 
-项目继续使用显式 SQL，不使用 Flyway。
+数据库变更由 API 进程统一通过 Flyway 管理，Worker 禁用 Flyway。V1/V2 固化 M1 与 V2 基线，V3/V3.1/V3.2/V4 增加权限可见性、Context 版本、清理状态和事务 Outbox。
 
-- 新环境：依次执行 `doc/sql/m1-schema.sql`、`doc/sql/v2-agent-platform.sql`。
-- 已有 M1–M5 环境：只执行 `doc/sql/v2-agent-platform.sql`。
-- Compose 新数据卷会按上述顺序自动初始化；SQL 均可重复执行。
+- 空库：直接执行 V1–V4。
+- 纯 M1：只读预检通过后 baseline 到 1，再执行 V2–V4。
+- 完整 V2：只读预检通过后 baseline 到 2，再执行 V3–V4。
+- 部分 V2、列类型/索引漂移或未知状态：应用 fail-fast，不自动猜测或继续写 schema。
+
+`doc/sql/m1-schema.sql` 和 `doc/sql/v2-agent-platform.sql` 仅作为历史基线参考，不再由 Compose initdb 重复执行。
+
+## 生产部署边界
+
+生产配置要求 Docker Compose `2.24.4+`。先在独立 secret 管理渠道设置所有 `VIDEO_BRIEF_*` 强凭据，再执行：
+
+```powershell
+.\scripts\validate-production-env.ps1 -ComposeCheck
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+production overlay 会清除 MySQL、Redis、RabbitMQ、MinIO 和管理控制台的宿主端口，启用非默认账户、Redis 密码及 production profile；缺少必填 secret、弱 JWT 或已知默认凭据都会在配置或启动阶段失败。不要把生产 secret 写入仓库或复用 local 默认值。
 
 ## 真实模型模式
 
@@ -82,6 +98,8 @@ Base URL 应指向服务根地址，适配器会请求 OpenAI-compatible 的音�
 
 旧 `/status`、`/retry`、`/transcript`、`/summary` 和 `/search` 接口继续可用。
 
+旧 `/status/{id}` 与 `/retry/{id}` 的 `id` 统一表示 `user_video.id`：记录不存在返回 404，属于其他用户返回 403，并发重试冲突返回 409。Agent Run 仅允许严格默认、非 force 分析按文件跨用户复用；自定义和 force Run 始终为 PRIVATE。
+
 ## 本地开发与验证
 
 ```powershell
@@ -96,15 +114,18 @@ npm run build
 
 Set-Location ..
 docker compose config
+
+# 完整加固门禁（需要 Docker Desktop）
+.\scripts\verify-hardening.ps1
 ```
 
-真实 API 冒烟仅在三类密钥均通过环境变量显式提供时执行。详细结果见 `doc/verification/v2-delivery-report.md`。
+完整门禁包含 81 个后端测试、6 个前端单元测试、类型检查/构建、真实 MySQL/Redis/RabbitMQ Testcontainers、local/prod Compose 正反向检查、空库注册登录烟测和 Playwright E2E。详细结果见 `doc/verification/project-hardening-verification-2026-07-17.md`；真实 API 冒烟仅在三类密钥均显式提供时执行。
 
 ## 故障恢复
 
-解析与 Agent 消费者先通过状态 CAS 获取带过期时间的租约。进程重启或消息重投时，新的消费者只接管过期租约，并按文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照计算 `inputHash`。Hash 命中的成功阶段直接复用；输入变化只重做当前阶段及其下游。
+解析与 Agent 消费者先通过状态 CAS 获取带 owner/version 的租约，并按 `leaseSeconds / 3` 续租。阶段与终态写入同时校验 owner、version 和数据库时间下仍未过期；失租实例停止调度且不能再提交旁表或最终结果。进程重启或消息重投时，新的消费者只接管过期租约，并按文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照计算 `inputHash`。Hash 命中的成功阶段直接复用；输入变化只重做当前阶段及其下游。
 
-运行失败时先查看 `video_analysis_task`、`agent_run`、`analysis_checkpoint` 和 `model_invocation`，再调用对应 retry API。未知消息会 NACK 至 DLQ，业务可恢复错误进入 TTL 重试队列。
+创建任务、创建/恢复 Run 和 Context Ready 均在业务事务内写入 `message_outbox`，因此 RabbitMQ 暂时不可用不会留下已提交但永久无消息的任务。运行失败时先查看 `video_analysis_task`、`agent_run`、`analysis_checkpoint`、`message_outbox` 和 `model_invocation`，再调用对应 retry API。未知消息会 NACK 至 DLQ，业务可恢复错误进入 TTL 重试队列。
 
 ## 范围边界
 

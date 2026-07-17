@@ -12,6 +12,22 @@ import java.util.List;
 @Mapper
 public interface AgentRunMapper extends BaseMapper<AgentRun> {
     @Select("""
+            SELECT * FROM agent_run
+            WHERE status IN ('WAITING', 'RETRYING')
+              AND gmt_modified < TIMESTAMPADD(SECOND, -#{staleSeconds}, NOW())
+            ORDER BY id LIMIT #{limit}
+            """)
+    List<AgentRun> selectDispatchCandidates(int staleSeconds, int limit);
+
+    @Select("""
+            SELECT ar.* FROM agent_run ar
+            JOIN video_analysis_task vat ON vat.file_id = ar.file_id
+            WHERE ar.status = 'WAITING_CONTEXT' AND vat.status = 'SUCCESS'
+              AND vat.context_version IS NOT NULL
+            ORDER BY ar.id LIMIT #{limit}
+            """)
+    List<AgentRun> selectContextReadyCandidates(int limit);
+    @Select("""
             SELECT * FROM agent_run WHERE request_key = #{requestKey}
             ORDER BY id DESC LIMIT 1
             """)
@@ -32,12 +48,29 @@ public interface AgentRunMapper extends BaseMapper<AgentRun> {
 
     @Update("""
             UPDATE agent_run
+            SET lease_expires_at = TIMESTAMPADD(SECOND, #{leaseSeconds}, NOW()), gmt_modified = NOW()
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+              AND version = #{version} AND lease_expires_at > NOW()
+            """)
+    int renewLease(Long id, String owner, Integer version, int leaseSeconds);
+
+    @Select("""
+            SELECT * FROM agent_run
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+              AND version = #{version} AND lease_expires_at > NOW()
+            FOR UPDATE
+            """)
+    AgentRun lockOwnedLease(Long id, String owner, Integer version);
+
+    @Update("""
+            UPDATE agent_run
             SET status = #{status}, current_phase = #{phase}, progress = #{progress},
                 quality_status = #{qualityStatus}, error_msg = #{errorMsg}, gmt_modified = NOW()
-            WHERE id = #{id}
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+              AND version = #{version} AND lease_expires_at > NOW()
             """)
-    int updatePhase(Long id, String status, String phase, Integer progress,
-                    String qualityStatus, String errorMsg);
+    int updatePhaseFenced(Long id, String owner, Integer version, String status, String phase,
+                          Integer progress, String qualityStatus, String errorMsg);
 
     @Update("""
             UPDATE agent_run
@@ -46,11 +79,23 @@ public interface AgentRunMapper extends BaseMapper<AgentRun> {
                 reused_call_count = #{reusedCallCount}, quality_status = #{qualityStatus},
                 context_version = #{contextVersion}, error_msg = #{errorMsg},
                 lease_owner = NULL, lease_expires_at = NULL, gmt_modified = NOW()
-            WHERE id = #{id}
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+              AND version = #{version} AND lease_expires_at > NOW()
             """)
-    int finish(Long id, String status, String phase, Integer progress, Integer replanCount,
-               Integer modelCallCount, Integer reusedCallCount, String qualityStatus,
-               String contextVersion, String errorMsg);
+    int finishFenced(Long id, String owner, Integer version, String status, String phase,
+                     Integer progress, Integer replanCount, Integer modelCallCount,
+                     Integer reusedCallCount, String qualityStatus, String contextVersion,
+                     String errorMsg);
+
+    @Update("""
+            UPDATE agent_run
+            SET status = 'RETRYING', current_phase = 'ERROR', error_msg = #{errorMsg},
+                lease_owner = NULL, lease_expires_at = NULL, version = version + 1,
+                gmt_modified = NOW()
+            WHERE id = #{id} AND status = 'PROCESSING' AND lease_owner = #{owner}
+              AND version = #{version} AND lease_expires_at > NOW()
+            """)
+    int scheduleRetryFenced(Long id, String owner, Integer version, String errorMsg);
 
     @Update("""
             UPDATE agent_run

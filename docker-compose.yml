@@ -1,114 +1,126 @@
+name: videobrief-local
+
 services:
   mysql:
-    image: mysql:8.0
-    container_name: videobrief-mysql
+    image: mysql:8.0.43
     environment:
-      MYSQL_ROOT_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${VIDEO_BRIEF_LOCAL_MYSQL_ROOT_PASSWORD:-videobrief-local-root}
       MYSQL_DATABASE: ${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}
+      MYSQL_USER: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
+      MYSQL_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
     ports:
-      - "${VIDEO_BRIEF_MYSQL_PORT:-3306}:3306"
+      - "127.0.0.1:${VIDEO_BRIEF_MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./doc/sql/m1-schema.sql:/docker-entrypoint-initdb.d/01-m1-schema.sql:ro
-      - ./doc/sql/v2-agent-platform.sql:/docker-entrypoint-initdb.d/02-v2-agent-platform.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
 
   redis:
-    image: redis:7-alpine
-    container_name: videobrief-redis
+    image: redis:7.4.7-alpine
+    command: ["redis-server", "--requirepass", "${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}"]
     ports:
-      - "${VIDEO_BRIEF_REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${VIDEO_BRIEF_REDIS_PORT:-6379}:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  rabbitmq:
-    image: rabbitmq:3.12-management-alpine
-    container_name: videobrief-rabbitmq
-    ports:
-      - "${VIDEO_BRIEF_RABBITMQ_PORT:-5672}:5672"
-      - "${VIDEO_BRIEF_RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: ${VIDEO_BRIEF_RABBITMQ_USERNAME:-guest}
-      RABBITMQ_DEFAULT_PASS: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:-guest}
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
       interval: 10s
       timeout: 5s
       retries: 10
+    environment:
+      REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
+
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    ports:
+      - "127.0.0.1:${VIDEO_BRIEF_RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${VIDEO_BRIEF_RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
+      RABBITMQ_DEFAULT_PASS: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
 
   minio:
-    image: minio/minio:latest
-    container_name: videobrief-minio
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
     command: server /data --console-address ":9001"
     ports:
-      - "${VIDEO_BRIEF_MINIO_PORT:-9000}:9000"
-      - "${VIDEO_BRIEF_MINIO_CONSOLE_PORT:-9001}:9001"
+      - "127.0.0.1:${VIDEO_BRIEF_MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${VIDEO_BRIEF_MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
-      MINIO_ROOT_USER: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${VIDEO_BRIEF_MINIO_SECRET_KEY:-minioadmin}
+      MINIO_ROOT_USER: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
+      MINIO_ROOT_PASSWORD: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
     volumes:
       - minio-data:/data
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
 
   api:
     build:
       context: .
       dockerfile: video-brief-api/Dockerfile
-    container_name: videobrief-api
     ports:
-      - "${VIDEO_BRIEF_API_PORT:-8080}:8080"
+      - "127.0.0.1:${VIDEO_BRIEF_API_PORT:-8080}:8080"
     environment:
+      SPRING_PROFILES_ACTIVE: local
       VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-      VIDEO_BRIEF_DB_USERNAME: root
-      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      VIDEO_BRIEF_DB_USERNAME: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
+      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
       VIDEO_BRIEF_REDIS_HOST: redis
+      VIDEO_BRIEF_REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
       VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
-      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_RABBITMQ_USERNAME:-guest}
-      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:-guest}
+      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
+      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
       VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
-      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:-minioadmin}
-      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_MINIO_SECRET_KEY:-minioadmin}
+      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
+      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
       VIDEO_BRIEF_ANALYSIS_ENGINE: agent
       VIDEO_BRIEF_AI_PROVIDER: ${VIDEO_BRIEF_AI_PROVIDER:-mock}
-      VIDEO_BRIEF_JWT_SECRET: ${VIDEO_BRIEF_JWT_SECRET:-videobrief-local-compose-jwt-secret-change-before-production}
+      VIDEO_BRIEF_JWT_SECRET: ${VIDEO_BRIEF_LOCAL_JWT_SECRET:-videobrief-local-compose-jwt-secret-change-before-production}
+      VIDEO_BRIEF_SMS_MODE: mock
+      VIDEO_BRIEF_SMS_MOCK_CODE: ${VIDEO_BRIEF_SMS_MOCK_CODE:-123456}
+      SPRING_SERVLET_MULTIPART_LOCATION: /var/lib/videobrief/upload/multipart
+      VIDEO_BRIEF_UPLOAD_TEMP_DIR: /var/lib/videobrief/upload
+    volumes:
+      - upload-data:/var/lib/videobrief/upload
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
       minio:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health/readiness | grep -q 'UP'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
     restart: unless-stopped
 
   worker:
     build:
       context: .
       dockerfile: video-brief-worker/Dockerfile
-    container_name: videobrief-worker
     environment:
       VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-      VIDEO_BRIEF_DB_USERNAME: root
-      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_MYSQL_ROOT_PASSWORD:-root}
+      VIDEO_BRIEF_DB_USERNAME: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
+      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
       VIDEO_BRIEF_REDIS_HOST: redis
+      VIDEO_BRIEF_REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
       VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
-      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_RABBITMQ_USERNAME:-guest}
-      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:-guest}
+      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
+      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
       VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
-      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_MINIO_ACCESS_KEY:-minioadmin}
-      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_MINIO_SECRET_KEY:-minioadmin}
+      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
+      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
       VIDEO_BRIEF_ANALYSIS_ENGINE: agent
       VIDEO_BRIEF_AI_PROVIDER: ${VIDEO_BRIEF_AI_PROVIDER:-mock}
       VIDEO_BRIEF_AI_CHAT_BASE_URL: ${VIDEO_BRIEF_AI_CHAT_BASE_URL:-https://api.openai.com}
@@ -121,13 +133,9 @@ services:
       VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY: ${VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY:-disabled}
       VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL: ${VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL:-whisper-1}
     depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
+      api:
         condition: service_healthy
       rabbitmq:
-        condition: service_healthy
-      minio:
         condition: service_healthy
     restart: unless-stopped
 
@@ -135,13 +143,14 @@ services:
     build:
       context: .
       dockerfile: video-brief-web/Dockerfile
-    container_name: videobrief-web
     ports:
-      - "${VIDEO_BRIEF_WEB_PORT:-80}:80"
+      - "127.0.0.1:${VIDEO_BRIEF_WEB_PORT:-80}:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   mysql-data:
   minio-data:
+  upload-data:

@@ -12,6 +12,7 @@ import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 import java.io.IOException;
 
@@ -19,6 +20,7 @@ import java.io.IOException;
  * RabbitMQ 视频解析任务消费者
  */
 @Component
+@Profile("!maintenance")
 @Slf4j
 public class AnalysisTaskConsumer {
 

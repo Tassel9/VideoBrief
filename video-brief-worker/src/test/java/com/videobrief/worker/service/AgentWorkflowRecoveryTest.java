@@ -6,14 +6,18 @@ import com.videobrief.model.entity.VideoContextSegment;
 import com.videobrief.service.config.AiRateLimitProperties;
 import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.RedisTokenBucket;
+import com.videobrief.service.OutboxService;
 import com.videobrief.service.mapper.*;
 import com.videobrief.worker.agent.AgentModels;
 import com.videobrief.worker.agent.AgentWorkflowValidator;
 import com.videobrief.worker.agent.ArtifactAssembler;
 import com.videobrief.worker.provider.AgentModelProvider;
+import com.videobrief.worker.lease.FencedWriteExecutor;
+import com.videobrief.worker.lease.LeaseHeartbeatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.core.task.support.TaskExecutorAdapter;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -44,7 +48,16 @@ class AgentWorkflowRecoveryTest {
         AgentRun run = run();
         when(runMapper.selectById(44L)).thenReturn(run);
         when(runMapper.claimLease(eq(44L), anyString(), any(LocalDateTime.class), any(LocalDateTime.class)))
-                .thenReturn(1);
+                .thenAnswer(invocation -> {
+                    run.setLeaseOwner(invocation.getArgument(1));
+                    run.setVersion(1);
+                    run.setStatus("PROCESSING");
+                    return 1;
+                });
+        when(runMapper.updatePhaseFenced(anyLong(), anyString(), anyInt(), anyString(), anyString(),
+                anyInt(), anyString(), nullable(String.class))).thenReturn(1);
+        when(runMapper.finishFenced(anyLong(), anyString(), anyInt(), anyString(), anyString(), anyInt(),
+                anyInt(), anyInt(), anyInt(), anyString(), anyString(), nullable(String.class))).thenReturn(1);
         when(contextMapper.selectByFileId(7L)).thenReturn(List.of(context()));
 
         AgentModels.AnalysisPlan plan = new AgentModels.AnalysisPlan(List.of(
@@ -75,19 +88,28 @@ class AgentWorkflowRecoveryTest {
         AiRateLimitProperties rate = new AiRateLimitProperties();
         AiCallExecutor calls = new AiCallExecutor(bucket, rate, new FullJitterBackoff(rate),
                 invocationMapper, objectMapper);
+        FencedWriteExecutor fenced = mock(FencedWriteExecutor.class);
+        doAnswer(invocation -> {
+            invocation.<Runnable>getArgument(1).run();
+            return null;
+        }).when(fenced).write(any(), any(Runnable.class));
+        calls.setFencedWriteExecutorForTests(fenced);
+        LeaseHeartbeatService heartbeat = mock(LeaseHeartbeatService.class);
+        when(heartbeat.start(any())).thenReturn(mock(LeaseHeartbeatService.LeaseHandle.class));
         Executor direct = Runnable::run;
         AgentWorkflowService service = new AgentWorkflowService(
                 runMapper, stepMapper, contextMapper, artifactMapper, summaryMapper, provider,
                 new AgentWorkflowValidator(properties, objectMapper), new ArtifactAssembler(),
-                checkpoints, calls, properties, objectMapper, mock(RabbitTemplate.class),
-                new TaskExecutorAdapter(direct));
+                checkpoints, calls, properties, objectMapper,
+                new TaskExecutorAdapter(direct), heartbeat, fenced,
+                mock(OutboxService.class), mock(TransactionTemplate.class));
 
         service.execute(44L, "CREATE");
 
         assertEquals(1, summaryCalls.get());
         assertEquals(2, pointCalls.get());
-        verify(runMapper).finish(eq(44L), eq("SUCCESS"), eq("DONE"), eq(100), eq(1),
-                anyInt(), anyInt(), eq("PASS"), anyString(), isNull());
+        verify(runMapper).finishFenced(eq(44L), anyString(), eq(1), eq("SUCCESS"), eq("DONE"),
+                eq(100), eq(1), anyInt(), anyInt(), eq("PASS"), anyString(), isNull());
     }
 
     private AgentRun run() {

@@ -9,13 +9,15 @@ import com.videobrief.model.dto.VideoUploadDTO;
 import com.videobrief.model.entity.FileObject;
 import com.videobrief.model.entity.UserVideo;
 import com.videobrief.model.entity.VideoAnalysisTask;
-import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.model.vo.UploadResultVO;
 import com.videobrief.model.vo.VideoVO;
 import com.videobrief.service.VideoUploadService;
+import com.videobrief.service.OutboxService;
 import com.videobrief.service.config.MinioService;
 import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
+import com.videobrief.service.config.UploadStorageProperties;
+import com.videobrief.service.config.VideoMediaValidator;
 import com.videobrief.service.mapper.FileObjectMapper;
 import com.videobrief.service.mapper.UserVideoMapper;
 import com.videobrief.service.mapper.VideoAnalysisTaskMapper;
@@ -24,16 +26,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.HexFormat;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -51,8 +57,10 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     private final MinioService minioService;
     private final RedissonClient redissonClient;
     private final TransactionTemplate transactionTemplate;
-    private final ObjectProvider<RabbitTemplate> rabbitTemplateProvider;
     private final AnalysisProperties analysisProperties;
+    private final OutboxService outboxService;
+    private final UploadStorageProperties uploadProperties;
+    private final VideoMediaValidator mediaValidator;
 
     private static final Set<String>
             ALLOWED_EXTENSIONS = Set.of("mp4", "mov", "avi", "mkv", "flv", "wmv", "webm");
@@ -66,18 +74,39 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     @Override
     public UploadResultVO createOrReuseVideo(Long userId, VideoUploadDTO dto, InputStream inputStream) {
         validateUploadParams(dto);
-        String fileMd5 = dto.getFileMd5().toLowerCase();
-        UploadResultVO reusable = reuseExistingVideo(userId, dto);
-        if (reusable != null) {
-            return reusable;
-        }
-
-        // 外部存储调用明确位于数据库事务外。
-        String objectKey = buildObjectKey(fileMd5, dto.getFileName());
-        minioService.upload(objectKey, inputStream, dto.getFileSize(), dto.getContentType());
-
-        RLock lock = acquireFileLock(fileMd5);
+        Path tempFile = null;
+        String stagingKey = null;
+        RLock lock = null;
+        String finalKey = null;
+        boolean createdFinal = false;
         try {
+            Path tempRoot = Path.of(uploadProperties.getTempDir()).toAbsolutePath().normalize();
+            Files.createDirectories(tempRoot);
+            tempFile = Files.createTempFile(tempRoot, "upload-", ".part");
+            DigestResult digest = copyAndDigest(inputStream, tempFile);
+            if (digest.size() != dto.getFileSize()) {
+                throw new BizException("实际文件大小与请求不一致");
+            }
+            String fileMd5 = digest.md5();
+            if (!fileMd5.equalsIgnoreCase(dto.getFileMd5())) {
+                throw new BizException("文件 MD5 校验失败");
+            }
+            mediaValidator.validate(tempFile);
+
+            stagingKey = "staging/uploads/" + UUID.randomUUID();
+            try (InputStream verified = Files.newInputStream(tempFile)) {
+                minioService.upload(stagingKey, verified, digest.size(), dto.getContentType());
+            }
+            lock = acquireFileLock(fileMd5);
+            FileObject alreadyStored = fileObjectMapper.selectByMd5(fileMd5);
+            if (alreadyStored != null) {
+                return registerExistingVideo(userId, dto, alreadyStored);
+            }
+
+            finalKey = buildObjectKey(fileMd5, dto.getFileName());
+            minioService.copy(stagingKey, finalKey);
+            createdFinal = true;
+            String committedKey = finalKey;
             Registration registration = transactionTemplate.execute(status -> {
                 FileObject fileObject = fileObjectMapper.selectByMd5(fileMd5);
                 boolean isNewFile = (fileObject == null);
@@ -87,7 +116,7 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                     fileObject.setFileName(dto.getFileName());
                     fileObject.setFileSize(dto.getFileSize());
                     fileObject.setContentType(dto.getContentType());
-                    fileObject.setObjectKey(objectKey);
+                    fileObject.setObjectKey(committedKey);
                     fileObject.setBucket("videobrief");
                     fileObject.setGmtCreate(LocalDateTime.now());
                     fileObject.setGmtModified(LocalDateTime.now());
@@ -121,6 +150,11 @@ public class VideoUploadServiceImpl implements VideoUploadService {
                     task.setGmtCreate(LocalDateTime.now());
                     task.setGmtModified(LocalDateTime.now());
                     taskMapper.insert(task);
+                    if (!Boolean.FALSE.equals(dto.getAutoAnalyze())) {
+                        outboxService.enqueueParse(task.getId(), task.getFileId(), task.getVersion(),
+                                "PARSE_CREATED", "UPLOAD_COMMITTED",
+                                VideoAnalysisQueueConfig.ROUTING_KEY);
+                    }
                 } else {
                     task = taskMapper.selectByFileId(fileObject.getId());
                 }
@@ -139,14 +173,68 @@ public class VideoUploadServiceImpl implements VideoUploadService {
             if (registration == null) {
                 throw new BizException("视频记录创建失败");
             }
-            if (registration.newFile() && registration.taskId() != null
-                    && !Boolean.FALSE.equals(dto.getAutoAnalyze())) {
-                sendTaskToMq(registration.taskId());
-            }
             return registration.result();
+        } catch (BizException e) {
+            if (createdFinal && dto.getFileMd5() != null
+                    && fileObjectMapper.selectByMd5(dto.getFileMd5().toLowerCase()) == null) {
+                minioService.delete(finalKey);
+            }
+            throw e;
+        } catch (Exception e) {
+            if (createdFinal && dto.getFileMd5() != null
+                    && fileObjectMapper.selectByMd5(dto.getFileMd5().toLowerCase()) == null) {
+                minioService.delete(finalKey);
+            }
+            throw new BizException("文件上传处理失败");
         } finally {
+            if (stagingKey != null) minioService.delete(stagingKey);
             unlock(lock);
+            if (tempFile != null) {
+                try { Files.deleteIfExists(tempFile); }
+                catch (Exception e) { log.warn("Cannot delete upload temp file: {}", tempFile); }
+            }
         }
+    }
+
+    private UploadResultVO registerExistingVideo(Long userId, VideoUploadDTO dto, FileObject fileObject) {
+        return transactionTemplate.execute(status -> {
+            UserVideo userVideo = userVideoMapper.selectByUserIdAndFileId(userId, fileObject.getId());
+            boolean reused = userVideo != null;
+            if (userVideo == null) {
+                userVideo = new UserVideo();
+                userVideo.setUserId(userId);
+                userVideo.setFileId(fileObject.getId());
+                userVideo.setVideoTitle(StrUtil.blankToDefault(dto.getVideoTitle(), dto.getFileName()));
+                userVideo.setGmtCreate(LocalDateTime.now());
+                userVideo.setGmtModified(LocalDateTime.now());
+                userVideoMapper.insert(userVideo);
+            }
+            VideoAnalysisTask task = taskMapper.selectByFileId(fileObject.getId());
+            return UploadResultVO.builder()
+                    .userVideoId(userVideo.getId()).fileId(fileObject.getId())
+                    .taskId(task != null ? task.getId() : null).fileMd5(fileObject.getFileMd5())
+                    .fileName(fileObject.getFileName()).fileSize(fileObject.getFileSize())
+                    .status(task != null ? task.getStatus() : "WAITING").reused(true).build();
+        });
+    }
+
+    private DigestResult copyAndDigest(InputStream source, Path destination) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("MD5");
+        long size = 0;
+        byte[] buffer = new byte[1024 * 1024];
+        try (OutputStream output = Files.newOutputStream(destination)) {
+            int read;
+            while ((read = source.read(buffer)) >= 0) {
+                if (read == 0) continue;
+                output.write(buffer, 0, read);
+                digest.update(buffer, 0, read);
+                size += read;
+                if (size > uploadProperties.getMaxFileSize()) {
+                    throw new BizException("文件大小超过限制（最大 2GB）");
+                }
+            }
+        }
+        return new DigestResult(HexFormat.of().formatHex(digest.digest()), size);
     }
 
     @Override
@@ -307,28 +395,10 @@ public class VideoUploadServiceImpl implements VideoUploadService {
         return fileName.substring(fileName.lastIndexOf('.') + 1);
     }
 
-    private void sendTaskToMq(Long taskId) {
-        try {
-            RabbitTemplate rabbitTemplate = rabbitTemplateProvider.getIfAvailable();
-            if (rabbitTemplate == null) {
-                log.warn("RabbitTemplate unavailable; task remains WAITING: taskId={}", taskId);
-                return;
-            }
-            VideoAnalysisTask task = taskMapper.selectById(taskId);
-            rabbitTemplate.convertAndSend(
-                    VideoAnalysisQueueConfig.EXCHANGE,
-                    VideoAnalysisQueueConfig.ROUTING_KEY,
-                    VideoParseRequestedV2.of(taskId, task != null ? task.getFileId() : null, "UPLOAD_COMMITTED"));
-            log.info("Analysis task published after database commit: taskId={}", taskId);
-        } catch (Exception e) {
-            log.error("Failed to send task to MQ: taskId={}", taskId, e);
-        }
-    }
-
     private RLock acquireFileLock(String fileMd5) {
         RLock lock = redissonClient.getLock("video:lock:" + fileMd5);
         try {
-            if (!lock.tryLock(10, 30, TimeUnit.SECONDS)) {
+            if (!lock.tryLock(10, TimeUnit.SECONDS)) {
                 throw new BizException("系统繁忙，请稍后重试");
             }
             return lock;
@@ -345,4 +415,5 @@ public class VideoUploadServiceImpl implements VideoUploadService {
     }
 
     private record Registration(UploadResultVO result, boolean newFile, Long taskId) {}
+    private record DigestResult(String md5, long size) {}
 }

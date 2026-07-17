@@ -3,6 +3,7 @@ package com.videobrief.worker.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.common.utils.HashUtils;
+import com.videobrief.service.OutboxService;
 import com.videobrief.model.entity.*;
 import com.videobrief.model.message.AgentRunMessage;
 import com.videobrief.model.vo.VideoBriefArtifactV1;
@@ -13,13 +14,17 @@ import com.videobrief.worker.agent.AgentModels;
 import com.videobrief.worker.agent.AgentWorkflowValidator;
 import com.videobrief.worker.agent.ArtifactAssembler;
 import com.videobrief.worker.provider.AgentModelProvider;
+import com.videobrief.worker.lease.FencedWriteExecutor;
+import com.videobrief.worker.lease.LeaseHeartbeatService;
+import com.videobrief.worker.lease.LeaseLostException;
+import com.videobrief.worker.lease.LeaseToken;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.AsyncTaskExecutor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -42,25 +47,35 @@ public class AgentWorkflowService {
     private final AiCallExecutor aiCallExecutor;
     private final AnalysisProperties properties;
     private final ObjectMapper objectMapper;
-    private final RabbitTemplate rabbitTemplate;
     @Qualifier("agentExecutor")
     private final AsyncTaskExecutor agentExecutor;
+    private final LeaseHeartbeatService heartbeatService;
+    private final FencedWriteExecutor fencedWriteExecutor;
+    private final OutboxService outboxService;
+    private final TransactionTemplate transactionTemplate;
 
     public void execute(Long runId, String trigger) {
-        AgentRun run = runMapper.selectById(runId);
-        if (run == null) {
+        AgentRun initial = runMapper.selectById(runId);
+        if (initial == null) {
             log.warn("Ignoring missing agent run: runId={}", runId);
             return;
         }
         String owner = "agent-" + UUID.randomUUID();
         LocalDateTime now = LocalDateTime.now();
         if (runMapper.claimLease(runId, owner, now.plusSeconds(properties.getLeaseSeconds()), now) == 0) {
-            log.info("Agent run already owned or completed: runId={}, status={}", runId, run.getStatus());
+            log.info("Agent run already owned or completed: runId={}, status={}", runId, initial.getStatus());
             return;
         }
+        AgentRun claimed = runMapper.selectById(runId);
+        if (claimed == null || !owner.equals(claimed.getLeaseOwner())) {
+            log.warn("Agent lease disappeared after claim: runId={}, owner={}", runId, owner);
+            return;
+        }
+        AgentRun run = claimed;
+        LeaseToken token = new LeaseToken(LeaseToken.Scope.AGENT, runId, owner, run.getVersion());
 
         RunStats stats = new RunStats();
-        try {
+        try (LeaseHeartbeatService.LeaseHandle ignored = heartbeatService.start(token)) {
             List<VideoContextSegment> context = contextMapper.selectByFileId(run.getFileId());
             if (context.isEmpty()) throw new IllegalStateException("VideoContext is not ready");
             List<String> requested = read(run.getArtifactTypes(), new TypeReference<>() {});
@@ -68,26 +83,26 @@ public class AgentWorkflowService {
             run.setContextVersion(contextVersion);
             if (run.getMaxReplans() == null) run.setMaxReplans(properties.getMaxReplans());
 
-            runMapper.updatePhase(runId, "PROCESSING", "PLAN", 55, "PENDING", null);
+            updatePhase(token, "PROCESSING", "PLAN", 55, "PENDING", null);
             String planHash = hash(run.getGoalHash(), write(requested), contextVersion,
                     properties.getPipelineVersion(), properties.getPromptVersion(),
                     modelProvider.modelName(), String.valueOf(properties.getMaxPlanSteps()));
             AgentModels.AnalysisPlan plan = checkpointService.load("AGENT", runId, "PLAN", "",
                     planHash, AgentModels.AnalysisPlan.class).orElseGet(() -> {
-                AgentModels.AnalysisPlan value = callModel(run, "PLAN", planHash,
+                AgentModels.AnalysisPlan value = callModel(token, run, "PLAN", planHash,
                         AgentModels.AnalysisPlan.class,
                         () -> modelProvider.plan(run.getGoal(), requested, context), stats);
                 validator.validatePlan(value, requested);
-                checkpointService.save("AGENT", runId, "PLAN", "", planHash, value);
+                checkpointService.save(token, "AGENT", runId, "PLAN", "", planHash, value);
                 return value;
             });
             validator.validatePlan(plan, requested);
 
             Map<String, AgentModels.StepOutput> outputs = new LinkedHashMap<>();
-            executePlan(run, plan, context, outputs, 0, stats);
+            executePlan(token, run, plan, context, outputs, 0, stats);
             int replans = 0;
             List<String> finalIssues = List.of();
-            AgentModels.Critique critique = critique(run, requested, context, outputs, replans, stats);
+            AgentModels.Critique critique = critique(token, run, requested, context, outputs, replans, stats);
 
             while ("REVISE".equals(critique.verdict()) && replans < run.getMaxReplans()) {
                 replans++;
@@ -105,31 +120,31 @@ public class AgentWorkflowService {
                 AgentModels.AnalysisPlan replacement = checkpointService.load("AGENT", runId,
                         "REPLAN", String.valueOf(round), replanHash, AgentModels.AnalysisPlan.class)
                         .orElseGet(() -> {
-                            AgentModels.AnalysisPlan value = callModel(run, "REPLAN:" + round, replanHash,
+                            AgentModels.AnalysisPlan value = callModel(token, run, "REPLAN:" + round, replanHash,
                                     AgentModels.AnalysisPlan.class,
                                     () -> modelProvider.replan(run.getGoal(), currentPlan,
                                             roundCritique, new ArrayList<>(accepted.values())), stats);
                             validator.validatePlan(value, requested, accepted.keySet());
-                            checkpointService.save("AGENT", runId, "REPLAN", String.valueOf(round),
+                            checkpointService.save(token, "AGENT", runId, "REPLAN", String.valueOf(round),
                                     replanHash, value);
                             return value;
                         });
                 validator.validatePlan(replacement, requested, accepted.keySet());
-                executePlan(run, replacement, context, accepted, round, stats);
+                executePlan(token, run, replacement, context, accepted, round, stats);
                 outputs = accepted;
                 plan = replacement;
-                critique = critique(run, requested, context, outputs, round, stats);
+                critique = critique(token, run, requested, context, outputs, round, stats);
             }
 
             finalIssues = critique.issues();
             if (!"PASS".equals(critique.verdict())) {
-                runMapper.finish(runId, "FAILED", "CRITIQUE", 90, replans,
+                finish(token, "FAILED", "CRITIQUE", 90, replans,
                         stats.calls.get(), stats.reused.get(), "FAIL", contextVersion,
                         String.join("; ", finalIssues));
                 return;
             }
 
-            runMapper.updatePhase(runId, "PROCESSING", "PUBLISH", 95, "PASS", null);
+            updatePhase(token, "PROCESSING", "PUBLISH", 95, "PASS", null);
             VideoBriefArtifactV1 artifact = artifactAssembler.assemble(runId, run.getFileId(),
                     new ArrayList<>(outputs.values()), "PASS", replans, finalIssues);
             String publishHash = hash(contextVersion, write(artifact), properties.getPipelineVersion());
@@ -139,38 +154,40 @@ public class AgentWorkflowService {
                 artifact = cachedArtifact.get();
                 stats.reused.incrementAndGet();
             } else {
-                checkpointService.save("AGENT", runId, "PUBLISH", "", publishHash, artifact);
+                checkpointService.save(token, "AGENT", runId, "PUBLISH", "", publishHash, artifact);
             }
-            persistArtifact(run, artifact);
-            runMapper.finish(runId, "SUCCESS", "DONE", 100, replans,
+            persistArtifact(token, run, artifact);
+            finish(token, "SUCCESS", "DONE", 100, replans,
                     stats.calls.get(), stats.reused.get(), "PASS", contextVersion, null);
             log.info("Agent run completed: runId={}, calls={}, reused={}", runId,
                     stats.calls.get(), stats.reused.get());
+        } catch (LeaseLostException e) {
+            token.markLost();
+            log.warn("Agent execution stopped after lease loss: runId={}, owner={}, version={}",
+                    runId, owner, token.version());
         } catch (Exception e) {
             String message = rootMessage(e);
             log.error("Agent run failed: runId={}", runId, e);
+            if (token.isLost()) return;
             boolean alreadyRetried = trigger != null && trigger.startsWith("RETRY");
             if (alreadyRetried) {
-                runMapper.finish(runId, "FAILED", "ERROR", run.getProgress(), run.getReplanCount(),
+                finish(token, "FAILED", "ERROR", run.getProgress(), run.getReplanCount(),
                         stats.calls.get(), stats.reused.get(), "FAIL", run.getContextVersion(), message);
             } else {
-                runMapper.updatePhase(runId, "RETRYING", "ERROR", run.getProgress(), "PENDING", message);
-                rabbitTemplate.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
-                        VideoAnalysisQueueConfig.AGENT_RETRY_ROUTING_KEY,
-                        AgentRunMessage.of(runId, "RETRY_1"));
+                scheduleRetry(token, message);
             }
         }
     }
 
-    private void executePlan(AgentRun run, AgentModels.AnalysisPlan plan,
+    private void executePlan(LeaseToken token, AgentRun run, AgentModels.AnalysisPlan plan,
                              List<VideoContextSegment> context,
                              Map<String, AgentModels.StepOutput> outputs,
                              int attemptNo, RunStats stats) {
-        runMapper.updatePhase(run.getId(), "PROCESSING", "EXECUTE", 70, "PENDING", null);
+        updatePhase(token, "PROCESSING", "EXECUTE", 70, "PENDING", null);
         for (List<AgentModels.PlannedStep> wave : validator.executionWaves(plan, outputs.keySet())) {
             List<CompletableFuture<AgentModels.StepOutput>> futures = wave.stream()
                     .filter(step -> !outputs.containsKey(step.stepKey()))
-                    .map(step -> CompletableFuture.supplyAsync(() -> executeStep(run, step, context,
+                    .map(step -> CompletableFuture.supplyAsync(() -> executeStep(token, run, step, context,
                             outputs, attemptNo, stats), agentExecutor)).toList();
             for (CompletableFuture<AgentModels.StepOutput> future : futures) {
                 AgentModels.StepOutput output = future.join();
@@ -179,7 +196,7 @@ public class AgentWorkflowService {
         }
     }
 
-    private AgentModels.StepOutput executeStep(AgentRun run, AgentModels.PlannedStep step,
+    private AgentModels.StepOutput executeStep(LeaseToken token, AgentRun run, AgentModels.PlannedStep step,
                                                List<VideoContextSegment> context,
                                                Map<String, AgentModels.StepOutput> outputs,
                                                int attemptNo, RunStats stats) {
@@ -195,24 +212,24 @@ public class AgentWorkflowService {
             output = cached.get();
             stats.reused.incrementAndGet();
         } else {
-            output = callModel(run, "EXECUTE_STEP:" + step.stepKey(), inputHash,
+            output = callModel(token, run, "EXECUTE_STEP:" + step.stepKey(), inputHash,
                     AgentModels.StepOutput.class,
                     () -> modelProvider.execute(step, run.getGoal(), context, dependencies), stats);
             if (output == null || !step.stepKey().equals(output.stepKey())
                     || !step.stepType().equalsIgnoreCase(output.stepType())) {
                 throw new AgentWorkflowValidator.ValidationException("Executor changed step identity");
             }
-            checkpointService.save("AGENT", run.getId(), "EXECUTE_STEP", step.stepKey(), inputHash, output);
+            checkpointService.save(token, "AGENT", run.getId(), "EXECUTE_STEP", step.stepKey(), inputHash, output);
         }
-        persistStep(run.getId(), step, output, inputHash, attemptNo);
+        persistStep(token, run.getId(), step, output, inputHash, attemptNo);
         return output;
     }
 
-    private AgentModels.Critique critique(AgentRun run, List<String> requested,
+    private AgentModels.Critique critique(LeaseToken token, AgentRun run, List<String> requested,
                                            List<VideoContextSegment> context,
                                            Map<String, AgentModels.StepOutput> outputs,
                                            int round, RunStats stats) {
-        runMapper.updatePhase(run.getId(), "PROCESSING", "CRITIQUE", 85, "PENDING", null);
+        updatePhase(token, "PROCESSING", "CRITIQUE", 85, "PENDING", null);
         AgentModels.Critique deterministic = validator.deterministicCritique(
                 new ArrayList<>(outputs.values()), context, requested);
         if (!"PASS".equals(deterministic.verdict())) return deterministic;
@@ -224,7 +241,7 @@ public class AgentWorkflowService {
             stats.reused.incrementAndGet();
             return cached.get();
         }
-        AgentModels.Critique critique = callModel(run, "CRITIQUE:" + round, inputHash,
+        AgentModels.Critique critique = callModel(token, run, "CRITIQUE:" + round, inputHash,
                 AgentModels.Critique.class,
                 () -> modelProvider.critique(run.getGoal(), new ArrayList<>(outputs.values()), context), stats);
         if (critique == null || !Set.of("PASS", "REVISE", "FAIL").contains(critique.verdict())) {
@@ -234,11 +251,12 @@ public class AgentWorkflowService {
         if (!outputKeys.containsAll(critique.redoStepKeys())) {
             throw new AgentWorkflowValidator.ValidationException("Critic requested unknown step keys");
         }
-        checkpointService.save("AGENT", run.getId(), "CRITIQUE", String.valueOf(round), inputHash, critique);
+        checkpointService.save(token, "AGENT", run.getId(), "CRITIQUE", String.valueOf(round), inputHash, critique);
         return critique;
     }
 
-    private void persistStep(Long runId, AgentModels.PlannedStep step, AgentModels.StepOutput output,
+    private void persistStep(LeaseToken token, Long runId, AgentModels.PlannedStep step,
+                             AgentModels.StepOutput output,
                              String inputHash, int attemptNo) {
         AgentStep entity = new AgentStep();
         entity.setRunId(runId);
@@ -252,43 +270,47 @@ public class AgentWorkflowService {
         entity.setEvidenceIds(write(output.evidenceIds()));
         entity.setGmtCreate(LocalDateTime.now());
         entity.setGmtModified(LocalDateTime.now());
-        try { stepMapper.insert(entity); }
-        catch (DuplicateKeyException ignored) { }
+        fencedWriteExecutor.write(token, () -> {
+            try { stepMapper.insert(entity); }
+            catch (DuplicateKeyException ignored) { }
+        });
     }
 
-    private void persistArtifact(AgentRun run, VideoBriefArtifactV1 value) {
-        String json = write(value);
-        StructuredArtifact entity = artifactMapper.selectByRunAndType(run.getId(), "VIDEO_BRIEF");
-        boolean insert = entity == null;
-        if (insert) entity = new StructuredArtifact();
-        entity.setRunId(run.getId());
-        entity.setFileId(run.getFileId());
-        entity.setSchemaVersion(value.getSchemaVersion());
-        entity.setArtifactType("VIDEO_BRIEF");
-        entity.setContentJson(json);
-        entity.setContentHash(HashUtils.sha256(json));
-        entity.setQualityStatus(value.getQuality().getStatus());
-        entity.setGmtModified(LocalDateTime.now());
-        if (insert) {
-            entity.setGmtCreate(LocalDateTime.now());
-            artifactMapper.insert(entity);
-        } else artifactMapper.updateById(entity);
+    private void persistArtifact(LeaseToken token, AgentRun run, VideoBriefArtifactV1 value) {
+        fencedWriteExecutor.write(token, () -> {
+            String json = write(value);
+            StructuredArtifact entity = artifactMapper.selectByRunAndType(run.getId(), "VIDEO_BRIEF");
+            boolean insert = entity == null;
+            if (insert) entity = new StructuredArtifact();
+            entity.setRunId(run.getId());
+            entity.setFileId(run.getFileId());
+            entity.setSchemaVersion(value.getSchemaVersion());
+            entity.setArtifactType("VIDEO_BRIEF");
+            entity.setContentJson(json);
+            entity.setContentHash(HashUtils.sha256(json));
+            entity.setQualityStatus(value.getQuality().getStatus());
+            entity.setGmtModified(LocalDateTime.now());
+            if (insert) {
+                entity.setGmtCreate(LocalDateTime.now());
+                artifactMapper.insert(entity);
+            } else artifactMapper.updateById(entity);
 
-        VideoSummary summary = summaryMapper.selectLatestByFileId(run.getFileId());
-        boolean insertSummary = summary == null;
-        if (insertSummary) summary = new VideoSummary();
-        summary.setFileId(run.getFileId());
-        summary.setSummary(value.getOverview());
-        summary.setKeywords(write(value.getKeyPoints().stream()
-                .map(VideoBriefArtifactV1.EvidenceItem::getText).toList()));
-        summary.setChapters(write(value.getChapters()));
-        summary.setPromptVersion(properties.getPromptVersion());
-        summary.setModelName(modelProvider.modelName());
-        summary.setGmtModified(LocalDateTime.now());
-        if (insertSummary) {
-            summary.setGmtCreate(LocalDateTime.now());
-            summaryMapper.insert(summary);
-        } else summaryMapper.updateById(summary);
+            VideoSummary summary = summaryMapper.selectLatestByFileId(run.getFileId());
+            boolean insertSummary = summary == null;
+            if (insertSummary) summary = new VideoSummary();
+            summary.setFileId(run.getFileId());
+            summary.setSummary(value.getOverview());
+            summary.setKeywords(write(value.getKeyPoints().stream()
+                    .map(VideoBriefArtifactV1.EvidenceItem::getText).toList()));
+            summary.setChapters(write(value.getChapters()));
+            summary.setPromptVersion(properties.getPromptVersion());
+            summary.setModelName(modelProvider.modelName());
+            summary.setGmtModified(LocalDateTime.now());
+            if (insertSummary) {
+                summary.setGmtCreate(LocalDateTime.now());
+                summaryMapper.insert(summary);
+            } else summaryMapper.updateById(summary);
+        });
     }
 
     private String contextVersion(List<VideoContextSegment> context) {
@@ -296,15 +318,49 @@ public class AgentWorkflowService {
                 .map(VideoContextSegment::getContextHash).toList()));
     }
 
-    private <T> T callModel(AgentRun run, String stageKey, String idempotencyKey, Class<T> type,
+    private <T> T callModel(LeaseToken token, AgentRun run, String stageKey, String idempotencyKey,
+                            Class<T> type,
                             AiCallExecutor.CheckedSupplier<T> supplier, RunStats stats) {
-        AiCallExecutor.CallResult<T> result = aiCallExecutor.execute(
+        AiCallExecutor.CallResult<T> result = aiCallExecutor.execute(token,
                 new AiCallExecutor.CallRequest(run.getId(), null, stageKey, idempotencyKey,
                         modelProvider.providerName(), modelProvider.modelName(), AiCallExecutor.Modality.CHAT),
                 type, supplier);
         if (result.reused()) stats.reused.incrementAndGet();
         else stats.calls.addAndGet(result.attempts());
         return result.value();
+    }
+
+    private void updatePhase(LeaseToken token, String status, String phase, Integer progress,
+                             String qualityStatus, String errorMsg) {
+        token.ensureOwned();
+        if (runMapper.updatePhaseFenced(token.id(), token.owner(), token.version(), status, phase,
+                progress, qualityStatus, errorMsg) != 1) {
+            token.markLost();
+            throw new LeaseLostException("Agent phase write lost lease: id=" + token.id());
+        }
+    }
+
+    private void finish(LeaseToken token, String status, String phase, Integer progress,
+                        Integer replanCount, Integer modelCallCount, Integer reusedCallCount,
+                        String qualityStatus, String contextVersion, String errorMsg) {
+        token.ensureOwned();
+        if (runMapper.finishFenced(token.id(), token.owner(), token.version(), status, phase,
+                progress, replanCount, modelCallCount, reusedCallCount, qualityStatus,
+                contextVersion, errorMsg) != 1) {
+            token.markLost();
+            throw new LeaseLostException("Agent terminal write lost lease: id=" + token.id());
+        }
+    }
+
+    private void scheduleRetry(LeaseToken token, String errorMsg) {
+        transactionTemplate.executeWithoutResult(status -> {
+            if (runMapper.scheduleRetryFenced(token.id(), token.owner(), token.version(), errorMsg) != 1) {
+                token.markLost();
+                throw new LeaseLostException("Agent retry write lost lease: id=" + token.id());
+            }
+            outboxService.enqueueAgent(token.id(), token.version() + 1, "AGENT_AUTO_RETRY_1",
+                    "RETRY_1", VideoAnalysisQueueConfig.AGENT_RETRY_ROUTING_KEY);
+        });
     }
 
     private String hash(String... values) { return HashUtils.sha256(String.join("|", values)); }

@@ -12,10 +12,12 @@ import org.springframework.amqp.support.AmqpHeaders;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 
 import java.io.IOException;
 
 @Component
+@Profile("!maintenance")
 @Slf4j
 public class AgentRunConsumer {
     private final AgentWorkflowService workflowService;

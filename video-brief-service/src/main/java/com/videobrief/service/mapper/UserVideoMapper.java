@@ -16,6 +16,16 @@ public interface UserVideoMapper extends BaseMapper<UserVideo> {
     @Select("""
             SELECT id, user_id, file_id, video_title, gmt_create, gmt_modified
             FROM user_video
+            WHERE id = #{id} AND user_id = #{userId}
+            """)
+    UserVideo selectOwnedById(Long id, Long userId);
+
+    @Select("SELECT user_id FROM user_video WHERE id = #{id}")
+    Long selectOwnerId(Long id);
+
+    @Select("""
+            SELECT id, user_id, file_id, video_title, gmt_create, gmt_modified
+            FROM user_video
             WHERE user_id = #{userId}
             AND file_id = #{fileId}
             """)

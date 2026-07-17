@@ -26,6 +26,7 @@ public class VideoAnalysisTask {
     private String errorMsg;
     private String pipelineVersion;
     private String qualityStatus;
+    private String contextVersion;
     private String leaseOwner;
     private LocalDateTime leaseExpiresAt;
     @Version

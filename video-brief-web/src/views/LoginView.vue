@@ -37,6 +37,7 @@ async function submit() {
         <label>密码<input v-model="password" type="password" autocomplete="current-password" required minlength="6" /></label>
         <p v-if="error" class="error">{{ error }}</p>
         <button class="primary" :disabled="loading" type="submit">{{ loading ? '登录中…' : '登录' }}</button>
+        <RouterLink to="/register">首次使用？创建账号</RouterLink>
       </form>
     </div>
   </section>

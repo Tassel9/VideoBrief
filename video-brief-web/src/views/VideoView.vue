@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '../api'
 import type { AnalysisRun, Artifact, Video, VideoContext } from '../types'
 import { formatBytes, formatTime } from '../utils'
+import { isTerminalStatus, nextPollDelay, shouldLoadContext } from '../polling'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,12 +16,16 @@ const artifact = ref<Artifact>()
 const notice = ref('')
 const starting = ref(false)
 let timer: number | undefined
+let controller: AbortController | undefined
+let stopped = false
+let retryAttempt = 0
+let loadedContextVersion: string | undefined
 
-const finished = computed(() => ['SUCCESS', 'FAILED'].includes(run.value?.status ?? ''))
+const finished = computed(() => isTerminalStatus(run.value?.status))
 const phaseLabel = computed(() => run.value?.currentPhase || video.value?.currentStep || '等待启动')
 
-async function loadVideo() {
-  video.value = await api.video(videoId)
+async function loadVideo(signal?: AbortSignal) {
+  video.value = await api.video(videoId, signal)
 }
 
 async function startAnalysis() {
@@ -29,7 +34,8 @@ async function startAnalysis() {
   try {
     const created = await api.createAnalysis(videoId)
     await router.replace({ query: { runId: created.runId } })
-    await poll()
+    stopped = false
+    await pollOnce()
   } catch (cause) {
     notice.value = errorMessage(cause)
   } finally {
@@ -37,31 +43,65 @@ async function startAnalysis() {
   }
 }
 
-async function poll() {
+async function pollOnce(manual = false) {
+  window.clearTimeout(timer)
+  controller?.abort()
+  controller = new AbortController()
   const runId = Number(route.query.runId)
   try {
-    await loadVideo()
-    if (!runId) return
-    run.value = await api.analysis(videoId, runId)
-    context.value = await api.context(videoId)
-    if (run.value.status === 'SUCCESS') artifact.value = await api.artifact(videoId, runId)
+    await loadVideo(controller.signal)
+    if (!runId) {
+      stopped = true
+      return
+    }
+    run.value = await api.analysis(videoId, runId, controller.signal)
+    if (shouldLoadContext(run.value.contextVersion, loadedContextVersion, manual)) {
+      const freshContext = await api.context(videoId, 0, Number.MAX_SAFE_INTEGER, controller.signal)
+      context.value = freshContext
+      loadedContextVersion = run.value.contextVersion
+    }
+    if (run.value.status === 'SUCCESS' && !artifact.value) {
+      artifact.value = await api.artifact(videoId, runId, controller.signal)
+    }
+    retryAttempt = 0
+    stopped = finished.value
   } catch (cause) {
+    if (controller.signal.aborted) return
     notice.value = errorMessage(cause)
+    const status = (cause as { response?: { status?: number } }).response?.status
+    if (status === 403 || status === 404) stopped = true
+    else retryAttempt++
+  } finally {
+    if (!stopped) scheduleNext()
   }
+}
+
+function scheduleNext() {
+  timer = window.setTimeout(() => void pollOnce(), nextPollDelay(retryAttempt))
+}
+
+async function refreshNow() {
+  stopped = false
+  await pollOnce(true)
 }
 
 async function retry() {
   if (!run.value) return
   await api.retryAnalysis(videoId, run.value.runId)
   notice.value = '已从最近成功 Checkpoint 提交恢复。'
-  await poll()
+  stopped = false
+  artifact.value = undefined
+  await pollOnce()
 }
 
 onMounted(async () => {
-  await poll()
-  timer = window.setInterval(poll, 2_000)
+  await pollOnce()
 })
-onBeforeUnmount(() => window.clearInterval(timer))
+onBeforeUnmount(() => {
+  stopped = true
+  window.clearTimeout(timer)
+  controller?.abort()
+})
 </script>
 
 <template>
@@ -76,6 +116,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
       {{ starting ? '提交中…' : '创建 V2 分析' }}
     </button>
     <button v-else-if="run.status === 'FAILED'" class="primary" @click="retry">从 Checkpoint 恢复</button>
+    <button v-if="run" type="button" @click="refreshNow">手动刷新</button>
   </section>
 
   <p v-if="notice" class="notice">{{ notice }}</p>

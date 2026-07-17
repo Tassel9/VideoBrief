@@ -5,7 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.common.utils.HashUtils;
 import com.videobrief.model.entity.AnalysisCheckpoint;
 import com.videobrief.service.mapper.AnalysisCheckpointMapper;
+import com.videobrief.worker.lease.FencedWriteExecutor;
+import com.videobrief.worker.lease.LeaseToken;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +20,8 @@ import java.util.Optional;
 public class CheckpointService {
     private final AnalysisCheckpointMapper mapper;
     private final ObjectMapper objectMapper;
+    @Autowired(required = false)
+    private FencedWriteExecutor fencedWriteExecutor;
 
     public <T> Optional<T> load(String scopeType, Long scopeId, String stageKey,
                                 String itemKey, String inputHash, Class<T> type) {
@@ -32,6 +37,20 @@ public class CheckpointService {
 
     public void save(String scopeType, Long scopeId, String stageKey,
                      String itemKey, String inputHash, Object output) {
+        saveInternal(scopeType, scopeId, stageKey, itemKey, inputHash, output);
+    }
+
+    public void save(LeaseToken token, String scopeType, Long scopeId, String stageKey,
+                     String itemKey, String inputHash, Object output) {
+        if (fencedWriteExecutor == null) {
+            throw new IllegalStateException("FencedWriteExecutor is required for leased checkpoint writes");
+        }
+        fencedWriteExecutor.write(token,
+                () -> saveInternal(scopeType, scopeId, stageKey, itemKey, inputHash, output));
+    }
+
+    private void saveInternal(String scopeType, Long scopeId, String stageKey,
+                              String itemKey, String inputHash, Object output) {
         String json = write(output);
         AnalysisCheckpoint checkpoint = new AnalysisCheckpoint();
         checkpoint.setScopeType(scopeType);

@@ -1,12 +1,22 @@
 package com.videobrief.worker.integration;
 
-import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.GetResponse;
+import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.service.config.RedisTokenBucket;
+import com.videobrief.service.config.VideoAnalysisQueueConfig;
+import com.videobrief.service.mapper.VideoAnalysisTaskMapper;
+import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
+import org.apache.ibatis.mapping.Environment;
+import org.apache.ibatis.session.Configuration;
+import org.apache.ibatis.session.SqlSessionFactoryBuilder;
+import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.testcontainers.containers.GenericContainer;
@@ -18,63 +28,84 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.time.Duration;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Testcontainers(disabledWithoutDocker = true)
+@Testcontainers
 class InfrastructureRecoveryTest {
 
     @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
+    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0.43")
             .withDatabaseName("videobrief_test")
             .withUsername("test")
             .withPassword("test");
 
     @Container
-    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+    static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7.4.7-alpine"))
             .withExposedPorts(6379);
 
     @Container
-    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:3.12-management-alpine");
+    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:3.13.7-management-alpine");
 
     @Test
-    void mysqlEnforcesRequestUniquenessAndLeaseCas() throws Exception {
+    void productionMapperRejectsOldWorkerAfterLeaseTakeover() throws Exception {
         try (var connection = DriverManager.getConnection(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
              var statement = connection.createStatement()) {
             statement.execute("""
-                    CREATE TABLE agent_run_test (
+                    CREATE TABLE video_analysis_task (
                       id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                      request_key VARCHAR(64) NOT NULL UNIQUE,
+                      file_id BIGINT NOT NULL,
+                      user_video_id BIGINT,
                       status VARCHAR(20) NOT NULL,
+                      current_step VARCHAR(50),
+                      progress INT DEFAULT 0,
+                      retry_count INT DEFAULT 0,
+                      error_msg VARCHAR(1000),
+                      pipeline_version VARCHAR(50),
+                      quality_status VARCHAR(20),
+                      context_version VARCHAR(100),
                       lease_owner VARCHAR(100),
-                      lease_expires_at DATETIME,
-                      version INT NOT NULL DEFAULT 0
+                      lease_expires_at DATETIME(6),
+                      version INT NOT NULL DEFAULT 0,
+                      gmt_create DATETIME(6),
+                      gmt_modified DATETIME(6)
                     )
                     """);
-            statement.executeUpdate("INSERT INTO agent_run_test(request_key, status) VALUES ('same-request', 'WAITING')");
-            assertThrows(SQLException.class, () -> statement.executeUpdate(
-                    "INSERT INTO agent_run_test(request_key, status) VALUES ('same-request', 'WAITING')"));
+            statement.executeUpdate("""
+                    INSERT INTO video_analysis_task(file_id, status, version, gmt_create, gmt_modified)
+                    VALUES (7, 'WAITING', 0, NOW(), NOW())
+                    """);
+        }
 
-            int first = statement.executeUpdate("""
-                    UPDATE agent_run_test SET status='PROCESSING', lease_owner='worker-a',
-                      lease_expires_at=DATE_ADD(NOW(), INTERVAL 2 MINUTE), version=version+1
-                    WHERE request_key='same-request' AND status='WAITING' AND version=0
-                    """);
-            int duplicate = statement.executeUpdate("""
-                    UPDATE agent_run_test SET status='PROCESSING', lease_owner='worker-b', version=version+1
-                    WHERE request_key='same-request' AND status='WAITING' AND version=0
-                    """);
-            assertEquals(1, first);
-            assertEquals(0, duplicate);
+        UnpooledDataSource dataSource = new UnpooledDataSource(
+                "com.mysql.cj.jdbc.Driver", MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        Configuration configuration = new Configuration(new Environment(
+                "integration", new JdbcTransactionFactory(), dataSource));
+        configuration.setMapUnderscoreToCamelCase(true);
+        configuration.addMapper(VideoAnalysisTaskMapper.class);
+        var factory = new SqlSessionFactoryBuilder().build(configuration);
+
+        try (var session = factory.openSession(true)) {
+            VideoAnalysisTaskMapper mapper = session.getMapper(VideoAnalysisTaskMapper.class);
+            LocalDateTime now = LocalDateTime.now();
+            assertEquals(1, mapper.claimLease(1L, "worker-old", now.plusSeconds(30), now));
+            assertEquals(1, mapper.renewLease(1L, "worker-old", 1, 30));
+
+            try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+                statement.executeUpdate("UPDATE video_analysis_task SET lease_expires_at=DATE_SUB(NOW(), INTERVAL 1 SECOND) WHERE id=1");
+            }
+            assertEquals(1, mapper.claimLease(1L, "worker-new", now.plusSeconds(60), now));
+            assertEquals(0, mapper.finishFenced(1L, "worker-old", 1,
+                    "SUCCESS", "DONE", 100, "PASS", null));
+            assertEquals(1, mapper.finishFenced(1L, "worker-new", 2,
+                    "SUCCESS", "DONE", 100, "PASS", null));
         }
     }
 
@@ -96,52 +127,64 @@ class InfrastructureRecoveryTest {
     }
 
     @Test
-    void rabbitMqDeliversDuplicatesRetriesAfterTtlAndDeadLettersRejectedMessages() throws Exception {
-        ConnectionFactory factory = new ConnectionFactory();
-        factory.setUri(RABBIT.getAmqpUrl());
-        try (Connection connection = factory.newConnection(); Channel channel = connection.createChannel()) {
-            String exchange = "it.video.exchange";
-            String main = "it.video.main";
-            String retry = "it.video.retry";
-            String dlq = "it.video.dlq";
-            channel.exchangeDeclare(exchange, "topic", false, true, null);
+    void productionRabbitTopologyAndConverterSupportDuplicatesLegacyAndDeadLetter() throws Exception {
+        ConnectionFactory rawFactory = new ConnectionFactory();
+        rawFactory.setUri(RABBIT.getAmqpUrl());
+        CachingConnectionFactory springFactory = new CachingConnectionFactory(rawFactory);
+        try {
+            VideoAnalysisQueueConfig topology = new VideoAnalysisQueueConfig();
+            RabbitAdmin admin = new RabbitAdmin(springFactory);
+            admin.declareExchange(topology.videoAnalysisExchange());
+            admin.declareQueue(topology.videoAnalysisQueue());
+            admin.declareBinding(topology.videoAnalysisBinding());
+            admin.declareQueue(topology.retry30sQueue());
+            admin.declareBinding(topology.retry30sBinding());
+            admin.declareQueue(topology.retry2mQueue());
+            admin.declareBinding(topology.retry2mBinding());
+            admin.declareQueue(topology.retry10mQueue());
+            admin.declareBinding(topology.retry10mBinding());
+            admin.declareQueue(topology.dlqQueue());
+            admin.declareBinding(topology.dlqBinding());
+            admin.declareQueue(topology.agentQueue());
+            admin.declareBinding(topology.agentBinding());
+            admin.declareQueue(topology.agentRetryQueue());
+            admin.declareBinding(topology.agentRetryBinding());
 
-            Map<String, Object> mainArgs = new HashMap<>();
-            mainArgs.put("x-dead-letter-exchange", exchange);
-            mainArgs.put("x-dead-letter-routing-key", "dead");
-            channel.queueDeclare(main, false, false, true, mainArgs);
-            channel.queueBind(main, exchange, "parse");
+            RabbitTemplate rabbit = new RabbitTemplate(springFactory);
+            rabbit.setMessageConverter(topology.videoMessageConverter());
+            VideoParseRequestedV2 event = VideoParseRequestedV2.of(7L, 8L,
+                    "OUTBOX", "e".repeat(64));
+            rabbit.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
+                    VideoAnalysisQueueConfig.ROUTING_KEY, event);
+            rabbit.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
+                    VideoAnalysisQueueConfig.ROUTING_KEY, event);
+            assertInstanceOf(VideoParseRequestedV2.class,
+                    rabbit.receiveAndConvert(VideoAnalysisQueueConfig.QUEUE, 2_000));
+            assertInstanceOf(VideoParseRequestedV2.class,
+                    rabbit.receiveAndConvert(VideoAnalysisQueueConfig.QUEUE, 2_000));
 
-            Map<String, Object> retryArgs = new HashMap<>();
-            retryArgs.put("x-message-ttl", 150);
-            retryArgs.put("x-dead-letter-exchange", exchange);
-            retryArgs.put("x-dead-letter-routing-key", "parse");
-            channel.queueDeclare(retry, false, false, true, retryArgs);
-            channel.queueBind(retry, exchange, "retry");
-            channel.queueDeclare(dlq, false, false, true, null);
-            channel.queueBind(dlq, exchange, "dead");
+            rabbit.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
+                    VideoAnalysisQueueConfig.ROUTING_KEY, 42L);
+            assertEquals(42L, rabbit.receiveAndConvert(VideoAnalysisQueueConfig.QUEUE, 2_000));
+            assertEquals(30_000, topology.retry30sQueue().getArguments().get("x-message-ttl"));
+            assertEquals(VideoAnalysisQueueConfig.ROUTING_KEY,
+                    topology.retry30sQueue().getArguments().get("x-dead-letter-routing-key"));
 
-            AMQP.BasicProperties duplicateProps = new AMQP.BasicProperties.Builder()
-                    .messageId("same-idempotency-key")
-                    .build();
-            byte[] payload = "parse-request".getBytes(StandardCharsets.UTF_8);
-            channel.basicPublish(exchange, "parse", duplicateProps, payload);
-            channel.basicPublish(exchange, "parse", duplicateProps, payload);
-            assertEquals("same-idempotency-key", channel.basicGet(main, true).getProps().getMessageId());
-            assertEquals("same-idempotency-key", channel.basicGet(main, true).getProps().getMessageId());
-
-            channel.basicPublish(exchange, "retry", null, "retry-me".getBytes(StandardCharsets.UTF_8));
-            GetResponse retried = await(() -> basicGet(channel, main, true), Duration.ofSeconds(5));
-            assertNotNull(retried);
-            assertEquals("retry-me", new String(retried.getBody(), StandardCharsets.UTF_8));
-
-            channel.basicPublish(exchange, "parse", null, "reject-me".getBytes(StandardCharsets.UTF_8));
-            GetResponse rejected = await(() -> basicGet(channel, main, false), Duration.ofSeconds(2));
-            assertNotNull(rejected);
-            channel.basicReject(rejected.getEnvelope().getDeliveryTag(), false);
-            GetResponse dead = await(() -> basicGet(channel, dlq, true), Duration.ofSeconds(5));
-            assertNotNull(dead);
-            assertEquals("reject-me", new String(dead.getBody(), StandardCharsets.UTF_8));
+            try (Connection connection = rawFactory.newConnection(); Channel channel = connection.createChannel()) {
+                byte[] body = "reject-production-route".getBytes(StandardCharsets.UTF_8);
+                channel.basicPublish(VideoAnalysisQueueConfig.EXCHANGE,
+                        VideoAnalysisQueueConfig.ROUTING_KEY, null, body);
+                GetResponse received = await(() -> basicGet(channel,
+                        VideoAnalysisQueueConfig.QUEUE, false), Duration.ofSeconds(5));
+                assertNotNull(received);
+                channel.basicReject(received.getEnvelope().getDeliveryTag(), false);
+                GetResponse dead = await(() -> basicGet(channel,
+                        VideoAnalysisQueueConfig.DLQ, true), Duration.ofSeconds(5));
+                assertNotNull(dead);
+                assertEquals("reject-production-route", new String(dead.getBody(), StandardCharsets.UTF_8));
+            }
+        } finally {
+            springFactory.destroy();
         }
     }
 

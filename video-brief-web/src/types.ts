@@ -3,6 +3,10 @@ export interface TokenPair {
   refreshToken?: string
 }
 
+export interface SendCodeResult {
+  mockCode?: string
+}
+
 export interface Video {
   id: number
   fileName: string
@@ -58,6 +62,7 @@ export interface AnalysisRun {
   reusedCallCount: number
   qualityStatus: string
   errorMsg?: string
+  contextVersion?: string
 }
 
 export interface VideoContext {

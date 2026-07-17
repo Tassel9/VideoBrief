@@ -6,10 +6,15 @@ spring:
     url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
     username: ${VIDEO_BRIEF_DB_USERNAME:root}
     password: ${VIDEO_BRIEF_DB_PASSWORD:root}
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    validate-on-migrate: true
   data:
     redis:
       host: ${VIDEO_BRIEF_REDIS_HOST:localhost}
       port: ${VIDEO_BRIEF_REDIS_PORT:6379}
+      password: ${VIDEO_BRIEF_REDIS_PASSWORD:}
   rabbitmq:
     host: ${VIDEO_BRIEF_RABBITMQ_HOST:localhost}
     port: ${VIDEO_BRIEF_RABBITMQ_PORT:5672}
@@ -22,7 +27,9 @@ spring:
   servlet:
     multipart:
       max-file-size: 2048MB
-      max-request-size: 2048MB
+      max-request-size: 2050MB
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
 
 mybatis-plus:
   configuration:
@@ -39,6 +46,20 @@ minio:
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 videobrief:
+  sms:
+    mode: ${VIDEO_BRIEF_SMS_MODE:disabled}
+    mock-code: ${VIDEO_BRIEF_SMS_MOCK_CODE:123456}
+  outbox:
+    batch-size: 50
+    poll-interval-ms: 1000
+    lease-seconds: 60
+    confirm-timeout-seconds: 10
+    retry-base-seconds: 1
+    retry-max-seconds: 600
+    alert-attempts: 10
+    published-retention-days: 7
+    compensation-stale-seconds: 60
+    compensation-interval-seconds: 30
   analysis:
     engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
     pipeline-version: v2
@@ -47,10 +68,24 @@ videobrief:
     chunk-size: 5242880
     max-file-size: 2147483648
     cleanup-hours: 24
+    cleanup-enabled: true
+    max-concurrent: 2
+    temp-capacity: 10737418240
+    temp-reserve: 1073741824
+    reservation-lease-seconds: 120
+    cleanup-batch-size: 100
+    cleanup-lease-seconds: 300
+    cleanup-scan-interval-seconds: 60
+    cleanup-retry-base-seconds: 60
+    cleanup-retry-max-seconds: 3600
+    orphan-min-age-hours: 24
+    orphan-scan-interval-minutes: 60
+    ffprobe-path: ${VIDEO_BRIEF_FFPROBE_PATH:ffprobe}
+    ffprobe-timeout-seconds: 30
   jwt:
     secret: ${VIDEO_BRIEF_JWT_SECRET:videobrief-local-dev-jwt-secret-change-before-deploy-256-bits}
-    access-expire: 2h
-    refresh-expire: 7d
+    access-expire: ${VIDEO_BRIEF_JWT_ACCESS_EXPIRE:2h}
+    refresh-expire: ${VIDEO_BRIEF_JWT_REFRESH_EXPIRE:7d}
 
 springdoc:
   swagger-ui:
@@ -65,6 +100,22 @@ knife4j:
 
 server:
   port: 8080
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  health:
+    rabbit:
+      enabled: false
 
 logging:
   level:

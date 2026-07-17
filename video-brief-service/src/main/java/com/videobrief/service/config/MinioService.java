@@ -104,6 +104,23 @@ public class MinioService {
         }
     }
 
+    public void copy(String sourceObjectKey, String destinationObjectKey) {
+        try {
+            minioClient.copyObject(CopyObjectArgs.builder()
+                    .bucket(minioProperties.getBucket())
+                    .object(destinationObjectKey)
+                    .source(CopySource.builder()
+                            .bucket(minioProperties.getBucket())
+                            .object(sourceObjectKey)
+                            .build())
+                    .build());
+        } catch (Exception e) {
+            log.error("MinIO copy failed: source={}, destination={}", sourceObjectKey,
+                    destinationObjectKey, e);
+            throw new BizException("文件提交失败，请稍后重试");
+        }
+    }
+
     /**
      * 获取预签名 URL
      *

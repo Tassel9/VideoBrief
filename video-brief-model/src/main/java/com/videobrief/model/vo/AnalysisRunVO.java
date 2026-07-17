@@ -19,6 +19,7 @@ public class AnalysisRunVO {
     private Integer reusedCallCount;
     private String qualityStatus;
     private String errorMsg;
+    private String contextVersion;
     private LocalDateTime gmtCreate;
     private LocalDateTime gmtModified;
 }

@@ -18,9 +18,14 @@ public class AgentRunMessage implements Serializable {
     private int schemaVersion;
     private Long runId;
     private String trigger;
+    private String eventKey;
     private LocalDateTime requestedAt;
 
     public static AgentRunMessage of(Long runId, String trigger) {
-        return new AgentRunMessage(2, runId, trigger, LocalDateTime.now());
+        return of(runId, trigger, null);
+    }
+
+    public static AgentRunMessage of(Long runId, String trigger, String eventKey) {
+        return new AgentRunMessage(2, runId, trigger, eventKey, LocalDateTime.now());
     }
 }

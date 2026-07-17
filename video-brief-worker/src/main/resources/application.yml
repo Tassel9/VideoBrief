@@ -8,15 +8,22 @@ spring:
     url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
     username: ${VIDEO_BRIEF_DB_USERNAME:root}
     password: ${VIDEO_BRIEF_DB_PASSWORD:root}
+  flyway:
+    enabled: false
   data:
     redis:
       host: ${VIDEO_BRIEF_REDIS_HOST:localhost}
       port: ${VIDEO_BRIEF_REDIS_PORT:6379}
+      password: ${VIDEO_BRIEF_REDIS_PASSWORD:}
   rabbitmq:
     host: ${VIDEO_BRIEF_RABBITMQ_HOST:localhost}
     port: ${VIDEO_BRIEF_RABBITMQ_PORT:5672}
     username: ${VIDEO_BRIEF_RABBITMQ_USERNAME:guest}
     password: ${VIDEO_BRIEF_RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
     listener:
       simple:
         acknowledge-mode: manual
@@ -47,6 +54,18 @@ minio:
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 videobrief:
+  outbox:
+    enabled: true
+    batch-size: 50
+    poll-interval-ms: 1000
+    lease-seconds: 60
+    confirm-timeout-seconds: 10
+    retry-base-seconds: 1
+    retry-max-seconds: 600
+    alert-attempts: 10
+    published-retention-days: 7
+    compensation-stale-seconds: 60
+    compensation-interval-seconds: 30
   ai:
     chat:
       base-url: ${VIDEO_BRIEF_AI_CHAT_BASE_URL:https://api.openai.com}
@@ -87,6 +106,8 @@ videobrief:
       agent-core: 2
       agent-max: 4
       agent-queue: 50
+  upload:
+    cleanup-enabled: false
   ai-rate-limit:
     chat-capacity: 20
     chat-refill-per-second: 2.0

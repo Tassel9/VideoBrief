@@ -11,8 +11,11 @@ import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.MinioService;
 import com.videobrief.service.mapper.OcrSegmentMapper;
 import com.videobrief.service.mapper.TranscriptSegmentMapper;
+import com.videobrief.service.mapper.VideoAnalysisTaskMapper;
 import com.videobrief.service.mapper.VideoContextSegmentMapper;
 import com.videobrief.worker.domain.MediaModels;
+import com.videobrief.worker.lease.FencedWriteExecutor;
+import com.videobrief.worker.lease.LeaseToken;
 import com.videobrief.worker.provider.TranscriptionProvider;
 import com.videobrief.worker.provider.VisionOcrProvider;
 import lombok.RequiredArgsConstructor;
@@ -41,15 +44,18 @@ public class VideoContextPipelineService {
     private final TranscriptSegmentMapper transcriptMapper;
     private final OcrSegmentMapper ocrMapper;
     private final VideoContextSegmentMapper contextMapper;
+    private final VideoAnalysisTaskMapper taskMapper;
     private final CheckpointService checkpointService;
     private final AiCallExecutor aiCallExecutor;
     private final VideoContextAssembler contextAssembler;
     private final AnalysisProperties properties;
     private final ObjectMapper objectMapper;
+    private final FencedWriteExecutor fencedWriteExecutor;
     @Qualifier("aiExecutor")
     private final AsyncTaskExecutor aiExecutor;
 
-    public MediaModels.VideoContextResult build(Long taskId, FileObject fileObject) {
+    public MediaModels.VideoContextResult build(LeaseToken token, FileObject fileObject) {
+        Long taskId = token.id();
         Path workDir = Path.of(properties.getWorkDir(), "task-" + taskId + "-" + UUID.randomUUID());
         try {
             Files.createDirectories(workDir);
@@ -65,7 +71,7 @@ public class VideoContextPipelineService {
                             MediaModels.MediaMetadata.class)
                     .orElseGet(() -> {
                         MediaModels.MediaMetadata value = ffmpegService.probe(videoPath);
-                        checkpointService.save("PARSE", taskId, "MEDIA_PROBE", "", mediaHash, value);
+                        checkpointService.save(token, "PARSE", taskId, "MEDIA_PROBE", "", mediaHash, value);
                         return value;
                     });
 
@@ -75,9 +81,9 @@ public class VideoContextPipelineService {
                     videoPath, workDir.resolve("frames"), metadata);
 
             CompletableFuture<BranchResult<MediaModels.TranscriptEvidence>> asr =
-                    CompletableFuture.supplyAsync(() -> transcribe(taskId, fileObject, slices), aiExecutor);
+                    CompletableFuture.supplyAsync(() -> transcribe(token, fileObject, slices), aiExecutor);
             CompletableFuture<BranchResult<MediaModels.OcrEvidence>> ocr =
-                    CompletableFuture.supplyAsync(() -> recognize(taskId, fileObject, frames), aiExecutor);
+                    CompletableFuture.supplyAsync(() -> recognize(token, fileObject, frames), aiExecutor);
 
             BranchResult<MediaModels.TranscriptEvidence> asrResult = asr.join();
             BranchResult<MediaModels.OcrEvidence> ocrResult = ocr.join();
@@ -86,7 +92,7 @@ public class VideoContextPipelineService {
             issues.addAll(ocrResult.issues());
             String quality = issues.isEmpty() ? "FULL" : "DEGRADED";
 
-            persistEvidence(fileObject.getId(), asrResult.values(), ocrResult.values());
+            persistEvidence(token, fileObject.getId(), asrResult.values(), ocrResult.values());
             String fuseHash = hash(fileObject.getFileMd5(), properties.getPipelineVersion(),
                     String.valueOf(properties.getContextWindowSeconds()), String.valueOf(metadata.durationMs()),
                     write(asrResult.values()), write(ocrResult.values()));
@@ -95,12 +101,13 @@ public class VideoContextPipelineService {
                     .orElseGet(() -> {
                         List<VideoContextSegment> value = contextAssembler.assemble(fileObject.getId(),
                                 metadata.durationMs(), asrResult.values(), ocrResult.values());
-                        checkpointService.save("PARSE", taskId, "CONTEXT_FUSE", "", fuseHash, value);
+                        checkpointService.save(token, "PARSE", taskId, "CONTEXT_FUSE", "", fuseHash, value);
                         return value;
                     });
-            persistContext(fileObject.getId(), context);
+            String contextVersion = contextVersion(context);
+            persistContext(token, fileObject.getId(), context, contextVersion);
             return new MediaModels.VideoContextResult(asrResult.values(), ocrResult.values(),
-                    quality, issues, contextVersion(context));
+                    quality, issues, contextVersion);
         } catch (Exception e) {
             throw e instanceof RuntimeException runtime ? runtime
                     : new IllegalStateException("VideoContext build failed", e);
@@ -109,8 +116,9 @@ public class VideoContextPipelineService {
         }
     }
 
-    private BranchResult<MediaModels.TranscriptEvidence> transcribe(Long taskId, FileObject file,
+    private BranchResult<MediaModels.TranscriptEvidence> transcribe(LeaseToken token, FileObject file,
                                                                      List<MediaModels.AudioSlice> slices) {
+        Long taskId = token.id();
         if (slices.isEmpty()) return new BranchResult<>(List.of(), List.of());
         Semaphore limit = new Semaphore(2);
         List<String> issues = Collections.synchronizedList(new ArrayList<>());
@@ -132,10 +140,10 @@ public class VideoContextPipelineService {
                                 "ASR_SEGMENT:" + slice.index(), inputHash,
                                 transcriptionProvider.providerName(), transcriptionProvider.modelName(),
                                 AiCallExecutor.Modality.TRANSCRIPTION);
-                        List<MediaModels.TranscriptEvidence> values = aiCallExecutor.execute(request,
+                        List<MediaModels.TranscriptEvidence> values = aiCallExecutor.execute(token, request,
                                 new TypeReference<List<MediaModels.TranscriptEvidence>>() {},
                                 () -> transcriptionProvider.transcribe(slice)).value();
-                        checkpointService.save("PARSE", taskId, "ASR_SEGMENT",
+                        checkpointService.save(token, "PARSE", taskId, "ASR_SEGMENT",
                                 String.valueOf(slice.index()), inputHash, values);
                         return values;
                     } catch (Exception e) {
@@ -150,8 +158,9 @@ public class VideoContextPipelineService {
         return new BranchResult<>(values, List.copyOf(issues));
     }
 
-    private BranchResult<MediaModels.OcrEvidence> recognize(Long taskId, FileObject file,
+    private BranchResult<MediaModels.OcrEvidence> recognize(LeaseToken token, FileObject file,
                                                              List<MediaModels.KeyFrame> frames) {
+        Long taskId = token.id();
         if (frames.isEmpty()) return new BranchResult<>(List.of(), List.of());
         Semaphore limit = new Semaphore(2);
         List<String> issues = Collections.synchronizedList(new ArrayList<>());
@@ -176,10 +185,10 @@ public class VideoContextPipelineService {
                                 "OCR_BATCH:" + frame.index(), inputHash,
                                 visionOcrProvider.providerName(), visionOcrProvider.modelName(),
                                 AiCallExecutor.Modality.VISION);
-                        List<MediaModels.OcrEvidence> values = aiCallExecutor.execute(request,
+                        List<MediaModels.OcrEvidence> values = aiCallExecutor.execute(token, request,
                                 new TypeReference<List<MediaModels.OcrEvidence>>() {},
                                 () -> visionOcrProvider.recognize(List.of(frame))).value();
-                        checkpointService.save("PARSE", taskId, "OCR_BATCH",
+                        checkpointService.save(token, "PARSE", taskId, "OCR_BATCH",
                                 String.valueOf(frame.index()), inputHash, values);
                         return values;
                     } catch (Exception e) {
@@ -194,36 +203,46 @@ public class VideoContextPipelineService {
         return new BranchResult<>(values, List.copyOf(issues));
     }
 
-    private void persistEvidence(Long fileId, List<MediaModels.TranscriptEvidence> transcripts,
+    private void persistEvidence(LeaseToken token, Long fileId,
+                                 List<MediaModels.TranscriptEvidence> transcripts,
                                  List<MediaModels.OcrEvidence> ocr) {
-        transcriptMapper.deleteByFileId(fileId);
-        ocrMapper.deleteByFileId(fileId);
-        for (MediaModels.TranscriptEvidence value : transcripts) {
-            TranscriptSegment entity = new TranscriptSegment();
-            entity.setFileId(fileId);
-            entity.setSegmentIndex(value.segmentIndex());
-            entity.setStartTime(value.startMs() / 1000.0);
-            entity.setEndTime(value.endMs() / 1000.0);
-            entity.setContent(value.content());
-            entity.setGmtCreate(LocalDateTime.now());
-            transcriptMapper.insert(entity);
-        }
-        for (MediaModels.OcrEvidence value : ocr) {
-            OcrSegment entity = new OcrSegment();
-            entity.setFileId(fileId);
-            entity.setFrameIndex(value.frameIndex());
-            entity.setTimestampMs(value.timestampMs());
-            entity.setFrameObjectKey(value.frameObjectKey());
-            entity.setContent(value.content());
-            entity.setConfidence(value.confidence());
-            entity.setGmtCreate(LocalDateTime.now());
-            ocrMapper.insert(entity);
-        }
+        fencedWriteExecutor.write(token, () -> {
+            transcriptMapper.deleteByFileId(fileId);
+            ocrMapper.deleteByFileId(fileId);
+            for (MediaModels.TranscriptEvidence value : transcripts) {
+                TranscriptSegment entity = new TranscriptSegment();
+                entity.setFileId(fileId);
+                entity.setSegmentIndex(value.segmentIndex());
+                entity.setStartTime(value.startMs() / 1000.0);
+                entity.setEndTime(value.endMs() / 1000.0);
+                entity.setContent(value.content());
+                entity.setGmtCreate(LocalDateTime.now());
+                transcriptMapper.insert(entity);
+            }
+            for (MediaModels.OcrEvidence value : ocr) {
+                OcrSegment entity = new OcrSegment();
+                entity.setFileId(fileId);
+                entity.setFrameIndex(value.frameIndex());
+                entity.setTimestampMs(value.timestampMs());
+                entity.setFrameObjectKey(value.frameObjectKey());
+                entity.setContent(value.content());
+                entity.setConfidence(value.confidence());
+                entity.setGmtCreate(LocalDateTime.now());
+                ocrMapper.insert(entity);
+            }
+        });
     }
 
-    private void persistContext(Long fileId, List<VideoContextSegment> values) {
-        contextMapper.deleteByFileId(fileId);
-        values.forEach(contextMapper::insert);
+    private void persistContext(LeaseToken token, Long fileId, List<VideoContextSegment> values,
+                                String contextVersion) {
+        fencedWriteExecutor.write(token, () -> {
+            contextMapper.deleteByFileId(fileId);
+            values.forEach(contextMapper::insert);
+            if (taskMapper.setContextVersionFenced(token.id(), token.owner(), token.version(),
+                    contextVersion) != 1) {
+                throw new IllegalStateException("Context version write rejected by lease fence");
+            }
+        });
     }
 
     private String contextVersion(List<VideoContextSegment> context) {
