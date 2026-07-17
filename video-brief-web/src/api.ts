@@ -83,6 +83,10 @@ function clearSessionOnce() {
   if (location.pathname !== '/login') location.assign('/login')
 }
 
+export function markSessionActive() {
+  sessionCleanupStarted = false
+}
+
 async function data<T>(promise: Promise<{ data: Envelope<T> }>): Promise<T> {
   return (await promise).data.data
 }

@@ -4,12 +4,16 @@ import cn.hutool.core.util.StrUtil;
 import com.videobrief.common.exception.BizException;
 import io.minio.*;
 import io.minio.http.Method;
+import io.minio.messages.Item;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -104,6 +108,42 @@ public class MinioService {
         }
     }
 
+    public void deleteStrict(String objectKey) {
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder()
+                    .bucket(minioProperties.getBucket())
+                    .object(objectKey)
+                    .build());
+        } catch (Exception e) {
+            throw new IllegalStateException("MinIO orphan cleanup failed for " + objectKey, e);
+        }
+    }
+
+    public List<StoredObject> list(String prefix) {
+        return list(prefix, 1000);
+    }
+
+    public List<StoredObject> list(String prefix, int pageSize) {
+        try {
+            List<StoredObject> objects = new ArrayList<>();
+            Iterable<Result<Item>> results = minioClient.listObjects(ListObjectsArgs.builder()
+                    .bucket(minioProperties.getBucket())
+                    .prefix(prefix)
+                    .maxKeys(Math.min(1000, Math.max(1, pageSize)))
+                    .recursive(true)
+                    .build());
+            for (Result<Item> result : results) {
+                Item item = result.get();
+                if (!item.isDir()) {
+                    objects.add(new StoredObject(item.objectName(), item.lastModified().toInstant()));
+                }
+            }
+            return objects;
+        } catch (Exception e) {
+            throw new IllegalStateException("MinIO orphan listing failed for prefix " + prefix, e);
+        }
+    }
+
     public void copy(String sourceObjectKey, String destinationObjectKey) {
         try {
             minioClient.copyObject(CopyObjectArgs.builder()
@@ -159,5 +199,8 @@ public class MinioService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public record StoredObject(String objectKey, Instant lastModified) {
     }
 }

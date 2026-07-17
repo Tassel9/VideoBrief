@@ -89,7 +89,7 @@ public class UploadReservationFilter extends OncePerRequestFilter {
         try {
             Path root = Path.of(properties.getTempDir()).toAbsolutePath().normalize();
             Files.createDirectories(root);
-            long required = Math.multiplyExact(length, 2L) + properties.getTempReserve();
+            long required = Math.addExact(Math.multiplyExact(length, 2L), properties.getTempReserve());
             if (Files.getFileStore(root).getUsableSpace() < required) {
                 fail(response, 507, "上传临时空间不足");
                 return;

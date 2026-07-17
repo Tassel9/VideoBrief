@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { api } from '../api'
+import { api, markSessionActive } from '../api'
 
 const ACCESS_KEY = 'videobrief.accessToken'
 const REFRESH_KEY = 'videobrief.refreshToken'
@@ -14,6 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
     accessToken.value = tokens.accessToken
     localStorage.setItem(ACCESS_KEY, tokens.accessToken)
     if (tokens.refreshToken) localStorage.setItem(REFRESH_KEY, tokens.refreshToken)
+    markSessionActive()
   }
 
   function logout() {

@@ -1,6 +1,6 @@
 # VideoBrief V2 技术栈
 
-最后更新：2026-07-17
+最后更新：2026-07-18
 
 | 层级 | 技术 | 版本/用途 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | API 安全 | Spring Security + JWT | 无状态认证和用户视频归属校验 |
 | Web | Vue 3 + TypeScript + Vite | Pinia、Vue Router、Axios、spark-md5 |
 | Web 网关 | Nginx | 静态资源和 `/api` 反向代理 |
-| 测试 | JUnit 5、Mockito、Testcontainers、Vitest、Playwright | 单元、真实基础设施、前端策略与浏览器 E2E |
+| 测试 | JUnit 5、Mockito、Testcontainers、Vitest、Vue Test Utils、jsdom、Playwright | 103 个后端测试、13 个前端测试、真实基础设施与 2 个浏览器 E2E |
 
 ## 选型边界
 

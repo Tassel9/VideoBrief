@@ -49,6 +49,7 @@ services:
       VIDEO_BRIEF_RABBITMQ_PASSWORD: videobrief-test-rabbit-password
       VIDEO_BRIEF_MINIO_ACCESS_KEY: videobrief_test
       VIDEO_BRIEF_MINIO_SECRET_KEY: videobrief-test-minio-password
+      VIDEO_BRIEF_MOCK_FAIL_UNTIL_MANUAL_RETRY: "true"
   web:
     ports: !override
       - "127.0.0.1:${VIDEO_BRIEF_TEST_WEB_PORT:-18081}:80"

@@ -1,6 +1,6 @@
 # VideoBrief V2 架构说明
 
-最后更新：2026-07-17。本文只描述已经落地并通过本地门禁的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
+最后更新：2026-07-18。本文只描述已经落地并通过本地门禁的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
 
 ## 1. 组件边界
 
@@ -38,6 +38,8 @@ video-brief-worker --> FFprobe / FFmpeg
 上传 init 先按完整文件 MD5 查找已有对象，命中时直接返回 `instantUpload=true`；否则恢复同用户、同 MD5、同大小的有效会话，或创建新会话。分片写入 `.part`，完成 MD5 校验后原子移动。complete 使用 Redisson 锁和数据库状态 CAS，齐片、大小与完整 MD5 全部通过后才写入 MinIO。
 
 普通上传不信任客户端 MD5：请求体先落到随机临时文件并流式计算服务端 MD5，FFprobe 确认存在视频轨后上传随机 `staging/uploads/*` 对象；随后以实际 MD5 获取 watchdog 锁、二次查重、server-side copy 到正式 key，并在短事务中写 file/user/task/outbox。数据库失败时只清理本请求创建且仍无数据库引用的正式对象，finally 清理 staging 与本地临时文件。
+
+会话清理通过 version/lease CAS 领取过期 `UPLOADING/FAILED/MERGING` 与可接管 `CLEANING`，按 lease/3 续租并回收 Redis key、分片和 merge 文件。独立 orphan 扫描只处理可信命名的本地直接子文件和超过最小存活时间的 MinIO staging/final 对象；final 删除前获取同一 MD5 锁并再次确认数据库无引用，MinIO 列举按配置页大小遍历全部页。Worker 不装配这些清理 Job。
 
 业务状态和待投递事件在同一个数据库短事务中提交：
 

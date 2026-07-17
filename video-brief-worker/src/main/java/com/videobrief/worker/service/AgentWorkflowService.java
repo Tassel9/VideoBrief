@@ -78,6 +78,11 @@ public class AgentWorkflowService {
         try (LeaseHeartbeatService.LeaseHandle ignored = heartbeatService.start(token)) {
             List<VideoContextSegment> context = contextMapper.selectByFileId(run.getFileId());
             if (context.isEmpty()) throw new IllegalStateException("VideoContext is not ready");
+            if (properties.isMockFailUntilManualRetry()
+                    && "mock".equalsIgnoreCase(properties.getProvider())
+                    && !"MANUAL_RETRY".equals(trigger)) {
+                throw new IllegalStateException("Injected mock agent failure before manual retry");
+            }
             List<String> requested = read(run.getArtifactTypes(), new TypeReference<>() {});
             String contextVersion = contextVersion(context);
             run.setContextVersion(contextVersion);

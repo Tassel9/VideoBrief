@@ -23,7 +23,7 @@ public class VideoMediaValidator {
                 "-of", "default=noprint_wrappers=1:nokey=1", mediaFile.toString());
         Process process = null;
         try {
-            process = new ProcessBuilder(command).start();
+            process = start(command);
             Process running = process;
             CompletableFuture<String> stdout = CompletableFuture.supplyAsync(
                     () -> readBounded(running.getInputStream()));
@@ -44,6 +44,10 @@ public class VideoMediaValidator {
             if (process != null) process.destroyForcibly();
             throw new BizException("FFprobe 不可用或媒体校验失败");
         }
+    }
+
+    Process start(List<String> command) throws Exception {
+        return new ProcessBuilder(command).start();
     }
 
     private String readBounded(InputStream input) {

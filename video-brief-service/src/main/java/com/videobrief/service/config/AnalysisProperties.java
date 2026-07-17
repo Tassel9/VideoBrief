@@ -23,6 +23,7 @@ public class AnalysisProperties {
     private int maxPlanSteps = 8;
     private int maxReplans = 2;
     private int leaseSeconds = 120;
+    private boolean mockFailUntilManualRetry = false;
     private String ffmpegPath = "ffmpeg";
     private String ffprobePath = "ffprobe";
     private String workDir = System.getProperty("java.io.tmpdir") + "/videobrief/analysis";

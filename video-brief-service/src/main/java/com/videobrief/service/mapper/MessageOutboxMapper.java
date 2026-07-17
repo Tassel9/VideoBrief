@@ -13,6 +13,9 @@ public interface MessageOutboxMapper extends BaseMapper<MessageOutbox> {
     @Select("SELECT * FROM message_outbox WHERE event_key = #{eventKey} LIMIT 1")
     MessageOutbox selectByEventKey(String eventKey);
 
+    @Select("SELECT * FROM message_outbox WHERE id = #{id} LIMIT 1")
+    MessageOutbox selectClaimedById(Long id);
+
     @Select("""
             SELECT current.* FROM message_outbox current
             WHERE current.next_attempt_at <= NOW()

@@ -10,7 +10,7 @@ VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频
 - `MEDIA_PROBE`、`ASR_SEGMENT`、`OCR_BATCH`、`CONTEXT_FUSE`、`PLAN`、`EXECUTE_STEP`、`CRITIQUE`、`REPLAN`、`PUBLISH` 阶段 Checkpoint。
 - RabbitMQ 手动 ACK、事务 Outbox、确认式发布、租约心跳与 fencing CAS、TTL 重试和 DLQ；同时兼容旧 `Long taskId` 消息。
 - Redis Lua 令牌桶、`Retry-After`、Full Jitter 指数退避，以及 `model_invocation` 调用审计。
-- MD5 秒传、分片 MD5、断点续传、`.part` 原子移动、普通上传服务端完整 MD5/FFprobe 校验、MinIO staging 提交和 Redisson watchdog 锁。
+- MD5 秒传、分片 MD5、断点续传、`.part` 原子移动、普通上传服务端完整 MD5/FFprobe 校验、MinIO staging 提交、Redisson watchdog 锁和本地/对象 orphan 回收。
 - Vue 3 演示端提供首次注册、单飞 Token 刷新、终态停止轮询，并展示 ASR/OCR 时间轴、质量降级原因、Agent 阶段和 `VideoBriefArtifactV1`。
 
 ## 技术栈
@@ -119,7 +119,7 @@ docker compose config
 .\scripts\verify-hardening.ps1
 ```
 
-完整门禁包含 81 个后端测试、6 个前端单元测试、类型检查/构建、真实 MySQL/Redis/RabbitMQ Testcontainers、local/prod Compose 正反向检查、空库注册登录烟测和 Playwright E2E。详细结果见 `doc/verification/project-hardening-verification-2026-07-17.md`；真实 API 冒烟仅在三类密钥均显式提供时执行。
+完整门禁包含 103 个后端测试、13 个前端单元测试、类型检查/构建、真实 MySQL/Redis/RabbitMQ/MinIO Testcontainers、local/prod Compose 正反向检查、空库注册登录烟测和 2 个 Playwright E2E。浏览器闭环覆盖注册登录、真实 401 refresh、最小视频上传、失败/成功终态停止轮询、双用户越权和 Checkpoint 恢复。详细结果见 `doc/verification/project-hardening-verification-2026-07-17.md`；真实 API 冒烟仅在三类密钥均显式提供时执行。
 
 ## 故障恢复
 

@@ -6,7 +6,7 @@
 > 对应计划：`doc/plans/project-hardening-plan-2026-07-17.md`
 > 基线：`main` / `f1a32ce`
 
-> 验证结论：Q-001 至 Q-012 均已关闭；31 个后端测试套件共 81 tests、6 个前端单元测试及 Playwright E2E 全部通过，基础设施测试 0 skipped。逐项证据见 `doc/verification/project-hardening-verification-2026-07-17.md`。真实模型与固定环境性能基准继续作为 V2 独立外部门禁。
+> 验证结论：Q-001 至 Q-012 均已关闭；38 个后端测试套件共 103 tests、13 个前端单元测试及 Playwright 2/2 全部通过，基础设施测试 0 skipped。逐项证据见 `doc/verification/project-hardening-verification-2026-07-17.md`。真实模型与固定环境性能基准继续作为 V2 独立外部门禁。
 
 ## 1. 目标与范围
 

@@ -46,33 +46,34 @@ async function startAnalysis() {
 async function pollOnce(manual = false) {
   window.clearTimeout(timer)
   controller?.abort()
-  controller = new AbortController()
+  const requestController = new AbortController()
+  controller = requestController
   const runId = Number(route.query.runId)
   try {
-    await loadVideo(controller.signal)
+    await loadVideo(requestController.signal)
     if (!runId) {
       stopped = true
       return
     }
-    run.value = await api.analysis(videoId, runId, controller.signal)
+    run.value = await api.analysis(videoId, runId, requestController.signal)
     if (shouldLoadContext(run.value.contextVersion, loadedContextVersion, manual)) {
-      const freshContext = await api.context(videoId, 0, Number.MAX_SAFE_INTEGER, controller.signal)
+      const freshContext = await api.context(videoId, 0, Number.MAX_SAFE_INTEGER, requestController.signal)
       context.value = freshContext
       loadedContextVersion = run.value.contextVersion
     }
     if (run.value.status === 'SUCCESS' && !artifact.value) {
-      artifact.value = await api.artifact(videoId, runId, controller.signal)
+      artifact.value = await api.artifact(videoId, runId, requestController.signal)
     }
     retryAttempt = 0
     stopped = finished.value
   } catch (cause) {
-    if (controller.signal.aborted) return
+    if (requestController.signal.aborted) return
     notice.value = errorMessage(cause)
     const status = (cause as { response?: { status?: number } }).response?.status
     if (status === 403 || status === 404) stopped = true
     else retryAttempt++
   } finally {
-    if (!stopped) scheduleNext()
+    if (controller === requestController && !stopped) scheduleNext()
   }
 }
 

@@ -42,7 +42,7 @@ public class OutboxPublisher {
         if (mapper.claim(candidate.getId(), candidate.getVersion(), owner, properties.getLeaseSeconds()) != 1) {
             return;
         }
-        MessageOutbox claimed = mapper.selectById(candidate.getId());
+        MessageOutbox claimed = mapper.selectClaimedById(candidate.getId());
         if (claimed == null || !owner.equals(claimed.getLeaseOwner())) return;
         try {
             Object payload = payload(claimed);

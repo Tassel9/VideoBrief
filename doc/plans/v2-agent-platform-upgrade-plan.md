@@ -61,8 +61,8 @@
 - [x] 同步 README、架构、进度、CHANGELOG 和验证报告。
 - [ ] 三套真实 API 小视频冒烟：等待密钥。
 - [ ] 10/30/60 分钟固定环境串/并行各 3 次：等待基准环境和真实模型配置。
-- [x] Playwright 浏览器闭环：首次注册、登录和真实短 TTL Access Token 自动刷新通过。
-- [ ] 提交 `docs: complete v2 delivery documentation`。
+- [x] Playwright 浏览器闭环：首次注册、登录、真实短 TTL Access Token 自动刷新、上传、双用户越权、失败恢复和终态停止轮询通过。
+- [x] 提交 `docs: complete v2 delivery documentation`（`f1a32ce`）。
 
 加固批次补充完成了旧 API/Agent 权限隔离、租约 fencing、事务 Outbox、普通上传服务端校验、完整清理、Flyway 和 local/production Compose 边界。实施与证据分别见 `project-hardening-plan-2026-07-17.md` 和 `../verification/project-hardening-verification-2026-07-17.md`。
 

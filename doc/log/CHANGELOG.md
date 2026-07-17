@@ -7,7 +7,7 @@
 - Flyway V1–V4、schema preflight/advisory lock、Agent visibility/contextVersion 回填和 `message_outbox`。
 - Parse/Agent lease/3 心跳、owner/version fencing 写入、Outbox confirm/return 发布、卡单补偿、maintenance 重放和已发布事件保留。
 - 普通上传服务端 MD5、FFprobe、随机本地/MinIO staging、server-side copy、watchdog 锁和数据库失败对象回收。
-- 上传 reservation/空间门禁、UPLOADING/FAILED/MERGING 清理状态机、Redis/分片/merge 回收和分页重试。
+- 上传 reservation/空间门禁、UPLOADING/FAILED/MERGING 清理状态机、Redis/分片/merge 回收、本地/MinIO orphan 分页扫描和失败重试。
 - local-only Mock 验证码、注册页面、Axios 单飞 refresh、JSON 401、终态停止轮询与 contextVersion 增量加载。
 - local/prod/test Compose 分层、生产强凭据校验、隔离 HTTP 冒烟、Playwright E2E 和一键加固门禁脚本。
 
@@ -30,8 +30,8 @@
 ### Verified
 
 - `.\scripts\verify-hardening.ps1`：通过。
-- Maven：31 suites、81 tests、0 failure、0 error、0 skipped。
-- 前端：3 个 Vitest 文件、6 tests；TypeScript、Vite build、Playwright 1/1 通过。
+- Maven：38 suites、103 tests、0 failure、0 error、0 skipped。
+- 前端：5 个 Vitest 文件、13 tests；TypeScript、Vite build、Playwright 2/2 通过。
 - Flyway 真实 MySQL和生产 Mapper/Redis/RabbitMQ Testcontainers：通过且基础设施测试 0 skipped。
 - local/test/prod Compose、production secret 正反检查、空卷注册登录 smoke：通过。
 

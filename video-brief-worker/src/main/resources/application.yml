@@ -82,6 +82,7 @@ videobrief:
   analysis:
     engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
     provider: ${VIDEO_BRIEF_AI_PROVIDER:mock}
+    mock-fail-until-manual-retry: ${VIDEO_BRIEF_MOCK_FAIL_UNTIL_MANUAL_RETRY:false}
     pipeline-version: v2
     prompt-version: v2.0.0
     audio-segment-seconds: 600

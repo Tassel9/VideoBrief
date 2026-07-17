@@ -66,4 +66,4 @@ V2 HTTP 查询验证：status、artifact、context 全部在带用户 Token 的�
 
 ## 5. 2026-07-17 加固补充验证
 
-后续项目加固已使用 Playwright Chromium 完成首次注册、登录和真实短 TTL Access Token 自动刷新 E2E，并把 Maven 回归扩展到 81 tests、前端扩展到 6 tests。该结果不改写 2026-07-15 当次验证事实；最新权限、租约、Outbox、上传、迁移与部署证据统一见 `project-hardening-verification-2026-07-17.md`。
+后续项目加固已使用 Playwright Chromium 完成首次注册、登录、真实短 TTL Access Token 自动刷新，以及最小视频上传、终态停止轮询、双用户越权和 Checkpoint 恢复 E2E；Maven 回归扩展到 103 tests，前端扩展到 13 tests。该结果不改写 2026-07-15 当次验证事实；最新权限、租约、Outbox、上传、迁移与部署证据统一见 `project-hardening-verification-2026-07-17.md`。

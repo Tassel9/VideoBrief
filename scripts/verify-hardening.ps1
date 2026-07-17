@@ -28,6 +28,9 @@ Assert-NativeSuccess 'Maven test suite'
 
 $requiredSuites = @(
     'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.HardeningMigrationIntegrationTest.xml',
+    'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.UploadCleanupMapperIntegrationTest.xml',
+    'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.UploadReservationFilterIntegrationTest.xml',
+    'video-brief-service\target\surefire-reports\TEST-com.videobrief.service.config.UploadOrphanCleanupIntegrationTest.xml',
     'video-brief-worker\target\surefire-reports\TEST-com.videobrief.worker.integration.InfrastructureRecoveryTest.xml'
 )
 foreach ($relative in $requiredSuites) {

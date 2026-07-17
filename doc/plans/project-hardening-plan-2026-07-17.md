@@ -1,12 +1,11 @@
 # VideoBrief 项目加固实施计划（2026-07-17）
 
-> 状态：核心实施完成，本地加固门禁通过
+> 状态：全部实施完成，本地加固门禁通过
 > 主题：`project-hardening`
 > 对应需求：`doc/requirements/project-hardening-requirements-2026-07-17.md`
 > 问题来源：`doc/question/current-project-issues-2026-07-17.md`
 > 基线：`main` / `f1a32ce`
-> 执行结果：Q-001 至 Q-012 已关闭；`.\\scripts\\verify-hardening.ps1` 退出码 0，后端 81 tests、前端 6 tests、Playwright 1/1，基础设施测试 0 skipped。逐项证据见 `doc/verification/project-hardening-verification-2026-07-17.md`。
-> 说明：未勾选项是计划细化时增加的扩展覆盖场景，不改变 12 项源问题的关闭结论；在补齐对应自动化证据前不得把这些条目写成已验证。
+> 执行结果：Q-001 至 Q-012 已关闭；`.\\scripts\\verify-hardening.ps1` 退出码 0，后端 103 tests、前端 13 tests、Playwright 2/2，基础设施测试 0 skipped。逐项证据见 `doc/verification/project-hardening-verification-2026-07-17.md`。
 
 ## 1. 执行原则
 
@@ -43,7 +42,7 @@
 - [x] A-03 删除 Controller 中按 taskId 猜测和 `selectList(null)` 全表扫描；统一 404、403、409 响应。此时允许保留现有发送适配器作为阶段内过渡，但 Q-001 只标“授权子项完成”，不得在 C 阶段 Outbox 子项完成前关闭。
 - [x] A-04 在 API 引入 `flyway-core`、`flyway-mysql`、Actuator 和 MySQL Testcontainers 测试依赖；Worker 显式禁用 Flyway；现有 H2 单元测试 profile 显式禁用 Flyway并继续只承担窄测试，迁移/Mapper 验收另用真实 MySQL profile；把当前 M1、V2 schema 固化为不可变 `V1`、`V2` migration，并移除 Compose 对同一 schema 的 initdb 挂载。
 - [x] A-05 建立精确 schema manifest，使用 `information_schema` 实现只读 preflight，区分空库、纯 M1、完整 V2、部分 V2/漂移；差异输出限定为表、列、类型、可空性和索引，不输出凭据。
-- [ ] A-06 实现自定义 `FlywayMigrationStrategy`：在 preflight/baseline/migrate 全过程持有命名 MySQL advisory lock；关闭默认自动 migrate；空库直接 migrate，纯 M1 baseline 1 后 migrate，完整 V2 baseline 2 后 migrate，已有 history 先 validate 再 migrate，未知状态在任何 schema 写入前失败；增加三种支持状态、已有 history、部分 V2、重复启动和双 API 并发 bootstrap 的真实 MySQL 测试。
+- [x] A-06 实现自定义 `FlywayMigrationStrategy`：在 preflight/baseline/migrate 全过程持有命名 MySQL advisory lock；关闭默认自动 migrate；空库直接 migrate，纯 M1 baseline 1 后 migrate，完整 V2 baseline 2 后 migrate，已有 history 先 validate 再 migrate，未知状态在任何 schema 写入前失败；增加三种支持状态、已有 history、部分 V2、重复启动和双 API 并发 bootstrap 的真实 MySQL 测试。
 - [x] A-07 增加 `V3__hardening_core.sql`：`agent_run.visibility VARCHAR(20) NOT NULL DEFAULT 'PRIVATE'`/索引/CHECK，`video_analysis_task.context_version`，以及 `upload_session.version NOT NULL DEFAULT 0`、`cleanup_status NOT NULL DEFAULT 'NONE'`、attempt 默认 0、next/error 字段、CHECK 和 `(status, cleanup_status, cleanup_next_attempt_at, gmt_modified)` 候选索引；把历史 ABANDONED/NONE 回填为 FAILED/立即可重试，其他历史状态保持 NONE；默认值保证旧应用可忽略新增列。
 - [x] A-08 抽取无 Spring 依赖的纯 request-key builder，固定默认 artifact 顺序为 `SUMMARY,CHAPTERS,KEY_POINTS,TIMELINE,ACTION_ITEMS` 和 UTF-8 编码；新请求与 Flyway Java migration `V3_1__backfill_agent_visibility` 共用它。只有重算的无-force默认 key 完全匹配才回填 GLOBAL_DEFAULT；其余保持 PRIVATE 并重写为 `SHA-256("legacy-private|" + requestUserId + "|" + oldRequestKey)`；fixture 必须覆盖当前已知 global key。
 - [x] A-09 增加 Flyway Java migration `V3_2__backfill_context_version`：始终以当前持久化 Context 为准，对按 segment_index 排序的 `index:contextHash` 使用固定 `legacy-context-v1` 算法计算；不复制可能过期的 agent run 快照；无 Context 保持 null，并用 fixture 锁定算法。
@@ -132,7 +131,7 @@ mvn -pl video-brief-worker -am '-Dtest=LeaseFencingIntegrationTest,LeaseHeartbea
 - [x] C-07 实现遗留/卡单补偿扫描：为超时 WAITING/RETRYING 计算确定性 key；无记录则补建，已有 PENDING/SENDING 则跳过，已有 PUBLISHED 但 aggregate 仍需调度则按 id/status/version CAS 重置同一行为 PENDING 后重发。另扫描 Parse 已 SUCCESS/contextVersion 非空的历史 WAITING_CONTEXT Run，用 run CAS 转 WAITING 并在同一事务写 dispatch Outbox；Context 未就绪的不动。
 - [x] C-08 增加可观测日志/指标：pending 数、最老 pending 年龄、attempt_count、confirm/return 失败数；lastError 最长 1000 字符并脱敏 URI userinfo/凭据，不记录完整 payload、token 或模型内容；达到连续失败阈值时告警但保留事件。实现 Worker `maintenance` profile 的单 key replay runner：关闭 listener/scheduler/Job，PENDING 幂等成功、未过期 SENDING 拒绝、过期 SENDING/PUBLISHED 用 version CAS 重置，完成后退出且不开放 HTTP。
 - [x] C-09 增加 published 保留任务：默认保留 7 天，且只在 aggregate 已终态或无需该事件时删除 `PUBLISHED`，永不删除 `PENDING/SENDING`。
-- [ ] C-10 使用生产 exchange、routing key、MessageConverter 做 RabbitMQ Testcontainers 测试，覆盖 API 在 Rabbit 冷启动不可用时仍能启动并写 Outbox、运行中断、不可路由 return、confirm 超时、ACK 后业务仍 WAITING 的 PUBLISHED 重置、历史 WAITING_CONTEXT 就绪补偿、重复和顺序；不创建与生产无关的临时拓扑替代验证。
+- [x] C-10 使用生产 exchange、routing key、MessageConverter 做 RabbitMQ Testcontainers 测试，覆盖 API 在 Rabbit 冷启动不可用时仍能启动并写 Outbox、运行中断、不可路由 return、confirm 超时、ACK 后业务仍 WAITING 的 PUBLISHED 重置、历史 WAITING_CONTEXT 就绪补偿、重复和顺序；不创建与生产无关的临时拓扑替代验证。
 
 ### 5.3 交付物与阶段验证命令
 
@@ -169,9 +168,9 @@ mvn -pl video-brief-worker,video-brief-api,video-brief-service -am '-Dtest=Outbo
 - [x] D-04 校验完成后上传随机 MinIO staging key，再以实际 MD5 获取有界等待、watchdog 自动续租的 Redisson 锁并二次查重；已存在 DB 记录时删除 staging 并复用，不存在时 server-side copy 到最终 key，随后在短事务中创建 file/user/task/outbox；锁丢失时不得登记数据库。增加 copy/登记时间超过旧 30 秒 lease 的并发测试。
 - [x] D-05 记录本请求创建的 staging/final 对象；数据库失败时在 MD5 锁内再次确认 DB 不存在后删除 final，finally 删除 staging，避免误删共享对象。
 - [x] D-06 增加 requirements 1.3 中的 `videobrief.upload.*` 类型安全配置及启动边界校验；以 `videobrief.upload.cleanup-enabled` 条件装配 scheduler，API=true 且挂载共享上传卷，Worker=false。会话清理使用上一轮完成后再 fixed delay，数据库领取保证多 API 实例安全；首次候选为过期 UPLOADING/FAILED/MERGING + NONE，重试/接管候选为到期 ABANDONED/FAILED 或过期 ABANDONED/CLEANING，全部按 CAS/递增 version 领取并按 lease/3 续期。
-- [ ] D-07 在 API 清理 Redis、本地分片和 merge 文件；所有删除路径先 normalize、拒绝符号链接并校验位于共享 temp root。另按独立 orphan scan interval 分页扫描普通上传 temp root 直接子文件、MinIO staging/final prefix；final 候选必须满足最小存活时间，解析 MD5 后取得同一锁并复查数据库为空才可删除；Worker 启动测试断言这些 Job bean 不存在。
+- [x] D-07 在 API 清理 Redis、本地分片和 merge 文件；所有删除路径先 normalize、拒绝符号链接并校验位于共享 temp root。另按独立 orphan scan interval 分页扫描普通上传 temp root 直接子文件、MinIO staging/final prefix；final 候选必须满足最小存活时间，解析 MD5 后取得同一锁并复查数据库为空才可删除；Worker 启动测试断言这些 Job bean 不存在。
 - [x] D-08 Job 以 100 条为一批循环到没有当前可领取项；成功/失败更新都带领取后的 version，成功写 DONE，失败写 FAILED/attempt/nextAttempt/error，确保同一轮不热循环；CLEANING 中崩溃可在 lease 到期后接管，旧实例晚到更新为 0 行。
-- [ ] D-09 增加错误 MD5、并发同 MD5、staging/copy 后 DB 失败、staging/final orphan 分页回收、临时空间不足、分布式 reservation 并发/心跳/崩溃过期、缺失/超时 FFprobe、文件名命令注入、活跃会话不清理、历史 ABANDONED 回填、过期 MERGING、150 条积压、删除失败跨轮重试、长清理续期、CLEANING 崩溃接管/旧实例晚完成和路径越界测试；对象语义使用真实 Redis/MinIO Testcontainer 验证，不以纯 Mock 代替。
+- [x] D-09 增加错误 MD5、并发同 MD5、staging/copy 后 DB 失败、staging/final orphan 分页回收、临时空间不足、分布式 reservation 并发/心跳/崩溃过期、缺失/超时 FFprobe、文件名命令注入、活跃会话不清理、历史 ABANDONED 回填、过期 MERGING、150 条积压、删除失败跨轮重试、长清理续期、CLEANING 崩溃接管/旧实例晚完成和路径越界测试；对象语义使用真实 Redis/MinIO Testcontainer 验证，不以纯 Mock 代替。
 
 ### 6.3 交付物与阶段验证命令
 
@@ -213,7 +212,7 @@ mvn -pl video-brief-api,video-brief-service -am '-Dtest=VideoUploadIntegrityTest
 - [x] E-08 抽取 `SmsSender` 端口及 local mock/production unavailable 实现；增加 SendCodeVO；只有 `local` profile 且 `videobrief.sms.mode=mock` 时装配 mock、返回配置化 mockCode，非 local 未配置真实实现时返回 HTTP 503，所有非 local 日志不得包含明文码。
 - [x] E-09 在 local Compose 显式设置 `SPRING_PROFILES_ACTIVE=local`、`VIDEO_BRIEF_SMS_MODE=mock` 和可覆盖固定验证码；增加 production profile 配置/测试，证明该 profile 不能装配 mock bean，production overlay 的 profile 激活在 F-05 完成。
 - [x] E-10 增加 Vue 注册页、路由、发送倒计时、校验和登录入口；仅在响应含 mockCode 时展示，注册成功跳转登录。
-- [ ] E-11 增加前端测试：三个并发 401、refresh 失败、慢 poll、终态、版本变化、组件卸载、注册成功/失败以及 production 响应不含 mockCode。
+- [x] E-11 增加前端测试：三个并发 401、refresh 失败、慢 poll、终态、版本变化、组件卸载、注册成功/失败以及 production 响应不含 mockCode。
 - [x] E-12 增加隔离的 `docker-compose.test.yml` 和 `scripts/smoke-registration.ps1`：使用独立 Compose project/容器名/端口/卷，从空卷启动 local mock，调用 send-code/register/login 并在 finally 只清理该测试 project；不得删除开发者现有 local 数据卷。F 阶段 Playwright 复用该环境。
 
 ### 7.3 交付物与阶段验证命令
@@ -261,7 +260,7 @@ docker info | Out-Null
 - [x] F-05 增加 production overlay：显式激活 Spring `production` profile；使用 `!reset []`/`!override`（并检查支持该语法的最低 Compose 版本）清除 MySQL/Redis/RabbitMQ/MinIO/管理控制台宿主 ports；所有 secret 使用 `${VAR:?message}`，缺失时 `docker compose config` 失败。Redis 启用 requirepass，API/Worker 映射 `spring.data.redis.password`，各 healthcheck 使用对应 secret；使用非 root DB 用户、非 guest Rabbit 用户和非 minioadmin access key；增加 production 启动/脚本校验器，JWT 少于 32 字节、其他 secret 少于 16 字符、空值或已知默认值即失败，并覆盖正反测试。
 - [x] F-06 重写 `InfrastructureRecoveryTest`，直接加载生产 migration、Mapper、队列配置和消息转换器；删除只验证近似临时表/拓扑的替代用例，并移除发布 profile 的 `disabledWithoutDocker=true`。
 - [x] F-07 执行完整 Mock Compose：注册、上传、解析、Agent、产物、秒传、MQ 中断恢复、租约接管和失败 retry。
-- [ ] F-08 安装并固定 `@playwright/test`，增加 `playwright.config.ts` 和 `test:e2e` 脚本并复用 E 阶段隔离 test Compose；测试 profile 使用数秒级 Access Token TTL、固定 Mock 验证码和仓库内最小视频 fixture，执行 AT-011-B 首次注册到工作台，以及登录、上传、真实 401 refresh、终态停止轮询、双用户越权和恢复入口；finally 只清理测试 project 的卷与用户。
+- [x] F-08 安装并固定 `@playwright/test`，增加 `playwright.config.ts` 和 `test:e2e` 脚本并复用 E 阶段隔离 test Compose；测试 profile 使用数秒级 Access Token TTL、固定 Mock 验证码和仓库内最小视频 fixture，执行 AT-011-B 首次注册到工作台，以及登录、上传、真实 401 refresh、终态停止轮询、双用户越权和恢复入口；finally 只清理测试 project 的卷与用户。
 - [x] F-09 同步 README、架构、技术栈、进度、CHANGELOG、V2 requirements/plan 和验证报告；把旧“已实现”但被本报告推翻的描述改为当前实测状态。
 - [x] F-10 在 A–E 及 F-01 至 F-09 完成后构建并固定 V4-compatible rollback candidate 镜像；该候选必须独立通过全部 P0/P1 用例和 migration validate，记录不可变 digest。阶段 A security-floor 只保留给维护模式，不作为正常业务回滚候选。
 - [x] F-11 增加 `scripts/verify-hardening.ps1`：预检 `docker info` 和最低 Compose 版本，执行 Maven，解析 Surefire/Failsafe XML 并断言指定基础设施测试存在且 skipped=0，再执行前端单测/类型检查/构建/Playwright、Compose 正反向 `config --quiet`；脚本不得打印插值后的 secret 或完整 production config。

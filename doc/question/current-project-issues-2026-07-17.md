@@ -4,7 +4,7 @@
 > 排查基线：`main` / `f1a32ce`
 > 排查范围：后端 API、上传链路、RabbitMQ 消费链路、Worker 租约与恢复、V2 Agent 权限、数据库脚本、Vue 演示端、Compose 配置及现有测试。
 
-> 后续状态：本报告保留为基线快照。Q-001 至 Q-012 已在 `project-hardening` 批次关闭；需求、实施状态和逐项验证分别见 `doc/requirements/project-hardening-requirements-2026-07-17.md`、`doc/plans/project-hardening-plan-2026-07-17.md`、`doc/verification/project-hardening-verification-2026-07-17.md`。
+> 后续状态：本报告保留为基线快照。Q-001 至 Q-012 已在 `project-hardening` 批次关闭，并于 2026-07-18 通过统一门禁；需求、实施状态和逐项验证分别见 `doc/requirements/project-hardening-requirements-2026-07-17.md`、`doc/plans/project-hardening-plan-2026-07-17.md`、`doc/verification/project-hardening-verification-2026-07-17.md`。
 
 ## 1. 结论摘要
 

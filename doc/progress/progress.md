@@ -1,6 +1,6 @@
 # VideoBrief 开发进度
 
-最后更新：2026-07-17
+最后更新：2026-07-18
 
 ## 当前结论
 
@@ -25,11 +25,11 @@ V2 工程实现和 2026-07-17 项目加固已完成，问题报告 Q-001 至 Q-0
 
 ## 已通过验证
 
-- 后端全套测试：31 个 suite、81 个测试、0 失败/错误/跳过，含生产 Mapper/配置的 MySQL、Redis、RabbitMQ Testcontainers。
-- 前端：3 个 Vitest 文件、6 个测试、TypeScript 检查和生产构建。
+- 后端全套测试：38 个 suite、103 个测试、0 失败/错误/跳过，含生产 Mapper/配置的 MySQL、Redis、RabbitMQ、MinIO Testcontainers。
+- 前端：5 个 Vitest 文件、13 个测试、TypeScript 检查和生产构建。
 - Docker：API、Worker、Web 镜像构建成功；local/test/prod Compose 正向检查和 production 缺 secret 负向检查通过。
 - 空卷 HTTP 冒烟：local Mock 验证码、注册、登录通过，独立 project/动态端口在 finally 清理。
-- Playwright Chromium：首次注册、登录和真实短 TTL Access Token 自动刷新，1/1 通过。
+- Playwright Chromium：注册登录/真实短 TTL refresh，以及最小视频上传、失败与成功终态停止轮询、双用户 403、Checkpoint 恢复，2/2 通过。
 - 8 秒动态 MP4 Mock 冒烟：解析 `SUCCESS`，Agent `SUCCESS/PASS`，生成 1 个 VideoContext 和 `VideoBriefArtifactV1`。
 - Checkpoint 恢复：注入 Agent `FAILED` 后通过 API 恢复，新增模型调用 0，复用 7 个模型阶段。
 - 秒传：同用户相同 MD5 再次 init 返回 `instantUpload=true` 和原 `userVideoId`。
@@ -41,6 +41,6 @@ V2 工程实现和 2026-07-17 项目加固已完成，问题报告 Q-001 至 Q-0
 | 三套真实模型 API 小视频冒烟 | 未执行 | 当前环境未提供三类 API key；提供后设置 `VIDEO_BRIEF_AI_PROVIDER=openai-compatible` 执行 |
 | 10/30/60 分钟串/并行各 3 次 p50/p95 | 未执行 | 不写推算值；需在固定硬件、固定供应商和固定模型版本下运行 |
 | 20 次/模态故障注入矩阵 | 部分覆盖 | 单元/恢复测试已覆盖关键分支，尚未完成真实供应商 20 次矩阵 |
-| 浏览器加固闭环 | 已执行 | Playwright 已验证注册、登录与真实 401 refresh；轮询策略由 Vitest 覆盖 |
+| 浏览器加固闭环 | 已执行 | Playwright 已验证注册、登录、真实 401 refresh、上传、双用户越权、失败恢复和两类终态停止轮询 |
 
 详细证据见 `doc/verification/project-hardening-verification-2026-07-17.md`；V2 既有全链路证据见 `doc/verification/v2-delivery-report.md`。
