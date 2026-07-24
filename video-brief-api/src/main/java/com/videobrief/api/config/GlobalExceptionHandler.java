@@ -2,6 +2,8 @@ package com.videobrief.api.config;
 
 import com.videobrief.common.R;
 import com.videobrief.common.exception.BizException;
+import com.videobrief.common.exception.AdmissionException;
+import com.videobrief.model.vo.AdmissionErrorVO;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AdmissionException.class)
+    public ResponseEntity<R<AdmissionErrorVO>> handleAdmissionException(AdmissionException e) {
+        log.warn("admission rejected: reason={}", e.getReason());
+        AdmissionErrorVO detail = new AdmissionErrorVO(e.getReason(), e.getRetryAfterSeconds());
+        return ResponseEntity.status(e.getHttpStatus())
+                .header("Retry-After", Long.toString(e.getRetryAfterSeconds()))
+                .body(new R<>(e.getHttpStatus(), e.getMessage(), detail));
+    }
 
     @ExceptionHandler(BizException.class)
     public ResponseEntity<R<Void>> handleBizException(BizException e) {
@@ -94,8 +105,10 @@ public class GlobalExceptionHandler {
             case 403 -> HttpStatus.FORBIDDEN;
             case 404 -> HttpStatus.NOT_FOUND;
             case 409 -> HttpStatus.CONFLICT;
+            case 429 -> HttpStatus.TOO_MANY_REQUESTS;
             case 500 -> HttpStatus.INTERNAL_SERVER_ERROR;
             case 503 -> HttpStatus.SERVICE_UNAVAILABLE;
+            case 507 -> HttpStatus.INSUFFICIENT_STORAGE;
             default -> HttpStatus.BAD_REQUEST;
         };
     }

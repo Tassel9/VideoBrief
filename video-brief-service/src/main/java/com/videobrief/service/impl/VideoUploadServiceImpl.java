@@ -10,6 +10,7 @@ import com.videobrief.model.entity.FileObject;
 import com.videobrief.model.entity.UserVideo;
 import com.videobrief.model.entity.VideoAnalysisTask;
 import com.videobrief.model.vo.UploadResultVO;
+import com.videobrief.model.vo.VideoListRow;
 import com.videobrief.model.vo.VideoVO;
 import com.videobrief.service.VideoUploadService;
 import com.videobrief.service.OutboxService;
@@ -278,47 +279,17 @@ public class VideoUploadServiceImpl implements VideoUploadService {
 
     @Override
     public List<VideoVO> listVideos(Long userId, int page, int size, String keyword) {
-        Page<UserVideo> pageParam = new Page<>(page, size);
-        IPage<UserVideo> userVideoPage = userVideoMapper.selectPageByUserId(pageParam, userId, keyword);
-
-        if (userVideoPage.getRecords().isEmpty()) {
+        Page<VideoListRow> pageParam = new Page<>(page, size);
+        IPage<VideoListRow> videoPage = userVideoMapper.selectVideoPage(pageParam, userId, keyword);
+        if (videoPage.getRecords().isEmpty()) {
             return Collections.emptyList();
         }
-
-        // 批量查询关联的 file_object 和 task
-        List<Long> fileIds = userVideoPage.getRecords().stream()
-                .map(UserVideo::getFileId).collect(Collectors.toList());
-
-        List<FileObject> files = fileObjectMapper.selectBatchIds(fileIds);
-        var fileMap = files.stream().collect(Collectors.toMap(FileObject::getId, f -> f));
-
-        List<VideoAnalysisTask> tasks = new ArrayList<>();
-        for (Long fileId : fileIds) {
-            VideoAnalysisTask task = taskMapper.selectByFileId(fileId);
-            if (task != null) tasks.add(task);
-        }
-        var taskMap = tasks.stream().collect(Collectors.toMap(VideoAnalysisTask::getFileId, t -> t));
-
-        return userVideoPage.getRecords().stream()
-                .map(uv -> {
-                    FileObject fo = fileMap.get(uv.getFileId());
-                    VideoAnalysisTask t = taskMap.get(uv.getFileId());
-                    return VideoVO.builder()
-                            .id(uv.getId())
-                            .fileName(fo != null ? fo.getFileName() : "")
-                            .videoTitle(uv.getVideoTitle())
-                            .fileSize(fo != null ? fo.getFileSize() : 0L)
-                            .fileMd5(fo != null ? fo.getFileMd5() : "")
-                            .contentType(fo != null ? fo.getContentType() : "")
-                            .status(t != null ? t.getStatus() : "WAITING")
-                            .currentStep(t != null ? t.getCurrentStep() : null)
-                            .progress(t != null ? t.getProgress() : 0)
-                            .retryCount(t != null ? t.getRetryCount() : 0)
-                            .errorMsg(t != null ? t.getErrorMsg() : null)
-                            .gmtCreate(uv.getGmtCreate())
-                            .build();
-                })
-                .collect(Collectors.toList());
+        return videoPage.getRecords().stream().map(row -> VideoVO.builder()
+                .id(row.getId()).fileName(row.getFileName()).videoTitle(row.getVideoTitle())
+                .fileSize(row.getFileSize()).fileMd5(row.getFileMd5()).contentType(row.getContentType())
+                .status(row.getStatus()).currentStep(row.getCurrentStep()).progress(row.getProgress())
+                .retryCount(row.getRetryCount()).errorMsg(row.getErrorMsg()).gmtCreate(row.getGmtCreate())
+                .build()).toList();
     }
 
     @Override

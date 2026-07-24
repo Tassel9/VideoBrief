@@ -39,7 +39,7 @@ class HardeningMigrationIntegrationTest {
     }
 
     @Test
-    void migratesEmptyDatabaseThroughV5() throws Exception {
+    void migratesEmptyDatabaseThroughV6() throws Exception {
         try (HikariDataSource dataSource = dataSource()) {
             Flyway flyway = Flyway.configure().dataSource(dataSource)
                     .locations("classpath:db/migration").load();
@@ -48,6 +48,12 @@ class HardeningMigrationIntegrationTest {
             assertTrue(columnExists(dataSource, "video_analysis_task", "context_version"));
             assertTrue(columnExists(dataSource, "model_invocation", "prompt_version"));
             assertTrue(tableExists(dataSource, "message_outbox"));
+            assertTrue(columnExists(dataSource, "message_outbox", "batch_token"));
+            assertTrue(indexExists(dataSource, "agent_run", "idx_agent_owner_status"));
+            assertTrue(indexExists(dataSource, "message_outbox", "idx_outbox_strict_order"));
+            assertTrue(indexExists(dataSource, "message_outbox", "idx_outbox_claim_batch"));
+            assertTrue(indexExists(dataSource, "message_outbox", "idx_outbox_status_created"));
+            assertTrue(indexExists(dataSource, "message_outbox", "idx_outbox_terminal_retention"));
         }
     }
 
@@ -58,7 +64,7 @@ class HardeningMigrationIntegrationTest {
             dropHistory(dataSource);
             runStrategy(dataSource);
             assertTrue(tableExists(dataSource, "message_outbox"));
-            assertEquals("5", installedVersion(dataSource));
+            assertEquals("6", installedVersion(dataSource));
         }
     }
 
@@ -77,7 +83,7 @@ class HardeningMigrationIntegrationTest {
             dropHistory(dataSource);
             runStrategy(dataSource);
             assertTrue(tableExists(dataSource, "message_outbox"));
-            assertEquals("5", installedVersion(dataSource));
+            assertEquals("6", installedVersion(dataSource));
             try (Connection connection = dataSource.getConnection();
                  ResultSet row = connection.createStatement().executeQuery(
                          "SELECT cleanup_status,version FROM upload_session WHERE upload_id='historical-abandoned'")) {
@@ -129,7 +135,7 @@ class HardeningMigrationIntegrationTest {
             int historyRows = historyRows(dataSource);
             runStrategy(dataSource);
             assertEquals(historyRows, historyRows(dataSource));
-            assertEquals("5", installedVersion(dataSource));
+            assertEquals("6", installedVersion(dataSource));
         }
     }
 
@@ -149,8 +155,8 @@ class HardeningMigrationIntegrationTest {
             executor.shutdownNow();
         }
         try (HikariDataSource dataSource = dataSource()) {
-            assertEquals("5", installedVersion(dataSource));
-            assertEquals(7, historyRows(dataSource));
+            assertEquals("6", installedVersion(dataSource));
+            assertEquals(8, historyRows(dataSource));
         }
     }
 
@@ -236,6 +242,17 @@ class HardeningMigrationIntegrationTest {
              ResultSet rows = connection.getMetaData().getColumns(connection.getCatalog(), null,
                      table, column)) {
             return rows.next();
+        }
+    }
+
+    private static boolean indexExists(HikariDataSource dataSource, String table, String index) throws Exception {
+        try (Connection connection = dataSource.getConnection();
+             ResultSet rows = connection.getMetaData().getIndexInfo(connection.getCatalog(), null,
+                     table, false, false)) {
+            while (rows.next()) {
+                if (index.equalsIgnoreCase(rows.getString("INDEX_NAME"))) return true;
+            }
+            return false;
         }
     }
 }

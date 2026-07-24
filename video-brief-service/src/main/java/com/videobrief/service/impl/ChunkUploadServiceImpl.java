@@ -2,6 +2,7 @@ package com.videobrief.service.impl;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import com.videobrief.common.exception.AdmissionException;
 import com.videobrief.common.exception.BizException;
 import com.videobrief.model.dto.ChunkInitDTO;
 import com.videobrief.model.entity.UploadSession;
@@ -10,6 +11,7 @@ import com.videobrief.model.vo.ChunkProgressVO;
 import com.videobrief.model.vo.UploadResultVO;
 import com.videobrief.service.ChunkUploadService;
 import com.videobrief.service.VideoUploadService;
+import com.videobrief.service.config.UploadCapacityCoordinator;
 import com.videobrief.service.config.UploadStorageProperties;
 import com.videobrief.service.mapper.UploadSessionMapper;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +47,7 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
     private final StringRedisTemplate stringRedisTemplate;
     private final RedissonClient redissonClient;
     private final VideoUploadService videoUploadService;
+    private final UploadCapacityCoordinator capacityCoordinator;
 
     private static final String REDIS_CHUNK_PREFIX = "upload:chunk:";
     private static final String REDIS_INFO_PREFIX = "upload:info:";
@@ -255,6 +258,12 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
                 throw new BizException("该上传会话已完成但视频记录不存在");
             }
 
+            UploadCapacityCoordinator.Reservation reservation =
+                    capacityCoordinator.acquire(session.getFileSize(), session.getFileSize());
+            if (!reservation.acquired()) {
+                rejectCapacity(reservation.outcome());
+            }
+            try (reservation) {
             if (sessionMapper.markMerging(uploadId) == 0) {
                 throw new BizException("上传会话状态已变化，请刷新后重试");
             }
@@ -328,10 +337,22 @@ public class ChunkUploadServiceImpl implements ChunkUploadService {
                     cleanupTempDir(uploadId);
                 }
             }
+            }
         } finally {
             if (lock.isHeldByCurrentThread()) {
                 lock.unlock();
             }
+        }
+    }
+
+    private void rejectCapacity(UploadCapacityCoordinator.Outcome outcome) {
+        switch (outcome) {
+            case TOO_MANY -> throw new AdmissionException(429, "UPLOAD_CONCURRENCY_LIMIT",
+                    "当前上传任务过多，请稍后重试", 5);
+            case INSUFFICIENT_CAPACITY -> throw new BizException(507, "上传临时空间配额不足");
+            case INSUFFICIENT_DISK -> throw new BizException(507, "上传临时空间不足");
+            default -> throw new AdmissionException(503, "UPLOAD_COORDINATOR_UNAVAILABLE",
+                    "上传容量协调服务不可用", 5);
         }
     }
 

@@ -38,6 +38,11 @@ services:
       VIDEO_BRIEF_SMS_MODE: mock
       VIDEO_BRIEF_SMS_MOCK_CODE: "123456"
       VIDEO_BRIEF_JWT_ACCESS_EXPIRE: 5s
+      VIDEO_BRIEF_AI_PROVIDER: mock
+      VIDEO_BRIEF_AI_CHAT_PROVIDER: mock
+      VIDEO_BRIEF_AI_VISION_PROVIDER: mock
+      VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER: mock
+      VIDEO_BRIEF_AI_MODEL_PROFILE: mock
   worker:
     environment:
       SPRING_PROFILES_ACTIVE: local
@@ -49,6 +54,10 @@ services:
       VIDEO_BRIEF_RABBITMQ_PASSWORD: videobrief-test-rabbit-password
       VIDEO_BRIEF_MINIO_ACCESS_KEY: videobrief_test
       VIDEO_BRIEF_MINIO_SECRET_KEY: videobrief-test-minio-password
+      VIDEO_BRIEF_AI_PROVIDER: mock
+      VIDEO_BRIEF_AI_CHAT_PROVIDER: mock
+      VIDEO_BRIEF_AI_VISION_PROVIDER: mock
+      VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER: mock
       VIDEO_BRIEF_MOCK_FAIL_UNTIL_MANUAL_RETRY: "true"
   web:
     ports: !override

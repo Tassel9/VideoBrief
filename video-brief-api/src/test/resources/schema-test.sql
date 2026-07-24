@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS message_outbox (
     exchange_name VARCHAR(200) NOT NULL, routing_key VARCHAR(200) NOT NULL,
     payload_json CLOB NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
     attempt_count INT NOT NULL DEFAULT 0, next_attempt_at DATETIME NOT NULL,
-    lease_owner VARCHAR(100), lease_expires_at DATETIME, version INT NOT NULL DEFAULT 0,
+    lease_owner VARCHAR(100), batch_token VARCHAR(36), lease_expires_at DATETIME, version INT NOT NULL DEFAULT 0,
     published_at DATETIME, last_error VARCHAR(1000),
     gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP, gmt_modified DATETIME DEFAULT CURRENT_TIMESTAMP
 );

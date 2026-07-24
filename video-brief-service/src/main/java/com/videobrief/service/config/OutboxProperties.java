@@ -8,9 +8,12 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "videobrief.outbox")
 public class OutboxProperties {
-    private int batchSize = 50;
-    private long pollIntervalMs = 1000;
-    private int leaseSeconds = 60;
+    private int batchSize = 20;
+    private int expiredPerBatch = 5;
+    private int publisherThreads = 4;
+    private int publisherQueueCapacity = 16;
+    private long pollIntervalMs = 250;
+    private int leaseSeconds = 90;
     private int confirmTimeoutSeconds = 10;
     private int retryBaseSeconds = 1;
     private int retryMaxSeconds = 600;

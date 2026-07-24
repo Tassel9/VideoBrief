@@ -2,6 +2,7 @@ package com.videobrief.api.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.service.config.UploadStorageProperties;
+import com.videobrief.service.config.UploadCapacityCoordinator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,7 @@ class UploadReservationFilterIntegrationTest {
     private LettuceConnectionFactory connectionFactory;
     private StringRedisTemplate redis;
     private UploadReservationFilter filter;
+    private UploadCapacityCoordinator coordinator;
     private UploadStorageProperties properties;
 
     @BeforeEach
@@ -51,12 +53,13 @@ class UploadReservationFilterIntegrationTest {
         properties.setTempCapacity(1024 * 1024);
         properties.setTempReserve(0);
         properties.setReservationLeaseSeconds(1);
-        filter = new UploadReservationFilter(redis, properties, new ObjectMapper());
+        coordinator = new UploadCapacityCoordinator(redis, properties);
+        filter = new UploadReservationFilter(properties, new ObjectMapper(), coordinator);
     }
 
     @AfterEach
     void tearDown() {
-        if (filter != null) filter.shutdown();
+        if (coordinator != null) coordinator.shutdown();
         if (connectionFactory != null) connectionFactory.destroy();
     }
 

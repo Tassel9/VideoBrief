@@ -1,5 +1,18 @@
 # VideoBrief V2 多模态长视频理解 Agent 平台
 
+## 高并发任务控制面
+
+- MySQL 是任务与最终状态的唯一事实源；`agent_run` 与 `message_outbox` 在同一短事务中提交。
+- `POST /api/videos/{id}/analyses` 先复用、后准入；`force=true` 可使用 8～128 位 `Idempotency-Key` 稳定复用。
+- Redis 负责 requestKey singleflight、用户串行创建与令牌桶；准入链路故障时拒绝新建，已存在 Run 查询和复用不受影响。
+- Outbox 以 `FOR UPDATE SKIP LOCKED` 批量领取，在 `READ COMMITTED` 短事务提交后由四线程在事务外发送并等待 Confirm。
+- Parse 与 Agent 分别使用 `2/2` 和 `2/4` 的独立 Listener Factory，两者均保留手动 ACK、DLQ、lease 和 fenced CAS。
+- API Prometheus 指标覆盖创建结果、准入原因、状态延迟、Outbox 数量/年龄、RabbitMQ 队列深度与 Hikari；标签不包含用户或任务 ID。
+
+准入默认为 `shadow`，可用 `VIDEO_BRIEF_ADMISSION_MODE=enforced` 切换为强制模式。拒绝响应使用 409/429/503，同时返回稳定 `reason` 和整数秒 `Retry-After`。
+
+并发门禁脚本位于 `scripts/k6/`，多用户 Outbox 压测账号由 `scripts/prepare-k6-actors.ps1` 在隔离环境中准备；测试口径、SQL 执行计划与结果见 `doc/verification/high-concurrency-verification-2026-07-24.md`。压测 token 与原始运行证据不得提交到仓库。
+
 VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频上传、媒体解析、多模态时间轴融合与多角色 Agent 分析拆成可恢复的异步流水线。V2 保留原有字幕、摘要、搜索和重试接口，同时增加 `VideoContext`、结构化产物、阶段级 Checkpoint 与最小 Vue 演示端。
 
 ## 核心能力
@@ -41,10 +54,10 @@ docker compose up -d --build
 
 ## 数据库升级
 
-数据库变更由 API 进程统一通过 Flyway 管理，Worker 禁用 Flyway。V1/V2 固化 M1 与 V2 基线，V3/V3.1/V3.2/V4 增加权限可见性、Context 版本、清理状态和事务 Outbox，V5 增加角色 Prompt 版本审计。
+数据库变更由 API 进程统一通过 Flyway 管理，Worker 禁用 Flyway。V1/V2 固化 M1 与 V2 基线，V3/V3.1/V3.2/V4 增加权限可见性、Context 版本、清理状态和事务 Outbox，V5 增加角色 Prompt 版本审计，V6 增加任务准入、补偿扫描、Outbox 批量领取与租约清理索引。
 
-- 空库：直接执行 V1–V5。
-- 纯 M1：只读预检通过后 baseline 到 1，再执行 V2–V5。
+- 空库：直接执行 V1–V6。
+- 纯 M1：只读预检通过后 baseline 到 1，再执行 V2–V6。
 - 完整 V2：只读预检通过后 baseline 到 2，再执行 V3–V5。
 - 部分 V2、列类型/索引漂移或未知状态：应用 fail-fast，不自动猜测或继续写 schema。
 

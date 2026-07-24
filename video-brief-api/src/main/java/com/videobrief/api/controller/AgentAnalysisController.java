@@ -25,9 +25,11 @@ public class AgentAnalysisController {
     @Operation(summary = "创建或复用 Agent 分析")
     @PostMapping("/{id}/analyses")
     public ResponseEntity<R<AnalysisCreateVO>> create(@PathVariable Long id,
+                                                       @RequestHeader(value = "Idempotency-Key", required = false)
+                                                       String idempotencyKey,
                                                        @Valid @RequestBody(required = false) AnalysisCreateDTO request) {
         AnalysisCreateVO result = agentAnalysisService.createAnalysis(userId(), id,
-                request != null ? request : new AnalysisCreateDTO());
+                request != null ? request : new AnalysisCreateDTO(), idempotencyKey);
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(R.ok(result));
     }
 

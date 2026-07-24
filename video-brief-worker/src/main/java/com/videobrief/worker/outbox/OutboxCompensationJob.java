@@ -51,7 +51,11 @@ public class OutboxCompensationJob {
 
     @Scheduled(cron = "0 15 3 * * *")
     public void retainPublished() {
-        outboxMapper.deletePublishedTerminal(properties.getPublishedRetentionDays());
+        for (int batch = 0; batch < 50; batch++) {
+            if (outboxMapper.deletePublishedTerminal(properties.getPublishedRetentionDays(), 1000) < 1000) {
+                return;
+            }
+        }
     }
 
     private void recoverParse(VideoAnalysisTask task) {

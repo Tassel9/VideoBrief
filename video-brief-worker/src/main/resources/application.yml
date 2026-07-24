@@ -8,6 +8,13 @@ spring:
     url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
     username: ${VIDEO_BRIEF_DB_USERNAME:root}
     password: ${VIDEO_BRIEF_DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 1000
+      validation-timeout: 500
+      idle-timeout: 600000
+      max-lifetime: 1800000
   flyway:
     enabled: false
   data:
@@ -54,11 +61,13 @@ minio:
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 videobrief:
+  admission:
+    sampler-enabled: false
   outbox:
     enabled: true
-    batch-size: 50
-    poll-interval-ms: 1000
-    lease-seconds: 60
+    batch-size: 20
+    poll-interval-ms: 250
+    lease-seconds: 90
     confirm-timeout-seconds: 10
     retry-base-seconds: 1
     retry-max-seconds: 600

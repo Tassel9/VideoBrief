@@ -36,6 +36,7 @@ public class AnalysisTaskConsumer {
 
     @RabbitListener(
             queues = VideoAnalysisQueueConfig.QUEUE,
+            containerFactory = "parseListenerFactory",
             ackMode = "MANUAL",
             messageConverter = "videoMessageConverter"
     )

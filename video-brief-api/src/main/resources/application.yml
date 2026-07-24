@@ -6,6 +6,13 @@ spring:
     url: ${VIDEO_BRIEF_DB_URL:jdbc:mysql://localhost:3306/videobrief?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
     username: ${VIDEO_BRIEF_DB_USERNAME:root}
     password: ${VIDEO_BRIEF_DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 1000
+      validation-timeout: 500
+      idle-timeout: 600000
+      max-lifetime: 1800000
   flyway:
     enabled: true
     baseline-on-migrate: false
@@ -46,13 +53,29 @@ minio:
   bucket: ${VIDEO_BRIEF_MINIO_BUCKET:videobrief}
 
 videobrief:
+  admission:
+    mode: ${VIDEO_BRIEF_ADMISSION_MODE:shadow}
+    fail-closed: true
+    sampler-enabled: true
+    user-capacity: 3
+    user-refill-per-minute: 1
+    global-capacity: 20
+    global-refill-per-second: 2
+    max-non-terminal-per-user: 3
+    max-pending-outbox: 200
+    max-oldest-outbox-seconds: 60
+    max-parse-queue-depth: 20
+    max-agent-queue-depth: 50
+    snapshot-interval-ms: 2000
+    snapshot-max-age-ms: 5000
+    rabbit-management-url: ${VIDEO_BRIEF_RABBITMQ_MANAGEMENT_URL:http://localhost:15672}
   sms:
     mode: ${VIDEO_BRIEF_SMS_MODE:disabled}
     mock-code: ${VIDEO_BRIEF_SMS_MOCK_CODE:123456}
   outbox:
-    batch-size: 50
-    poll-interval-ms: 1000
-    lease-seconds: 60
+    batch-size: 20
+    poll-interval-ms: 250
+    lease-seconds: 90
     confirm-timeout-seconds: 10
     retry-base-seconds: 1
     retry-max-seconds: 600

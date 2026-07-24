@@ -2,11 +2,16 @@ package com.videobrief.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.common.exception.BizException;
+import com.videobrief.common.exception.AdmissionException;
 import com.videobrief.model.entity.AgentRun;
 import com.videobrief.model.entity.UserVideo;
 import com.videobrief.model.entity.VideoContextSegment;
+import com.videobrief.model.entity.VideoAnalysisTask;
+import com.videobrief.model.dto.AnalysisCreateDTO;
+import com.videobrief.model.vo.AnalysisRunStatusRow;
 import com.videobrief.model.message.AgentRunMessage;
 import com.videobrief.service.config.AnalysisProperties;
+import com.videobrief.service.config.AdmissionProperties;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.service.mapper.AgentRunMapper;
 import com.videobrief.service.mapper.StructuredArtifactMapper;
@@ -22,6 +27,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.TransactionStatus;
+import org.redisson.api.RedissonClient;
+import org.redisson.api.RLock;
 
 import java.util.function.Consumer;
 
@@ -30,8 +37,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -46,13 +56,18 @@ class AgentAnalysisServiceTest {
     @Mock private AnalysisProperties properties;
     @Mock private TransactionTemplate transactionTemplate;
     @Mock private OutboxService outboxService;
+    @Mock private RedissonClient redissonClient;
+    @Mock private AdmissionProperties admissionProperties;
+    @Mock private AnalysisAdmissionService admissionService;
+    @Mock private AnalysisMetrics analysisMetrics;
 
     private AgentAnalysisService service;
 
     @BeforeEach
     void setUp() {
         service = new AgentAnalysisService(userVideoMapper, taskMapper, runMapper, artifactMapper,
-                contextMapper, new ObjectMapper(), properties, transactionTemplate, outboxService);
+                contextMapper, new ObjectMapper(), properties, transactionTemplate, outboxService,
+                redissonClient, admissionProperties, admissionService, analysisMetrics);
         org.mockito.Mockito.lenient().doAnswer(invocation -> {
             Consumer<TransactionStatus> action = invocation.getArgument(0);
             action.accept(org.mockito.Mockito.mock(TransactionStatus.class));
@@ -64,7 +79,10 @@ class AgentAnalysisServiceTest {
     void retryUsesVersionedCasBeforePublishingAgentMessage() {
         prepareFailedRun();
         when(runMapper.resetForRetry(20L, 3)).thenReturn(1);
-        when(contextMapper.selectByFileId(30L)).thenReturn(List.of(new VideoContextSegment()));
+        VideoAnalysisTask task = new VideoAnalysisTask();
+        task.setStatus("SUCCESS");
+        task.setContextVersion("ctx-v1");
+        when(taskMapper.selectByFileId(30L)).thenReturn(task);
 
         service.retry(10L, 40L, 20L);
 
@@ -99,16 +117,72 @@ class AgentAnalysisServiceTest {
 
     @Test
     void globalDefaultRunCanBeReadByAnotherOwnerOfSameFile() {
-        UserVideo video = ownedVideo(11L, 41L, 30L);
-        when(userVideoMapper.selectOwnedById(41L, 11L)).thenReturn(video);
-        AgentRun run = failedRun();
-        run.setVisibility("GLOBAL_DEFAULT");
-        run.setRequestUserId(10L);
-        when(runMapper.selectById(20L)).thenReturn(run);
+        AnalysisRunStatusRow row = new AnalysisRunStatusRow();
+        row.setRunId(20L);
+        row.setFileId(30L);
+        row.setStatus("FAILED");
+        when(runMapper.selectAuthorizedStatus(11L, 41L, 20L)).thenReturn(row);
 
         service.getRun(11L, 41L, 20L);
 
-        verify(runMapper).selectById(20L);
+        verify(runMapper).selectAuthorizedStatus(11L, 41L, 20L);
+        verifyNoInteractions(userVideoMapper, taskMapper);
+    }
+
+    @Test
+    void forceWithSameIdempotencyKeyReusesExistingRunBeforeAdmission() {
+        UserVideo video = ownedVideo(10L, 40L, 30L);
+        when(userVideoMapper.selectOwnedById(40L, 10L)).thenReturn(video);
+        VideoAnalysisTask task = new VideoAnalysisTask();
+        task.setId(50L);
+        task.setFileId(30L);
+        when(taskMapper.selectByFileId(30L)).thenReturn(task);
+        when(properties.getPipelineVersion()).thenReturn("v2");
+        when(properties.getModelProfile()).thenReturn("mock");
+        AgentRun existing = failedRun();
+        when(runMapper.selectByRequestKey(any())).thenReturn(existing);
+        AnalysisCreateDTO request = new AnalysisCreateDTO();
+        request.setForce(true);
+
+        var result = service.createAnalysis(10L, 40L, request, "retry-key-123");
+
+        assertEquals(20L, result.getRunId());
+        assertEquals(true, result.getReused());
+        verifyNoInteractions(redissonClient, admissionService);
+    }
+
+    @Test
+    void rejectsInvalidIdempotencyKey() {
+        when(userVideoMapper.selectOwnedById(40L, 10L)).thenReturn(ownedVideo(10L, 40L, 30L));
+        VideoAnalysisTask task = new VideoAnalysisTask();
+        task.setFileId(30L);
+        when(taskMapper.selectByFileId(30L)).thenReturn(task);
+
+        assertThrows(BizException.class,
+                () -> service.createAnalysis(10L, 40L, new AnalysisCreateDTO(), "short"));
+    }
+
+    @Test
+    void returns409WhenSameRequestIsStillBeingCreated() throws Exception {
+        when(userVideoMapper.selectOwnedById(40L, 10L)).thenReturn(ownedVideo(10L, 40L, 30L));
+        VideoAnalysisTask task = new VideoAnalysisTask();
+        task.setId(50L);
+        task.setFileId(30L);
+        when(taskMapper.selectByFileId(30L)).thenReturn(task);
+        when(properties.getPipelineVersion()).thenReturn("v2");
+        when(properties.getModelProfile()).thenReturn("mock");
+        RLock lock = org.mockito.Mockito.mock(RLock.class);
+        when(redissonClient.getLock(anyString())).thenReturn(lock);
+        when(lock.tryLock(anyLong(), any())).thenReturn(false);
+        when(admissionProperties.getDuplicateWaitMs()).thenReturn(0);
+
+        AdmissionException error = assertThrows(AdmissionException.class,
+                () -> service.createAnalysis(10L, 40L, new AnalysisCreateDTO(), null));
+
+        assertEquals(409, error.getHttpStatus());
+        assertEquals("CREATE_IN_PROGRESS", error.getReason());
+        verify(runMapper, never()).insert(any());
+        verifyNoInteractions(outboxService, admissionService);
     }
 
     private void prepareFailedRun() {

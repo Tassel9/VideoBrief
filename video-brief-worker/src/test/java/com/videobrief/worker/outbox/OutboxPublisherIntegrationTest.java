@@ -10,13 +10,75 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.ReturnedMessage;
 import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class OutboxPublisherIntegrationTest {
+    @Test
+    void rejectsLeaseThatCannotCoverWorstCaseBatchConfirmTime() {
+        OutboxProperties properties = new OutboxProperties();
+        properties.setLeaseSeconds(50);
+        OutboxPublisher publisher = new OutboxPublisher(mock(MessageOutboxMapper.class),
+                mock(RabbitTemplate.class), new ObjectMapper(), properties);
+        assertThrows(IllegalStateException.class, publisher::validateLease);
+    }
+
+    @Test
+    void rejectsExecutorCapacityThatCanQueueMoreThanOneClaimedBatch() {
+        OutboxProperties properties = new OutboxProperties();
+        properties.setPublisherQueueCapacity(17);
+        OutboxPublisher publisher = new OutboxPublisher(mock(MessageOutboxMapper.class),
+                mock(RabbitTemplate.class), new ObjectMapper(), properties);
+        assertThrows(IllegalStateException.class, publisher::validateLease);
+    }
+
+    @Test
+    void doesNotClaimAnotherBatchWhenPublisherExecutorIsFull() throws Exception {
+        MessageOutboxMapper mapper = mock(MessageOutboxMapper.class);
+        TransactionTemplate template = mock(TransactionTemplate.class);
+        when(template.getTransactionManager()).thenReturn(mock(PlatformTransactionManager.class));
+        OutboxProperties properties = new OutboxProperties();
+        OutboxPublisher publisher = new OutboxPublisher(mapper, mock(RabbitTemplate.class),
+                new ObjectMapper(), properties, template);
+        ThreadPoolExecutor executor = (ThreadPoolExecutor) ReflectionTestUtils
+                .getField(publisher, "publisherExecutor");
+        CountDownLatch active = new CountDownLatch(properties.getPublisherThreads());
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            assertEquals(properties.getBatchSize(), publisher.availablePublisherSlots());
+            for (int i = 0; i < properties.getPublisherThreads() + properties.getPublisherQueueCapacity(); i++) {
+                executor.execute(() -> {
+                    active.countDown();
+                    try {
+                        release.await(5, TimeUnit.SECONDS);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+            active.await(2, TimeUnit.SECONDS);
+
+            assertEquals(0, publisher.availablePublisherSlots());
+            publisher.publishBatch();
+
+            verifyNoInteractions(mapper);
+        } finally {
+            release.countDown();
+            publisher.shutdown();
+        }
+    }
+
     @Test
     void ackWithoutReturnMarksEventPublished() throws Exception {
         MessageOutboxMapper mapper = mock(MessageOutboxMapper.class);
@@ -26,7 +88,7 @@ class OutboxPublisherIntegrationTest {
         MessageOutbox candidate = row(json);
         MessageOutbox claimed = row(json);
         claimed.setVersion(1);
-        when(mapper.claim(eq(1L), eq(0), anyString(), eq(60))).thenAnswer(invocation -> {
+        when(mapper.claim(eq(1L), eq(0), anyString(), eq(90))).thenAnswer(invocation -> {
             claimed.setLeaseOwner(invocation.getArgument(2));
             return 1;
         });
@@ -101,7 +163,7 @@ class OutboxPublisherIntegrationTest {
         MessageOutbox candidate = row(json);
         MessageOutbox claimed = row(json);
         claimed.setVersion(1);
-        when(mapper.claim(eq(1L), eq(0), anyString(), eq(60))).thenAnswer(invocation -> {
+        when(mapper.claim(eq(1L), eq(0), anyString(), eq(90))).thenAnswer(invocation -> {
             claimed.setLeaseOwner(invocation.getArgument(2));
             return 1;
         });

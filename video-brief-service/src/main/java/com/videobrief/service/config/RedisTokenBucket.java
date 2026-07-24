@@ -42,11 +42,16 @@ public class RedisTokenBucket {
             """, List.class);
 
     public TokenDecision tryAcquire(String bucketKey, int capacity, double refillPerSecond) {
+        return tryAcquire("ai:rate", bucketKey, capacity, refillPerSecond);
+    }
+
+    public TokenDecision tryAcquire(String namespace, String bucketKey,
+                                    int capacity, double refillPerSecond) {
         if (capacity <= 0 || refillPerSecond <= 0) {
             throw new IllegalArgumentException("Token bucket capacity and refill rate must be positive");
         }
         try {
-            List<?> result = redisTemplate.execute(SCRIPT, List.of("ai:rate:" + bucketKey),
+            List<?> result = redisTemplate.execute(SCRIPT, List.of(namespace + ":" + bucketKey),
                     String.valueOf(capacity), String.valueOf(refillPerSecond),
                     String.valueOf(System.currentTimeMillis()), "1");
             if (result == null || result.size() < 3) return TokenDecision.redisUnavailable();
@@ -55,7 +60,7 @@ public class RedisTokenBucket {
             long retryAfterMs = toLong(result.get(2));
             return new TokenDecision(allowed, remaining, retryAfterMs, null);
         } catch (Exception e) {
-            log.error("Redis token bucket unavailable: key={}", bucketKey, e);
+            log.error("Redis token bucket unavailable: namespace={}, key={}", namespace, bucketKey, e);
             return TokenDecision.redisUnavailable();
         }
     }

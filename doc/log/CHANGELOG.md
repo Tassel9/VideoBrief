@@ -1,5 +1,34 @@
 # Changelog
 
+## [Concurrent Task Ingress Hardening] - 2026-07-24
+
+### Added
+
+- `Idempotency-Key`、requestKey singleflight、用户创建锁、全局/用户令牌桶与压力快照准入。
+- Flyway V6 并发索引和 Outbox `batch_token`；Prometheus 创建、准入、状态延迟、Outbox/Rabbit/Hikari 指标。
+- MySQL/Redis/RabbitMQ Testcontainers 并发与故障测试，以及 Docker k6 创建、状态和 Outbox 脚本。
+
+### Changed
+
+- Outbox 发布改为 `READ COMMITTED + FOR UPDATE SKIP LOCKED` 批量短事务领取，四线程在事务外 Confirm。
+- Agent 状态与视频列表改为 Join 查询；Parse/Agent 使用独立 Listener Factory；API/Worker Hikari 显式限制为 10 连接。
+- 普通上传和分片合并共享 Redis 容量/磁盘租约。
+
+### Fixed
+
+- 修复 Outbox 两发布者在 MySQL 默认 RR 隔离级别下可能出现的 gap-lock 死锁。
+- 修复 Publisher Executor 饱和时仍领取整批事件并产生无意义 PENDING 重试与告警的问题。
+- 修复 `shadow` 模式错误旁路 Redis/压力快照不可用；默认 `fail-closed` 现在始终拒绝新建任务。
+- 修复强制重跑的重试无稳定幂等键、分片合并绕过全局上传容量以及详情页重复轮询视频详情的问题。
+
+### Verified
+
+- Maven：52 suites、142 tests、0 failure/error；指定基础设施 suite 全部执行且 `skipped=0`。
+- 前端：5 个 Vitest 文件、13 tests、typecheck/build；Mock Compose 注册和 Playwright 2/2 通过。
+- k6：shadow 创建 p95 6.16ms，enforced 已准入 p95 214.55ms，状态接口 p95 4.35ms，Outbox 发布延迟 p95 1s。
+- Hikari timeout、MySQL deadlock/lock-wait timeout、Publisher Executor rejection 和 Outbox publish failure 均为 0。
+
+
 ## [Agent Contract Hardening] - 2026-07-23
 
 ### Added

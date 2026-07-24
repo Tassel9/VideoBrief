@@ -112,8 +112,10 @@ export const api = {
   },
   completeUpload: (uploadId: string) =>
     data<UploadResult>(http.post('/videos/upload/complete', { uploadId })),
-  createAnalysis: (videoId: number) =>
-    data<AnalysisCreate>(http.post(`/videos/${videoId}/analyses`, {})),
+  createAnalysis: (videoId: number, force = false, idempotencyKey?: string) =>
+    data<AnalysisCreate>(http.post(`/videos/${videoId}/analyses`, { force }, {
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined
+    })),
   analysis: (videoId: number, runId: number, signal?: AbortSignal) =>
     data<AnalysisRun>(http.get(`/videos/${videoId}/analyses/${runId}`, { signal })),
   retryAnalysis: (videoId: number, runId: number) =>

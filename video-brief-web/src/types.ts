@@ -63,6 +63,10 @@ export interface AnalysisRun {
   qualityStatus: string
   errorMsg?: string
   contextVersion?: string
+  parseStatus?: string
+  parseCurrentStep?: string
+  parseProgress?: number
+  parseRetryCount?: number
 }
 
 export interface VideoContext {

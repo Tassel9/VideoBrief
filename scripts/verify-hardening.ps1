@@ -28,9 +28,11 @@ Assert-NativeSuccess 'Maven test suite'
 
 $requiredSuites = @(
     'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.HardeningMigrationIntegrationTest.xml',
+    'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.ConcurrentTaskIngressIntegrationTest.xml',
     'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.UploadCleanupMapperIntegrationTest.xml',
     'video-brief-api\target\surefire-reports\TEST-com.videobrief.api.config.UploadReservationFilterIntegrationTest.xml',
     'video-brief-service\target\surefire-reports\TEST-com.videobrief.service.config.UploadOrphanCleanupIntegrationTest.xml',
+    'video-brief-service\target\surefire-reports\TEST-com.videobrief.service.RedisFailureAdmissionIntegrationTest.xml',
     'video-brief-worker\target\surefire-reports\TEST-com.videobrief.worker.integration.InfrastructureRecoveryTest.xml'
 )
 foreach ($relative in $requiredSuites) {
@@ -65,6 +67,9 @@ docker compose -f docker-compose.yml config --quiet
 Assert-NativeSuccess 'local Compose config'
 docker compose -p videobrief-hardening-static -f docker-compose.yml -f docker-compose.test.yml config --quiet
 Assert-NativeSuccess 'test Compose config'
+docker compose -p videobrief-hardening-perf-static -f docker-compose.yml -f docker-compose.test.yml `
+    -f docker-compose.perf.yml config --quiet
+Assert-NativeSuccess 'performance Compose config'
 
 $secretNames = @(
     'VIDEO_BRIEF_MYSQL_ROOT_PASSWORD', 'VIDEO_BRIEF_DB_USERNAME', 'VIDEO_BRIEF_DB_PASSWORD',

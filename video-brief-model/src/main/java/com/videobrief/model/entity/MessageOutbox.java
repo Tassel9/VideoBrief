@@ -24,6 +24,7 @@ public class MessageOutbox {
     private Integer attemptCount;
     private LocalDateTime nextAttemptAt;
     private String leaseOwner;
+    private String batchToken;
     private LocalDateTime leaseExpiresAt;
     private Integer version;
     private LocalDateTime publishedAt;

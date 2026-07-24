@@ -20,6 +20,10 @@ public class AnalysisRunVO {
     private String qualityStatus;
     private String errorMsg;
     private String contextVersion;
+    private String parseStatus;
+    private String parseCurrentStep;
+    private Integer parseProgress;
+    private Integer parseRetryCount;
     private LocalDateTime gmtCreate;
     private LocalDateTime gmtModified;
 }

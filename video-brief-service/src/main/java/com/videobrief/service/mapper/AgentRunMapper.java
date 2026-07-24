@@ -2,6 +2,7 @@ package com.videobrief.service.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.videobrief.model.entity.AgentRun;
+import com.videobrief.model.vo.AnalysisRunStatusRow;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -32,6 +33,29 @@ public interface AgentRunMapper extends BaseMapper<AgentRun> {
             ORDER BY id DESC LIMIT 1
             """)
     AgentRun selectByRequestKey(String requestKey);
+
+    @Select("""
+            SELECT ar.id AS run_id, ar.file_id, ar.status, ar.current_phase, ar.progress,
+                   ar.replan_count, ar.max_replans, ar.model_call_count, ar.reused_call_count,
+                   ar.quality_status, ar.error_msg, vat.context_version,
+                   ar.gmt_create, ar.gmt_modified,
+                   vat.status AS parse_status, vat.current_step AS parse_current_step,
+                   vat.progress AS parse_progress, vat.retry_count AS parse_retry_count
+            FROM user_video uv
+            JOIN agent_run ar ON ar.id = #{runId} AND ar.file_id = uv.file_id
+            LEFT JOIN video_analysis_task vat ON vat.file_id = ar.file_id
+            WHERE uv.id = #{userVideoId} AND uv.user_id = #{userId}
+              AND (ar.visibility = 'GLOBAL_DEFAULT' OR ar.request_user_id = #{userId})
+            LIMIT 1
+            """)
+    AnalysisRunStatusRow selectAuthorizedStatus(Long userId, Long userVideoId, Long runId);
+
+    @Select("""
+            SELECT COUNT(*) FROM agent_run
+            WHERE request_user_id = #{userId}
+              AND status IN ('WAITING_CONTEXT', 'WAITING', 'PROCESSING', 'RETRYING')
+            """)
+    int countNonTerminalByUserId(Long userId);
 
     @Select("SELECT * FROM agent_run WHERE file_id = #{fileId} AND status = 'WAITING_CONTEXT' ORDER BY id")
     List<AgentRun> selectWaitingByFileId(Long fileId);

@@ -20,6 +20,7 @@ let controller: AbortController | undefined
 let stopped = false
 let retryAttempt = 0
 let loadedContextVersion: string | undefined
+let forceIdempotencyKey: string | undefined
 
 const finished = computed(() => isTerminalStatus(run.value?.status))
 const phaseLabel = computed(() => run.value?.currentPhase || video.value?.currentStep || '等待启动')
@@ -28,11 +29,13 @@ async function loadVideo(signal?: AbortSignal) {
   video.value = await api.video(videoId, signal)
 }
 
-async function startAnalysis() {
+async function startAnalysis(force = false) {
   starting.value = true
   notice.value = ''
   try {
-    const created = await api.createAnalysis(videoId)
+    if (force && !forceIdempotencyKey) forceIdempotencyKey = crypto.randomUUID()
+    const created = await api.createAnalysis(videoId, force, forceIdempotencyKey)
+    if (force) forceIdempotencyKey = undefined
     await router.replace({ query: { runId: created.runId } })
     stopped = false
     await pollOnce()
@@ -50,7 +53,6 @@ async function pollOnce(manual = false) {
   controller = requestController
   const runId = Number(route.query.runId)
   try {
-    await loadVideo(requestController.signal)
     if (!runId) {
       stopped = true
       return
@@ -96,6 +98,7 @@ async function retry() {
 }
 
 onMounted(async () => {
+  await loadVideo()
   await pollOnce()
 })
 onBeforeUnmount(() => {
@@ -113,17 +116,18 @@ onBeforeUnmount(() => {
       <h1>{{ video.videoTitle || video.fileName }}</h1>
       <p class="muted">{{ formatBytes(video.fileSize) }} · {{ video.fileMd5 }}</p>
     </div>
-    <button v-if="!run" class="primary" :disabled="starting" @click="startAnalysis">
+    <button v-if="!run" class="primary" :disabled="starting" @click="startAnalysis(false)">
       {{ starting ? '提交中…' : '创建 V2 分析' }}
     </button>
     <button v-else-if="run.status === 'FAILED'" class="primary" @click="retry">从 Checkpoint 恢复</button>
+    <button v-if="run && finished" type="button" :disabled="starting" @click="startAnalysis(true)">强制重跑</button>
     <button v-if="run" type="button" @click="refreshNow">手动刷新</button>
   </section>
 
   <p v-if="notice" class="notice">{{ notice }}</p>
 
   <section class="metrics">
-    <article><span>解析状态</span><strong>{{ video?.status || '—' }}</strong></article>
+    <article><span>解析状态</span><strong>{{ run?.parseStatus || video?.status || '—' }}</strong></article>
     <article><span>Agent 阶段</span><strong>{{ phaseLabel }}</strong></article>
     <article><span>整体进度</span><strong>{{ run?.progress ?? video?.progress ?? 0 }}%</strong></article>
     <article><span>质量</span><strong :class="{ warn: run?.qualityStatus === 'DEGRADED' }">{{ run?.qualityStatus || 'PENDING' }}</strong></article>

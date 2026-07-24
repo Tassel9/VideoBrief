@@ -1,6 +1,6 @@
 # VideoBrief V2 架构说明
 
-最后更新：2026-07-18。本文只描述已经落地并通过本地门禁的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
+最后更新：2026-07-24。本文只描述已经落地并通过本地门禁的运行链路；未提供真实模型密钥时默认使用 Mock Provider。
 
 ## 1. 组件边界
 
@@ -95,3 +95,18 @@ FFmpeg、ASR、OCR 和 Chat 均在数据库长事务之外运行，事务只用�
 数据库由 API 的自定义 Flyway strategy 单点迁移：advisory lock 覆盖 preflight/baseline/migrate，支持空库、纯 M1、完整 V2 和已有合法 history；部分 V2 或漂移库在写 schema 前 fail-fast。Worker 禁用 Flyway，Compose 以 API 内部 readiness 为启动依赖，RabbitMQ 不属于 API readiness。
 
 `docker-compose.yml` 仅用于 local，宿主端口绑定 `127.0.0.1`。`docker-compose.prod.yml` 激活 production profile、清除基础设施宿主端口并强制强凭据。Mock 是默认回归模式，真实 API 必须通过环境变量显式启用。
+# 2026-07-24 高并发控制面补充
+
+```text
+Client
+  -> API: 权限/归一化/请求键
+  -> MySQL: 先查已有 Run（命中即复用）
+  -> Redis: requestKey singleflight -> user create lock -> pressure/token admission
+  -> MySQL TX: agent_run + message_outbox
+  -> Worker Outbox: SKIP LOCKED batch claim -> commit -> Rabbit Confirm
+  -> Parse/Agent listener: manual ACK -> lease/version/fenced CAS
+```
+
+状态查询通过 `user_video + agent_run + video_analysis_task` 单条 Join 同时完成归属、可见性、Parse 和 Agent 状态读取。视频列表使用 `user_video + file_object + video_analysis_task` 分页 Join，不再逐行查解析任务。
+
+失效边界：Redis 准入失效时新建 fail-closed；RabbitMQ 失效时 Run/Outbox 仍原子持久化；发布后标记前崩溃允许重投，消费者依靠状态 CAS 和租约避免重复执行。

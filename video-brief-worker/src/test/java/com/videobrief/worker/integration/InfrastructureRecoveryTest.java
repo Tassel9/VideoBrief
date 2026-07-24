@@ -8,6 +8,8 @@ import com.rabbitmq.client.GetResponse;
 import com.videobrief.model.entity.MessageOutbox;
 import com.videobrief.model.message.VideoParseRequestedV2;
 import com.videobrief.service.config.OutboxProperties;
+import com.videobrief.service.config.AdmissionProperties;
+import com.videobrief.service.RabbitManagementQueuePressureProbe;
 import com.videobrief.service.config.RedisTokenBucket;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.service.mapper.MessageOutboxMapper;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.autoconfigure.amqp.RabbitProperties;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.testcontainers.containers.GenericContainer;
@@ -37,6 +40,12 @@ import java.sql.PreparedStatement;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -155,6 +164,8 @@ class InfrastructureRecoveryTest {
             admin.declareBinding(topology.agentBinding());
             admin.declareQueue(topology.agentRetryQueue());
             admin.declareBinding(topology.agentRetryBinding());
+            admin.purgeQueue(VideoAnalysisQueueConfig.QUEUE, false);
+            admin.purgeQueue(VideoAnalysisQueueConfig.DLQ, false);
 
             RabbitTemplate rabbit = new RabbitTemplate(springFactory);
             rabbit.setMessageConverter(topology.videoMessageConverter());
@@ -189,6 +200,43 @@ class InfrastructureRecoveryTest {
                 assertNotNull(dead);
                 assertEquals("reject-production-route", new String(dead.getBody(), StandardCharsets.UTF_8));
             }
+        } finally {
+            springFactory.destroy();
+        }
+    }
+
+    @Test
+    void rabbitManagementProbeReportsReadyAndUnackedDepth() throws Exception {
+        ConnectionFactory rawFactory = new ConnectionFactory();
+        rawFactory.setUri(RABBIT.getAmqpUrl());
+        CachingConnectionFactory springFactory = new CachingConnectionFactory(rawFactory);
+        try {
+            VideoAnalysisQueueConfig topology = new VideoAnalysisQueueConfig();
+            RabbitAdmin admin = new RabbitAdmin(springFactory);
+            admin.declareExchange(topology.videoAnalysisExchange());
+            admin.declareQueue(topology.videoAnalysisQueue());
+            admin.declareBinding(topology.videoAnalysisBinding());
+            admin.declareQueue(topology.agentQueue());
+            admin.declareBinding(topology.agentBinding());
+            admin.purgeQueue(VideoAnalysisQueueConfig.QUEUE, false);
+            RabbitTemplate rabbit = new RabbitTemplate(springFactory);
+            rabbit.convertAndSend(VideoAnalysisQueueConfig.EXCHANGE,
+                    VideoAnalysisQueueConfig.ROUTING_KEY, "probe");
+
+            AdmissionProperties admission = new AdmissionProperties();
+            admission.setRabbitManagementUrl(RABBIT.getHttpUrl());
+            RabbitProperties rabbitProperties = new RabbitProperties();
+            rabbitProperties.setUsername(RABBIT.getAdminUsername());
+            rabbitProperties.setPassword(RABBIT.getAdminPassword());
+            RabbitManagementQueuePressureProbe probe = new RabbitManagementQueuePressureProbe(
+                    admission, rabbitProperties, new ObjectMapper());
+            var depth = await(() -> {
+                var current = probe.probe();
+                return current.available() && current.parseReady() >= 1 ? current : null;
+            }, Duration.ofSeconds(15));
+
+            assertNotNull(depth);
+            admin.purgeQueue(VideoAnalysisQueueConfig.QUEUE, false);
         } finally {
             springFactory.destroy();
         }
@@ -280,6 +328,84 @@ class InfrastructureRecoveryTest {
         }
     }
 
+    @Test
+    void twoPublishersClaimWithSkipLockedWithoutDuplicatesAndPreserveAggregateOrder() throws Exception {
+        prepareOutboxTable();
+        ObjectMapper json = new ObjectMapper().findAndRegisterModules();
+        for (int i = 0; i < 20; i++) {
+            insertOutbox(String.format("%064d", i + 1), 1_000L + i, 0,
+                    VideoAnalysisQueueConfig.ROUTING_KEY, json);
+        }
+        UnpooledDataSource dataSource = new UnpooledDataSource(
+                "com.mysql.cj.jdbc.Driver", MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        Configuration configuration = new Configuration(new Environment(
+                "batch-outbox", new JdbcTransactionFactory(), dataSource));
+        configuration.setMapUnderscoreToCamelCase(true);
+        configuration.addMapper(MessageOutboxMapper.class);
+        var factory = new SqlSessionFactoryBuilder().build(configuration);
+        CountDownLatch start = new CountDownLatch(1);
+        var executor = Executors.newFixedThreadPool(2);
+        try {
+            var first = executor.submit(() -> claim(factory, "publisher-1", start));
+            var second = executor.submit(() -> claim(factory, "publisher-2", start));
+            start.countDown();
+            List<Long> firstIds = first.get(20, TimeUnit.SECONDS);
+            List<Long> secondIds = second.get(20, TimeUnit.SECONDS);
+            HashSet<Long> unique = new HashSet<>(firstIds);
+            unique.addAll(secondIds);
+            assertEquals(firstIds.size() + secondIds.size(), unique.size());
+            assertEquals(20, unique.size());
+            Long crashWindowId = unique.iterator().next();
+            try (var connection = dataSource.getConnection();
+                 var statement = connection.prepareStatement(
+                         "UPDATE message_outbox SET lease_expires_at=DATE_SUB(NOW(), INTERVAL 1 SECOND) WHERE id=?")) {
+                statement.setLong(1, crashWindowId);
+                statement.executeUpdate();
+            }
+            try (var session = factory.openSession(false)) {
+                session.getConnection().setTransactionIsolation(java.sql.Connection.TRANSACTION_READ_COMMITTED);
+                List<MessageOutbox> expired = session.getMapper(MessageOutboxMapper.class).lockExpiredForBatch(5);
+                assertTrue(expired.stream().anyMatch(row -> row.getId().equals(crashWindowId)));
+                session.rollback();
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+
+        try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            statement.executeUpdate("TRUNCATE TABLE message_outbox");
+        }
+        String firstKey = "a".repeat(64);
+        String secondKey = "b".repeat(64);
+        insertOutbox(firstKey, 77L, 0, VideoAnalysisQueueConfig.ROUTING_KEY, json);
+        insertOutbox(secondKey, 77L, 1, VideoAnalysisQueueConfig.ROUTING_KEY, json);
+        try (var session = factory.openSession(false)) {
+            session.getConnection().setTransactionIsolation(java.sql.Connection.TRANSACTION_READ_COMMITTED);
+            MessageOutboxMapper mapper = session.getMapper(MessageOutboxMapper.class);
+            List<MessageOutbox> selected = mapper.lockPendingForBatch(20);
+            assertEquals(1, selected.size());
+            assertEquals(firstKey, selected.get(0).getEventKey());
+            mapper.claimBatch(List.of(selected.get(0).getId()), "publisher", "batch-1", 90);
+            session.commit();
+        }
+    }
+
+    private static List<Long> claim(org.apache.ibatis.session.SqlSessionFactory factory,
+                                    String owner, CountDownLatch start) throws Exception {
+        assertTrue(start.await(5, TimeUnit.SECONDS));
+        try (var session = factory.openSession(false)) {
+            session.getConnection().setTransactionIsolation(java.sql.Connection.TRANSACTION_READ_COMMITTED);
+            MessageOutboxMapper mapper = session.getMapper(MessageOutboxMapper.class);
+            List<MessageOutbox> selected = mapper.lockPendingForBatch(20);
+            List<Long> ids = selected.stream().map(MessageOutbox::getId).toList();
+            if (!ids.isEmpty()) {
+                mapper.claimBatch(ids, owner, UUID.randomUUID().toString(), 90);
+            }
+            session.commit();
+            return ids;
+        }
+    }
+
     private OutboxProperties outboxProperties() {
         OutboxProperties properties = new OutboxProperties();
         properties.setConfirmTimeoutSeconds(3);
@@ -307,6 +433,7 @@ class InfrastructureRecoveryTest {
                       attempt_count INT NOT NULL DEFAULT 0,
                       next_attempt_at DATETIME(6) NOT NULL,
                       lease_owner VARCHAR(100),
+                      batch_token VARCHAR(36),
                       lease_expires_at DATETIME(6),
                       published_at DATETIME(6),
                       last_error VARCHAR(1000),
@@ -315,7 +442,8 @@ class InfrastructureRecoveryTest {
                       gmt_modified DATETIME(6) NOT NULL,
                       UNIQUE KEY uk_outbox_event_key(event_key),
                       INDEX idx_outbox_aggregate(aggregate_type, aggregate_id, aggregate_version),
-                      INDEX idx_outbox_pending(status, next_attempt_at, id)
+                      INDEX idx_outbox_pending(status, next_attempt_at, gmt_create, id),
+                      INDEX idx_outbox_expired(status, lease_expires_at, gmt_create, id)
                     )
                     """);
         }

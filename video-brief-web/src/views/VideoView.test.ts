@@ -61,29 +61,32 @@ describe('VideoView polling lifecycle', () => {
   })
 
   it('does not overlap a slow request and schedules the next poll only after completion', async () => {
-    let complete!: (value: typeof video) => void
-    vi.mocked(api.video)
+    let complete!: (value: typeof processingRun) => void
+    vi.mocked(api.video).mockResolvedValue(video as never)
+    vi.mocked(api.analysis)
       .mockImplementationOnce(() => new Promise((resolve) => { complete = resolve }) as never)
-      .mockResolvedValue(video as never)
+      .mockResolvedValue(processingRun as never)
     const component = wrapper()
     await flushPromises()
 
     await vi.advanceTimersByTimeAsync(10_000)
-    expect(api.video).toHaveBeenCalledTimes(1)
+    expect(api.analysis).toHaveBeenCalledTimes(1)
 
-    complete(video)
+    complete(processingRun)
     await flushPromises()
     await vi.advanceTimersByTimeAsync(1_999)
-    expect(api.video).toHaveBeenCalledTimes(1)
+    expect(api.analysis).toHaveBeenCalledTimes(1)
     await vi.advanceTimersByTimeAsync(1)
     await flushPromises()
-    expect(api.video).toHaveBeenCalledTimes(2)
+    expect(api.analysis).toHaveBeenCalledTimes(2)
+    expect(api.video).toHaveBeenCalledTimes(1)
     component.unmount()
   })
 
   it('aborts an in-flight request and stops all polling after unmount', async () => {
     let requestSignal: AbortSignal | undefined
-    vi.mocked(api.video).mockImplementation((_id, signal) => {
+    vi.mocked(api.video).mockResolvedValue(video as never)
+    vi.mocked(api.analysis).mockImplementation((_videoId, _runId, signal) => {
       requestSignal = signal
       return new Promise(() => undefined) as never
     })
@@ -94,6 +97,7 @@ describe('VideoView polling lifecycle', () => {
     expect(requestSignal?.aborted).toBe(true)
     await vi.advanceTimersByTimeAsync(30_000)
     expect(api.video).toHaveBeenCalledTimes(1)
+    expect(api.analysis).toHaveBeenCalledTimes(1)
   })
 
   it('does not schedule another request after a terminal run', async () => {

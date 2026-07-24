@@ -8,7 +8,7 @@
 | 后端 | Spring Boot | 3.5.16 |
 | AI 抽象 | Spring AI | 1.1.8 BOM；三类 OpenAI-compatible 配置 |
 | ORM | MyBatis-Plus | 3.5.5；显式 Mapper SQL 承担状态 CAS |
-| 数据库 | MySQL + Flyway | MySQL 8.0.43；V1–V5 schema、任务、Outbox、上下文、Checkpoint、产物与角色 Prompt 审计 |
+| 数据库 | MySQL + Flyway | MySQL 8.0.43；V1–V6 schema、任务、Outbox、上下文、Checkpoint、产物、角色 Prompt 审计与并发控制索引 |
 | 缓存/限流 | Redis | 7.4.7；上传 reservation/状态、令牌桶和幂等辅助 |
 | 分布式锁 | Redisson | 3.52；上传去重与合并短临界区 |
 | 消息 | RabbitMQ | 3.13.7；Outbox confirm/return、解析/Agent、TTL 重试、DLQ、手动 ACK |
@@ -27,3 +27,10 @@
 - Redis 不作为任务事实源；AI 令牌桶在 Redis 不可用时 fail-closed。
 - Spring AI/适配器负责模型协议与结构化输入输出，Agent 状态机、校验、租约和恢复由 Java 代码控制。
 - 不引入 Elasticsearch、向量数据库、RAG、Kubernetes 或开放式工具 Agent。
+# 2026-07-24 并发与可观测组件
+
+- Redisson requestKey/用户锁，Redis Lua 全局与用户令牌桶。
+- MySQL 8 `FOR UPDATE SKIP LOCKED`、Flyway V6 并发索引、HikariCP `10/2/1s` 连接池边界。
+- RabbitMQ Publisher Confirm，四线程有界 Outbox Publisher，Parse/Agent 独立 Listener Factory。
+- Spring Boot Actuator + Micrometer Prometheus，RabbitMQ Management API 压力快照。
+- Testcontainers MySQL/Redis/RabbitMQ，Vitest/TypeScript/Vite，Playwright，Docker k6。

@@ -1,14 +1,17 @@
 package com.videobrief.service.impl;
 
 import com.videobrief.common.exception.BizException;
+import com.videobrief.common.exception.AdmissionException;
 import com.videobrief.model.entity.UploadSession;
 import com.videobrief.service.VideoUploadService;
 import com.videobrief.service.config.UploadStorageProperties;
+import com.videobrief.service.config.UploadCapacityCoordinator;
 import com.videobrief.service.mapper.UploadSessionMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.redisson.api.RedissonClient;
+import org.redisson.api.RLock;
 import org.springframework.data.redis.core.SetOperations;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
@@ -20,10 +23,13 @@ import java.util.HexFormat;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,7 +58,8 @@ class ChunkUploadServiceImplTest {
                 properties,
                 redisTemplate,
                 mock(RedissonClient.class),
-                mock(VideoUploadService.class));
+                mock(VideoUploadService.class),
+                mock(UploadCapacityCoordinator.class));
     }
 
     @Test
@@ -87,6 +94,34 @@ class ChunkUploadServiceImplTest {
             assertFalse(Files.list(tempDir.resolve("upload-2"))
                     .anyMatch(path -> path.getFileName().toString().endsWith(".part")));
         }
+    }
+
+    @Test
+    void completeUploadUsesSharedCapacityBeforeChangingSessionState() throws Exception {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        RedissonClient redisson = mock(RedissonClient.class);
+        RLock lock = mock(RLock.class);
+        when(redisson.getLock(anyString())).thenReturn(lock);
+        when(lock.tryLock(10, 30, java.util.concurrent.TimeUnit.SECONDS)).thenReturn(true);
+        when(lock.isHeldByCurrentThread()).thenReturn(true);
+        UploadSession session = session(10);
+        session.setUploadId("upload-capacity");
+        when(sessionMapper.selectByUploadId("upload-capacity")).thenReturn(session);
+        UploadCapacityCoordinator coordinator = mock(UploadCapacityCoordinator.class);
+        UploadCapacityCoordinator.Reservation reservation = mock(UploadCapacityCoordinator.Reservation.class);
+        when(coordinator.acquire(10, 10)).thenReturn(reservation);
+        when(reservation.acquired()).thenReturn(false);
+        when(reservation.outcome()).thenReturn(UploadCapacityCoordinator.Outcome.TOO_MANY);
+        UploadStorageProperties properties = new UploadStorageProperties();
+        properties.setTempDir(tempDir.toString());
+        ChunkUploadServiceImpl completing = new ChunkUploadServiceImpl(sessionMapper, properties, redis,
+                redisson, mock(VideoUploadService.class), coordinator);
+
+        AdmissionException error = assertThrows(AdmissionException.class,
+                () -> completing.completeUpload(7L, "upload-capacity"));
+
+        assertEquals(429, error.getHttpStatus());
+        verify(sessionMapper, never()).markMerging("upload-capacity");
     }
 
     private UploadSession session(long fileSize) {

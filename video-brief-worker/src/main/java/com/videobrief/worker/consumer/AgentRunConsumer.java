@@ -32,6 +32,7 @@ public class AgentRunConsumer {
 
     @RabbitListener(
             queues = VideoAnalysisQueueConfig.AGENT_QUEUE,
+            containerFactory = "agentListenerFactory",
             ackMode = "MANUAL",
             messageConverter = "videoMessageConverter"
     )
