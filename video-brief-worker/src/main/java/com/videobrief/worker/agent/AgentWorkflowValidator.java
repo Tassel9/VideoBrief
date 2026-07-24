@@ -18,11 +18,76 @@ public class AgentWorkflowValidator {
     private final ObjectMapper objectMapper;
 
     public void validatePlan(AgentModels.AnalysisPlan plan, Collection<String> requestedTypes) {
-        validatePlan(plan, requestedTypes, Set.of());
+        validatePlanStructure(plan, requestedTypes, Set.of());
+        Set<String> plannedTypes = new HashSet<>();
+        plan.steps().forEach(step -> plannedTypes.add(normalize(step.stepType())));
+        Set<String> missing = normalized(requestedTypes);
+        missing.removeAll(plannedTypes);
+        if (!missing.isEmpty()) {
+            throw new ValidationException("Planner omitted requested artifact types: " + missing);
+        }
     }
 
-    public void validatePlan(AgentModels.AnalysisPlan plan, Collection<String> requestedTypes,
-                             Set<String> externalDependencies) {
+    public void validateReplacementPlan(AgentModels.AnalysisPlan replacement,
+                                        Collection<String> requestedTypes,
+                                        AgentModels.AnalysisPlan current,
+                                        Set<String> redoStepKeys,
+                                        Set<String> acceptedStepKeys) {
+        if (redoStepKeys == null || redoStepKeys.isEmpty()) {
+            throw new ValidationException("Replanner received no redoStepKeys");
+        }
+        validatePlanStructure(replacement, requestedTypes, acceptedStepKeys);
+        Set<String> replacementKeys = new LinkedHashSet<>();
+        replacement.steps().forEach(step -> replacementKeys.add(step.stepKey()));
+        if (!replacementKeys.equals(new LinkedHashSet<>(redoStepKeys))) {
+            throw new ValidationException("Replanner must replace exactly redoStepKeys");
+        }
+        Map<String, AgentModels.PlannedStep> currentByKey = new HashMap<>();
+        current.steps().forEach(step -> currentByKey.put(step.stepKey(), step));
+        for (AgentModels.PlannedStep step : replacement.steps()) {
+            AgentModels.PlannedStep original = currentByKey.get(step.stepKey());
+            if (original == null) {
+                throw new ValidationException("Replanner introduced an unknown stepKey: " + step.stepKey());
+            }
+            if (!normalize(original.stepType()).equals(normalize(step.stepType()))) {
+                throw new ValidationException("Replanner changed stepType for: " + step.stepKey());
+            }
+        }
+    }
+
+    public Set<String> redoClosure(AgentModels.AnalysisPlan plan, Collection<String> requestedRedo) {
+        Map<String, AgentModels.PlannedStep> byKey = new LinkedHashMap<>();
+        plan.steps().forEach(step -> byKey.put(step.stepKey(), step));
+        Set<String> redo = new LinkedHashSet<>(requestedRedo == null ? Set.of() : requestedRedo);
+        if (!byKey.keySet().containsAll(redo)) {
+            Set<String> unknown = new LinkedHashSet<>(redo);
+            unknown.removeAll(byKey.keySet());
+            throw new ValidationException("Critic requested unknown step keys: " + unknown);
+        }
+        boolean changed;
+        do {
+            changed = false;
+            for (AgentModels.PlannedStep step : plan.steps()) {
+                if (!redo.contains(step.stepKey()) && step.dependencies().stream().anyMatch(redo::contains)) {
+                    redo.add(step.stepKey());
+                    changed = true;
+                }
+            }
+        } while (changed);
+        return redo;
+    }
+
+    public AgentModels.AnalysisPlan mergeReplacement(AgentModels.AnalysisPlan current,
+                                                      AgentModels.AnalysisPlan replacement) {
+        Map<String, AgentModels.PlannedStep> replacements = new HashMap<>();
+        replacement.steps().forEach(step -> replacements.put(step.stepKey(), step));
+        return new AgentModels.AnalysisPlan(current.steps().stream()
+                .map(step -> replacements.getOrDefault(step.stepKey(), step))
+                .toList());
+    }
+
+    private void validatePlanStructure(AgentModels.AnalysisPlan plan, Collection<String> requestedTypes,
+                                       Set<String> externalDependencies) {
         if (plan == null || plan.steps() == null || plan.steps().isEmpty()) {
             throw new ValidationException("Planner returned no steps");
         }
@@ -30,12 +95,13 @@ public class AgentWorkflowValidator {
             throw new ValidationException("Planner exceeded maximum step count");
         }
         Map<String, AgentModels.PlannedStep> byKey = new LinkedHashMap<>();
+        Set<String> requested = normalized(requestedTypes);
         for (AgentModels.PlannedStep step : plan.steps()) {
             if (step == null || step.stepKey() == null || step.stepKey().isBlank()) {
                 throw new ValidationException("Planner returned a blank stepKey");
             }
             String type = normalize(step.stepType());
-            if (!ALLOWED_TYPES.contains(type) || !requestedTypes.contains(type)) {
+            if (!ALLOWED_TYPES.contains(type) || !requested.contains(type)) {
                 throw new ValidationException("Unsupported or unrequested step type: " + step.stepType());
             }
             if (byKey.putIfAbsent(step.stepKey(), step) != null) {
@@ -54,7 +120,8 @@ public class AgentWorkflowValidator {
 
     public AgentModels.Critique deterministicCritique(List<AgentModels.StepOutput> outputs,
                                                        List<VideoContextSegment> context,
-                                                       Collection<String> requestedTypes) {
+                                                       Collection<String> requestedTypes,
+                                                       AgentModels.AnalysisPlan plan) {
         Set<String> allowedEvidence = new HashSet<>();
         long maxEnd = 0;
         for (VideoContextSegment segment : context) {
@@ -64,13 +131,29 @@ public class AgentWorkflowValidator {
         List<String> issues = new ArrayList<>();
         Set<String> redo = new LinkedHashSet<>();
         Set<String> outputTypes = new HashSet<>();
+        Map<String, AgentModels.PlannedStep> plannedByKey = new LinkedHashMap<>();
+        plan.steps().forEach(step -> plannedByKey.put(step.stepKey(), step));
+        Set<String> outputKeys = new HashSet<>();
+        boolean fatal = false;
         for (AgentModels.StepOutput output : outputs) {
             if (output == null || output.stepKey() == null) {
                 issues.add("Executor returned an invalid output");
+                fatal = true;
                 continue;
             }
+            AgentModels.PlannedStep planned = plannedByKey.get(output.stepKey());
+            if (planned == null) {
+                issues.add("Executor returned an unknown step: " + output.stepKey());
+                fatal = true;
+                continue;
+            }
+            outputKeys.add(output.stepKey());
             outputTypes.add(normalize(output.stepType()));
             String outputType = normalize(output.stepType());
+            if (!normalize(planned.stepType()).equals(outputType)) {
+                issues.add(output.stepKey() + " changed its planned stepType");
+                redo.add(output.stepKey());
+            }
             if ("SUMMARY".equals(outputType) && (output.narrative() == null || output.narrative().isBlank())) {
                 issues.add(output.stepKey() + " summary is empty");
                 redo.add(output.stepKey());
@@ -84,12 +167,17 @@ public class AgentWorkflowValidator {
                 redo.add(output.stepKey());
             }
             for (AgentModels.ArtifactItem item : output.items()) {
+                if (item == null) {
+                    issues.add(output.stepKey() + " contains an invalid item");
+                    redo.add(output.stepKey());
+                    continue;
+                }
                 if (item.text() == null || item.text().isBlank()) {
                     issues.add(output.stepKey() + " item text is empty");
                     redo.add(output.stepKey());
                 }
-                if (!allowedEvidence.containsAll(item.evidenceIds())) {
-                    issues.add(output.stepKey() + " item contains unknown evidence");
+                if (item.evidenceIds().isEmpty() || !allowedEvidence.containsAll(item.evidenceIds())) {
+                    issues.add(output.stepKey() + " item contains missing or unknown evidence");
                     redo.add(output.stepKey());
                 }
                 if (item.startMs() != null && (item.startMs() < 0 || item.startMs() > maxEnd)) {
@@ -103,11 +191,26 @@ public class AgentWorkflowValidator {
                 }
             }
         }
-        for (String requested : requestedTypes) {
-            if (!outputTypes.contains(requested)) issues.add("Missing artifact type: " + requested);
+        for (AgentModels.PlannedStep step : plan.steps()) {
+            if (!outputKeys.contains(step.stepKey())) {
+                issues.add("Missing output for planned step: " + step.stepKey());
+                redo.add(step.stepKey());
+            }
         }
-        return issues.isEmpty()
-                ? new AgentModels.Critique("PASS", List.of(), List.of())
+        for (String requested : normalized(requestedTypes)) {
+            if (!outputTypes.contains(requested)) {
+                issues.add("Missing artifact type: " + requested);
+                List<String> matchingSteps = plan.steps().stream()
+                        .filter(step -> requested.equals(normalize(step.stepType())))
+                        .map(AgentModels.PlannedStep::stepKey)
+                        .toList();
+                redo.addAll(matchingSteps);
+                if (matchingSteps.isEmpty()) fatal = true;
+            }
+        }
+        if (issues.isEmpty()) return new AgentModels.Critique("PASS", List.of(), List.of());
+        return fatal
+                ? new AgentModels.Critique("FAIL", issues, List.of())
                 : new AgentModels.Critique("REVISE", issues, List.copyOf(redo));
     }
 
@@ -158,6 +261,12 @@ public class AgentWorkflowValidator {
 
     private String normalize(String value) {
         return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private Set<String> normalized(Collection<String> values) {
+        Set<String> result = new LinkedHashSet<>();
+        if (values != null) values.forEach(value -> result.add(normalize(value)));
+        return result;
     }
 
     public static class ValidationException extends RuntimeException {

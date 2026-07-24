@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "openai-compatible")
+@ConditionalOnProperty(name = "videobrief.analysis.vision-provider", havingValue = "openai-compatible")
 public class SpringAiVisionOcrProvider implements VisionOcrProvider {
     private final ChatClient chatClient;
     private final AiProviderProperties properties;

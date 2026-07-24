@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(name = "videobrief.analysis.transcription-provider", havingValue = "mock", matchIfMissing = true)
 public class MockTranscriptionProvider implements TranscriptionProvider {
     @Override
     public List<MediaModels.TranscriptEvidence> transcribe(MediaModels.AudioSlice slice) {

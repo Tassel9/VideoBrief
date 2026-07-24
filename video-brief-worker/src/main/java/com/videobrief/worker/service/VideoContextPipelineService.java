@@ -139,6 +139,7 @@ public class VideoContextPipelineService {
                         AiCallExecutor.CallRequest request = new AiCallExecutor.CallRequest(null, taskId,
                                 "ASR_SEGMENT:" + slice.index(), inputHash,
                                 transcriptionProvider.providerName(), transcriptionProvider.modelName(),
+                                properties.getPromptVersion(),
                                 AiCallExecutor.Modality.TRANSCRIPTION);
                         List<MediaModels.TranscriptEvidence> values = aiCallExecutor.execute(token, request,
                                 new TypeReference<List<MediaModels.TranscriptEvidence>>() {},
@@ -184,6 +185,7 @@ public class VideoContextPipelineService {
                         AiCallExecutor.CallRequest request = new AiCallExecutor.CallRequest(null, taskId,
                                 "OCR_BATCH:" + frame.index(), inputHash,
                                 visionOcrProvider.providerName(), visionOcrProvider.modelName(),
+                                properties.getPromptVersion(),
                                 AiCallExecutor.Modality.VISION);
                         List<MediaModels.OcrEvidence> values = aiCallExecutor.execute(token, request,
                                 new TypeReference<List<MediaModels.OcrEvidence>>() {},

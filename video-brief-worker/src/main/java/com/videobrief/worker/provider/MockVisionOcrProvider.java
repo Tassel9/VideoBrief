@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(name = "videobrief.analysis.vision-provider", havingValue = "mock", matchIfMissing = true)
 public class MockVisionOcrProvider implements VisionOcrProvider {
     @Override
     public List<MediaModels.OcrEvidence> recognize(List<MediaModels.KeyFrame> frames) {

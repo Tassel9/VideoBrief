@@ -12,7 +12,7 @@ import java.util.*;
 
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "mock", matchIfMissing = true)
+@ConditionalOnProperty(name = "videobrief.analysis.chat-provider", havingValue = "mock", matchIfMissing = true)
 public class MockAgentModelProvider implements AgentModelProvider {
     private final ObjectMapper objectMapper;
 

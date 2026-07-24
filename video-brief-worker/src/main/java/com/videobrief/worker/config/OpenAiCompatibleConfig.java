@@ -14,20 +14,22 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "openai-compatible")
 public class OpenAiCompatibleConfig {
 
     @Bean("agentChatClient")
+    @ConditionalOnProperty(name = "videobrief.analysis.chat-provider", havingValue = "openai-compatible")
     ChatClient agentChatClient(AiProviderProperties properties) {
         return chatClient(properties.getChat(), 0.1);
     }
 
     @Bean("visionChatClient")
+    @ConditionalOnProperty(name = "videobrief.analysis.vision-provider", havingValue = "openai-compatible")
     ChatClient visionChatClient(AiProviderProperties properties) {
         return chatClient(properties.getVision(), 0.0);
     }
 
     @Bean("transcriptionModel")
+    @ConditionalOnProperty(name = "videobrief.analysis.transcription-provider", havingValue = "openai-compatible")
     TranscriptionModel transcriptionModel(AiProviderProperties properties) {
         AiProviderProperties.Endpoint endpoint = properties.getTranscription();
         OpenAiAudioApi api = OpenAiAudioApi.builder()

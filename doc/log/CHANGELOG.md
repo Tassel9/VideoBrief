@@ -1,5 +1,24 @@
 # Changelog
 
+## [Agent Contract Hardening] - 2026-07-23
+
+### Added
+
+- 四角色独立 Prompt 版本目录，Checkpoint inputHash 与 `model_invocation.prompt_version` 同步记录实际角色版本。
+- Chat、Vision、Transcription 分模态 Provider 开关，支持本地 `DeepSeek Chat + Mock Vision/Transcription`。
+- Planner 覆盖、逐项 evidence、Replanner 精确替换、依赖失效闭包和 DeepSeek 四角色真实契约测试。
+
+### Fixed
+
+- 修复 Replanner 只靠 Prompt 限制替换范围、可能新增或漏掉 redo 步骤的问题。
+- 修复上游步骤重做后仍复用依赖下游结果的问题。
+- 修复 ArtifactItem 可不带 evidence，以及缺失计划输出可能得到无可执行 redo 集合的问题。
+
+### Verified
+
+- 聚焦回归：14 tests，0 failure/error/skip。
+- DeepSeek `deepseek-v4-flash`：Planner、Executor、Critic、Replanner 四次真实结构化调用通过。
+
 ## [Project Hardening] - 2026-07-17
 
 ### Added

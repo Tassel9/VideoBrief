@@ -147,6 +147,7 @@ CREATE TABLE IF NOT EXISTS analysis_checkpoint (
 CREATE TABLE IF NOT EXISTS model_invocation (
     id BIGINT AUTO_INCREMENT PRIMARY KEY, run_id BIGINT, parse_task_id BIGINT,
     stage_key VARCHAR(100), idempotency_key VARCHAR(64), provider VARCHAR(100), model_name VARCHAR(100),
+    prompt_version VARCHAR(50),
     status VARCHAR(20), retry_count INT DEFAULT 0, latency_ms BIGINT, prompt_tokens INT,
     completion_tokens INT, checkpoint_reused BOOLEAN DEFAULT FALSE, response_json CLOB,
     error_code VARCHAR(50), error_msg CLOB, gmt_create DATETIME DEFAULT CURRENT_TIMESTAMP,

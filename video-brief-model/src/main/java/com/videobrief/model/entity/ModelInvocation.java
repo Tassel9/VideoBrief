@@ -18,6 +18,7 @@ public class ModelInvocation {
     private String idempotencyKey;
     private String provider;
     private String modelName;
+    private String promptVersion;
     private String status;
     private Integer retryCount;
     private Long latencyMs;

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "openai-compatible")
+@ConditionalOnProperty(name = "videobrief.analysis.transcription-provider", havingValue = "openai-compatible")
 public class SpringAiTranscriptionProvider implements TranscriptionProvider {
     private final TranscriptionModel transcriptionModel;
     private final AiProviderProperties properties;

@@ -67,7 +67,8 @@ class AgentWorkflowRecoveryTest {
         when(provider.providerName()).thenReturn("mock");
         when(provider.modelName()).thenReturn("mock-agent-v2");
         when(provider.plan(anyString(), anyList(), anyList())).thenReturn(plan);
-        when(provider.replan(anyString(), any(), any(), anyList())).thenReturn(plan);
+        when(provider.replan(anyString(), any(), any(), anyList())).thenReturn(
+                new AgentModels.AnalysisPlan(List.of(plan.steps().get(1))));
         when(provider.critique(anyString(), anyList(), anyList()))
                 .thenReturn(new AgentModels.Critique("REVISE", List.of("points need revision"), List.of("points")))
                 .thenReturn(new AgentModels.Critique("PASS", List.of(), List.of()));

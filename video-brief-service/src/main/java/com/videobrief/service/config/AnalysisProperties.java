@@ -10,6 +10,9 @@ import org.springframework.stereotype.Component;
 public class AnalysisProperties {
     private String engine = "agent";
     private String provider = "mock";
+    private String chatProvider = "mock";
+    private String visionProvider = "mock";
+    private String transcriptionProvider = "mock";
     private String pipelineVersion = "v2";
     private String promptVersion = "v2.0.0";
     private String modelProfile = "mock";

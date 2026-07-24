@@ -8,7 +8,7 @@
 | 后端 | Spring Boot | 3.5.16 |
 | AI 抽象 | Spring AI | 1.1.8 BOM；三类 OpenAI-compatible 配置 |
 | ORM | MyBatis-Plus | 3.5.5；显式 Mapper SQL 承担状态 CAS |
-| 数据库 | MySQL + Flyway | MySQL 8.0.43；V1–V4 schema、任务、Outbox、上下文、Checkpoint、产物与审计 |
+| 数据库 | MySQL + Flyway | MySQL 8.0.43；V1–V5 schema、任务、Outbox、上下文、Checkpoint、产物与角色 Prompt 审计 |
 | 缓存/限流 | Redis | 7.4.7；上传 reservation/状态、令牌桶和幂等辅助 |
 | 分布式锁 | Redisson | 3.52；上传去重与合并短临界区 |
 | 消息 | RabbitMQ | 3.13.7；Outbox confirm/return、解析/Agent、TTL 重试、DLQ、手动 ACK |

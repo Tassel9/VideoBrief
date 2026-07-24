@@ -41,6 +41,7 @@ class AiCallExecutorTest {
         verify(mapper).insert(audit.capture());
         assertEquals("SUCCESS", audit.getValue().getStatus());
         assertEquals(2, audit.getValue().getRetryCount());
+        assertEquals("planner-test-v1", audit.getValue().getPromptVersion());
     }
 
     @Test
@@ -114,6 +115,7 @@ class AiCallExecutorTest {
 
     private AiCallExecutor.CallRequest request() {
         return new AiCallExecutor.CallRequest(1L, null, "PLAN", "idem", "mock", "model",
+                "planner-test-v1",
                 AiCallExecutor.Modality.CHAT);
     }
 }

@@ -29,12 +29,12 @@ Mock 是默认可复现模式；真实模式由环境变量显式启用，密钥
 
 | 编号 | 需求 | 状态 |
 |---|---|---|
-| AGENT-01 | Planner 最多 8 步，只允许五类产物；stepKey 唯一、依赖存在、DAG 无环 | 已实现 |
+| AGENT-01 | Planner 最多 8 步，只允许五类产物且覆盖全部请求类型；stepKey 唯一、依赖存在、DAG 无环 | 已实现并加固 |
 | AGENT-02 | Executor 只读取持久化 VideoContext，无依赖步骤并行 | 已实现 |
-| AGENT-03 | 所有内容输出引用合法 evidence ID | 已实现 |
+| AGENT-03 | 顶层输出和每个内容项都引用至少一个合法 evidence ID | 已实现并加固 |
 | AGENT-04 | Critic 先做 Schema、必填、时间、证据和章节覆盖校验，再做模型评审 | 已实现 |
 | AGENT-05 | Critic 结果只能是 `PASS`、`REVISE`、`FAIL` | 已实现 |
-| AGENT-06 | Replanner 最多两轮，只重做失败/缺失步骤，已通过步骤复用 | 已实现 |
+| AGENT-06 | Replanner 最多两轮；替换集合严格等于 redoStepKeys，上游重做自动失效依赖步骤，独立已通过步骤复用 | 已实现并加固 |
 | AGENT-07 | 产物为 `VideoBriefArtifactV1`，含 overview、chapters、keyPoints、timeline、actionItems、quality、schemaVersion | 已实现 |
 | AGENT-08 | 同时回写旧摘要表，保证旧查询接口兼容 | 已实现 |
 

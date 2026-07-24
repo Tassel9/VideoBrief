@@ -1,12 +1,12 @@
 # VideoBrief V2 多模态长视频理解 Agent 平台
 
-VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频上传、媒体解析、多模态时间轴融合与多 Agent 分析拆成可恢复的异步流水线。V2 保留原有字幕、摘要、搜索和重试接口，同时增加 `VideoContext`、结构化产物、阶段级 Checkpoint 与最小 Vue 演示端。
+VideoBrief 面向课程、会议、培训和录屏等长视频场景，将视频上传、媒体解析、多模态时间轴融合与多角色 Agent 分析拆成可恢复的异步流水线。V2 保留原有字幕、摘要、搜索和重试接口，同时增加 `VideoContext`、结构化产物、阶段级 Checkpoint 与最小 Vue 演示端。
 
 ## 核心能力
 
 - FFprobe 探测媒体元数据，FFmpeg 提取 16 kHz 单声道音频、600 秒音频片段和关键帧。
 - ASR 与 OCR 顶层并行，各模态内部最多并发 2；按时间戳合并为 30 秒 `VideoContextSegment`。
-- Planner–Executor–Critic–Replanner 工作流，计划最多 8 步，Executor 仅使用已持久化上下文且必须引用合法 evidence ID。
+- 单编排器驱动 Planner–Executor–Critic–Replanner 工作流：计划最多 8 步并覆盖全部请求产物；Executor 仅使用已持久化上下文且每个内容项必须引用合法 evidence ID；重做上游步骤会自动使依赖结果失效。
 - `MEDIA_PROBE`、`ASR_SEGMENT`、`OCR_BATCH`、`CONTEXT_FUSE`、`PLAN`、`EXECUTE_STEP`、`CRITIQUE`、`REPLAN`、`PUBLISH` 阶段 Checkpoint。
 - RabbitMQ 手动 ACK、事务 Outbox、确认式发布、租约心跳与 fencing CAS、TTL 重试和 DLQ；同时兼容旧 `Long taskId` 消息。
 - Redis Lua 令牌桶、`Retry-After`、Full Jitter 指数退避，以及 `model_invocation` 调用审计。
@@ -41,11 +41,11 @@ docker compose up -d --build
 
 ## 数据库升级
 
-数据库变更由 API 进程统一通过 Flyway 管理，Worker 禁用 Flyway。V1/V2 固化 M1 与 V2 基线，V3/V3.1/V3.2/V4 增加权限可见性、Context 版本、清理状态和事务 Outbox。
+数据库变更由 API 进程统一通过 Flyway 管理，Worker 禁用 Flyway。V1/V2 固化 M1 与 V2 基线，V3/V3.1/V3.2/V4 增加权限可见性、Context 版本、清理状态和事务 Outbox，V5 增加角色 Prompt 版本审计。
 
-- 空库：直接执行 V1–V4。
-- 纯 M1：只读预检通过后 baseline 到 1，再执行 V2–V4。
-- 完整 V2：只读预检通过后 baseline 到 2，再执行 V3–V4。
+- 空库：直接执行 V1–V5。
+- 纯 M1：只读预检通过后 baseline 到 1，再执行 V2–V5。
+- 完整 V2：只读预检通过后 baseline 到 2，再执行 V3–V5。
 - 部分 V2、列类型/索引漂移或未知状态：应用 fail-fast，不自动猜测或继续写 schema。
 
 `doc/sql/m1-schema.sql` 和 `doc/sql/v2-agent-platform.sql` 仅作为历史基线参考，不再由 Compose initdb 重复执行。
@@ -63,23 +63,36 @@ production overlay 会清除 MySQL、Redis、RabbitMQ、MinIO 和管理控制台
 
 ## 真实模型模式
 
-复制 `.env.example` 并设置 `VIDEO_BRIEF_AI_PROVIDER=openai-compatible`。三类 API 独立配置，密钥不得提交到 Git：
+三类 Provider 可以独立选择。只有 DeepSeek Chat key 时，保持全局 Mock，并只启用真实 Chat；Vision 与 Transcription 继续使用可复现 Mock：
 
 ```dotenv
+VIDEO_BRIEF_AI_PROVIDER=mock
+VIDEO_BRIEF_AI_CHAT_PROVIDER=openai-compatible
+VIDEO_BRIEF_AI_CHAT_BASE_URL=https://api.deepseek.com
+VIDEO_BRIEF_AI_CHAT_API_KEY=...
+VIDEO_BRIEF_AI_CHAT_MODEL=deepseek-v4-flash
+```
+
+完整真实多模态模式需要分别启用三类 Provider 并提供对应凭据：
+
+```dotenv
+VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER=openai-compatible
 VIDEO_BRIEF_AI_TRANSCRIPTION_BASE_URL=https://provider.example
 VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY=...
 VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL=whisper-1
 
+VIDEO_BRIEF_AI_VISION_PROVIDER=openai-compatible
 VIDEO_BRIEF_AI_VISION_BASE_URL=https://provider.example
 VIDEO_BRIEF_AI_VISION_API_KEY=...
 VIDEO_BRIEF_AI_VISION_MODEL=gpt-4o-mini
 
+VIDEO_BRIEF_AI_CHAT_PROVIDER=openai-compatible
 VIDEO_BRIEF_AI_CHAT_BASE_URL=https://provider.example
 VIDEO_BRIEF_AI_CHAT_API_KEY=...
 VIDEO_BRIEF_AI_CHAT_MODEL=gpt-4o-mini
 ```
 
-Base URL 应指向服务根地址，适配器会请求 OpenAI-compatible 的音频转写和 Chat Completions 契约。真实模式下 Redis 不可用会 fail-closed，调用转为可恢复失败，避免绕过限流继续产生费用。
+`VIDEO_BRIEF_AI_PROVIDER` 仍作为未显式设置分模态 Provider 时的兼容默认值。Base URL 应指向服务根地址，适配器会请求 OpenAI-compatible 的音频转写和 Chat Completions 契约。真实模式下 Redis 不可用会 fail-closed，调用转为可恢复失败，避免绕过限流继续产生费用。
 
 ## V2 API
 
@@ -119,11 +132,11 @@ docker compose config
 .\scripts\verify-hardening.ps1
 ```
 
-完整门禁包含 103 个后端测试、13 个前端单元测试、类型检查/构建、真实 MySQL/Redis/RabbitMQ/MinIO Testcontainers、local/prod Compose 正反向检查、空库注册登录烟测和 2 个 Playwright E2E。浏览器闭环覆盖注册登录、真实 401 refresh、最小视频上传、失败/成功终态停止轮询、双用户越权和 Checkpoint 恢复。详细结果见 `doc/verification/project-hardening-verification-2026-07-17.md`；真实 API 冒烟仅在三类密钥均显式提供时执行。
+历史完整门禁包含 103 个后端测试、13 个前端单元测试、类型检查/构建、真实 MySQL/Redis/RabbitMQ/MinIO Testcontainers、local/prod Compose 正反向检查、空库注册登录烟测和 2 个 Playwright E2E。浏览器闭环覆盖注册登录、真实 401 refresh、最小视频上传、失败/成功终态停止轮询、双用户越权和 Checkpoint 恢复。详细结果见 `doc/verification/project-hardening-verification-2026-07-17.md`；2026-07-23 已额外通过 DeepSeek Chat 四角色真实契约测试，完整三模态真实视频门禁仍需 Vision/Transcription 凭据。
 
 ## 故障恢复
 
-解析与 Agent 消费者先通过状态 CAS 获取带 owner/version 的租约，并按 `leaseSeconds / 3` 续租。阶段与终态写入同时校验 owner、version 和数据库时间下仍未过期；失租实例停止调度且不能再提交旁表或最终结果。进程重启或消息重投时，新的消费者只接管过期租约，并按文件 MD5、阶段输入、Pipeline/Prompt/模型版本和配置快照计算 `inputHash`。Hash 命中的成功阶段直接复用；输入变化只重做当前阶段及其下游。
+解析与 Agent 消费者先通过状态 CAS 获取带 owner/version 的租约，并按 `leaseSeconds / 3` 续租。阶段与终态写入同时校验 owner、version 和数据库时间下仍未过期；失租实例停止调度且不能再提交旁表或最终结果。进程重启或消息重投时，新的消费者只接管过期租约，并按文件 MD5、阶段输入、Pipeline、角色 Prompt、模型版本和配置快照计算 `inputHash`。Hash 命中的成功阶段直接复用；输入变化只重做当前阶段及其下游。
 
 创建任务、创建/恢复 Run 和 Context Ready 均在业务事务内写入 `message_outbox`，因此 RabbitMQ 暂时不可用不会留下已提交但永久无消息的任务。运行失败时先查看 `video_analysis_task`、`agent_run`、`analysis_checkpoint`、`message_outbox` 和 `model_invocation`，再调用对应 retry API。未知消息会 NACK 至 DLQ，业务可恢复错误进入 TTL 重试队列。
 

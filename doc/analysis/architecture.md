@@ -65,11 +65,11 @@ Worker 的 Outbox 发布器使用 correlated confirm 与 mandatory return；只�
 
 ## 4. Agent 工作流
 
-Planner 仅能生成 `SUMMARY`、`CHAPTERS`、`KEY_POINTS`、`TIMELINE` 和 `ACTION_ITEMS`，最多 8 步。确定性校验检查 stepKey 唯一、依赖存在和 DAG 无环。
+Planner 仅能生成 `SUMMARY`、`CHAPTERS`、`KEY_POINTS`、`TIMELINE` 和 `ACTION_ITEMS`，最多 8 步，并且必须覆盖每一种请求产物。确定性校验检查 stepKey 唯一、依赖存在和 DAG 无环。
 
-Executor 只读取数据库中的 VideoContext。无依赖步骤按 DAG wave 在 `agentExecutor` 并行，每个输出必须保持步骤身份并引用存在的 evidence ID。Critic 先执行 Schema、必填字段、时间范围、证据和章节覆盖校验，再进行低温模型评审，结果只能是 `PASS`、`REVISE` 或 `FAIL`。
+Executor 只读取数据库中的 VideoContext。无依赖步骤按 DAG wave 在 `agentExecutor` 并行，每个输出必须保持步骤身份，顶层输出和每个内容项都必须引用存在的 evidence ID。Critic 先执行 Schema、计划步骤覆盖、必填字段、时间范围、证据和产物覆盖校验，再进行低温模型评审，结果只能是 `PASS`、`REVISE` 或 `FAIL`；`REVISE` 必须提供可执行的 stepKey。
 
-Replanner 最多两轮，仅移除并重做 Critic 指定的失败步骤；已通过步骤继续复用。最终写入 `structured_artifact`，Schema 为 `VideoBriefArtifactV1`，同时回写旧 `video_summary` 保持兼容。
+Replanner 最多两轮。编排器先把失败步骤扩展为依赖闭包，防止上游变化后复用陈旧的下游结果；Replanner 必须原样保留 stepKey/stepType，并且返回集合与 `redoStepKeys` 完全一致。独立且已通过的步骤继续复用。最终写入 `structured_artifact`，Schema 为 `VideoBriefArtifactV1`，同时回写旧 `video_summary` 保持兼容。
 
 ## 5. Checkpoint 与租约
 
@@ -79,12 +79,12 @@ Checkpoint 主键语义为 `scopeType + scopeId + stageKey + itemKey`，并保�
 
 ## 6. AI 稳定性
 
-三类 OpenAI-compatible 客户端具有独立 base URL、key 和 model。所有 Provider 调用统一经过 `AiCallExecutor`：
+Transcription、Vision、Chat 具有独立 Provider 模式以及 base URL、key 和 model，因此可以运行 `DeepSeek Chat + Mock Vision/Transcription`，也可以三类全部切换为 OpenAI-compatible。四个 Agent 角色仍共用 Chat Provider，但拥有独立、可审计的 Prompt 版本。所有 Provider 调用统一经过 `AiCallExecutor`：
 
 - Redis Lua 令牌桶在调用前授权；Redis 不可用时 fail-closed。
 - 429、408、5xx、连接/读取超时最多调用 4 次。
 - 优先遵循 `Retry-After`，否则使用上限 30 秒的 Full Jitter 指数退避。
-- `model_invocation` 记录阶段、Provider、模型、延迟、Token、重试、幂等键、错误和 Checkpoint 复用状态。
+- `model_invocation` 记录阶段、Provider、模型、角色 Prompt 版本、延迟、重试、幂等键、错误和 Checkpoint 复用状态；Token 字段为兼容预留，当前 Spring AI 实体转换路径尚不回填用量。
 
 FFmpeg、ASR、OCR 和 Chat 均在数据库长事务之外运行，事务只用于 CAS、产物和 Checkpoint 短写入。
 

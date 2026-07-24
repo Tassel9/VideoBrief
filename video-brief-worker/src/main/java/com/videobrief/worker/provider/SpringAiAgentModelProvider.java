@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.videobrief.model.entity.VideoContextSegment;
 import com.videobrief.service.config.AiProviderProperties;
 import com.videobrief.worker.agent.AgentModels;
+import com.videobrief.worker.agent.AgentPromptCatalog;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-@ConditionalOnProperty(name = "videobrief.analysis.provider", havingValue = "openai-compatible")
+@ConditionalOnProperty(name = "videobrief.analysis.chat-provider", havingValue = "openai-compatible")
 public class SpringAiAgentModelProvider implements AgentModelProvider {
     private final ChatClient chatClient;
     private final ObjectMapper objectMapper;
@@ -30,11 +31,7 @@ public class SpringAiAgentModelProvider implements AgentModelProvider {
     public AgentModels.AnalysisPlan plan(String goal, List<String> artifactTypes,
                                          List<VideoContextSegment> context) {
         return chatClient.prompt().options(options(0.0))
-                .system("""
-                        You are VideoBrief Planner. Create at most 8 DAG steps. Allowed stepType values are
-                        SUMMARY, CHAPTERS, KEY_POINTS, TIMELINE, ACTION_ITEMS. Use only requested artifact types.
-                        stepKey must be unique and dependencies must reference earlier step keys.
-                        """)
+                .system(AgentPromptCatalog.get(AgentPromptCatalog.Role.PLANNER).systemPrompt())
                 .user("Goal: " + goal + "\nRequested: " + artifactTypes + "\nContext index: " + compactContext(context))
                 .call().entity(AgentModels.AnalysisPlan.class);
     }
@@ -44,11 +41,7 @@ public class SpringAiAgentModelProvider implements AgentModelProvider {
                                           List<VideoContextSegment> context,
                                           List<AgentModels.StepOutput> dependencyOutputs) {
         return chatClient.prompt().options(options(0.1))
-                .system("""
-                        You are VideoBrief Executor. Produce structured output for exactly one step.
-                        Every factual item must cite evidenceIds already present in the supplied context.
-                        Never create evidence IDs or timestamps.
-                        """)
+                .system(AgentPromptCatalog.get(AgentPromptCatalog.Role.EXECUTOR).systemPrompt())
                 .user("Goal: " + goal + "\nStep: " + json(step) + "\nDependencies: "
                         + json(dependencyOutputs) + "\nContext: " + compactContext(context))
                 .call().entity(AgentModels.StepOutput.class);
@@ -58,11 +51,7 @@ public class SpringAiAgentModelProvider implements AgentModelProvider {
     public AgentModels.Critique critique(String goal, List<AgentModels.StepOutput> outputs,
                                          List<VideoContextSegment> context) {
         return chatClient.prompt().options(options(0.0))
-                .system("""
-                        You are VideoBrief Critic. verdict must be PASS, REVISE, or FAIL.
-                        Check evidence grounding, timestamp validity, completeness and contradictions.
-                        For REVISE list only the step keys that need to be redone.
-                        """)
+                .system(AgentPromptCatalog.get(AgentPromptCatalog.Role.CRITIC).systemPrompt())
                 .user("Goal: " + goal + "\nOutputs: " + json(outputs) + "\nContext: " + compactContext(context))
                 .call().entity(AgentModels.Critique.class);
     }
@@ -72,10 +61,7 @@ public class SpringAiAgentModelProvider implements AgentModelProvider {
                                            AgentModels.Critique critique,
                                            List<AgentModels.StepOutput> acceptedOutputs) {
         return chatClient.prompt().options(options(0.0))
-                .system("""
-                        You are VideoBrief Replanner. Return replacement steps only for redoStepKeys.
-                        Keep allowed step types, use unique keys, and never repeat accepted work.
-                        """)
+                .system(AgentPromptCatalog.get(AgentPromptCatalog.Role.REPLANNER).systemPrompt())
                 .user("Goal: " + goal + "\nCurrent plan: " + json(current) + "\nCritique: "
                         + json(critique) + "\nAccepted outputs: " + json(acceptedOutputs))
                 .call().entity(AgentModels.AnalysisPlan.class);

@@ -11,6 +11,7 @@ import com.videobrief.service.config.AnalysisProperties;
 import com.videobrief.service.config.VideoAnalysisQueueConfig;
 import com.videobrief.service.mapper.*;
 import com.videobrief.worker.agent.AgentModels;
+import com.videobrief.worker.agent.AgentPromptCatalog;
 import com.videobrief.worker.agent.AgentWorkflowValidator;
 import com.videobrief.worker.agent.ArtifactAssembler;
 import com.videobrief.worker.provider.AgentModelProvider;
@@ -79,7 +80,7 @@ public class AgentWorkflowService {
             List<VideoContextSegment> context = contextMapper.selectByFileId(run.getFileId());
             if (context.isEmpty()) throw new IllegalStateException("VideoContext is not ready");
             if (properties.isMockFailUntilManualRetry()
-                    && "mock".equalsIgnoreCase(properties.getProvider())
+                    && "mock".equalsIgnoreCase(properties.getChatProvider())
                     && !"MANUAL_RETRY".equals(trigger)) {
                 throw new IllegalStateException("Injected mock agent failure before manual retry");
             }
@@ -90,11 +91,12 @@ public class AgentWorkflowService {
 
             updatePhase(token, "PROCESSING", "PLAN", 55, "PENDING", null);
             String planHash = hash(run.getGoalHash(), write(requested), contextVersion,
-                    properties.getPipelineVersion(), properties.getPromptVersion(),
+                    properties.getPipelineVersion(), promptVersion(AgentPromptCatalog.Role.PLANNER),
                     modelProvider.modelName(), String.valueOf(properties.getMaxPlanSteps()));
             AgentModels.AnalysisPlan plan = checkpointService.load("AGENT", runId, "PLAN", "",
                     planHash, AgentModels.AnalysisPlan.class).orElseGet(() -> {
                 AgentModels.AnalysisPlan value = callModel(token, run, "PLAN", planHash,
+                        promptVersion(AgentPromptCatalog.Role.PLANNER),
                         AgentModels.AnalysisPlan.class,
                         () -> modelProvider.plan(run.getGoal(), requested, context), stats);
                 validator.validatePlan(value, requested);
@@ -107,38 +109,46 @@ public class AgentWorkflowService {
             executePlan(token, run, plan, context, outputs, 0, stats);
             int replans = 0;
             List<String> finalIssues = List.of();
-            AgentModels.Critique critique = critique(token, run, requested, context, outputs, replans, stats);
+            AgentModels.Critique critique = critique(token, run, requested, context, plan, outputs, replans, stats);
 
             while ("REVISE".equals(critique.verdict()) && replans < run.getMaxReplans()) {
                 replans++;
-                Set<String> redo = new LinkedHashSet<>(critique.redoStepKeys());
-                if (redo.isEmpty()) break;
+                Set<String> redo = validator.redoClosure(plan, critique.redoStepKeys());
+                if (redo.isEmpty()) {
+                    throw new AgentWorkflowValidator.ValidationException(
+                            "Critic returned REVISE without actionable step keys");
+                }
+                AgentModels.Critique actionableCritique = new AgentModels.Critique(
+                        critique.verdict(), critique.issues(), List.copyOf(redo));
                 Map<String, AgentModels.StepOutput> accepted = new LinkedHashMap<>(outputs);
                 redo.forEach(accepted::remove);
-                String replanHash = hash(run.getGoalHash(), write(plan), write(critique),
+                String replanHash = hash(run.getGoalHash(), write(plan), write(actionableCritique),
                         String.valueOf(replans), contextVersion, properties.getPipelineVersion(),
-                        properties.getPromptVersion(), modelProvider.modelName(),
+                        promptVersion(AgentPromptCatalog.Role.REPLANNER), modelProvider.modelName(),
                         String.valueOf(properties.getMaxPlanSteps()));
                 int round = replans;
-                AgentModels.Critique roundCritique = critique;
+                AgentModels.Critique roundCritique = actionableCritique;
                 AgentModels.AnalysisPlan currentPlan = plan;
                 AgentModels.AnalysisPlan replacement = checkpointService.load("AGENT", runId,
                         "REPLAN", String.valueOf(round), replanHash, AgentModels.AnalysisPlan.class)
                         .orElseGet(() -> {
                             AgentModels.AnalysisPlan value = callModel(token, run, "REPLAN:" + round, replanHash,
+                                    promptVersion(AgentPromptCatalog.Role.REPLANNER),
                                     AgentModels.AnalysisPlan.class,
                                     () -> modelProvider.replan(run.getGoal(), currentPlan,
                                             roundCritique, new ArrayList<>(accepted.values())), stats);
-                            validator.validatePlan(value, requested, accepted.keySet());
+                            validator.validateReplacementPlan(value, requested, currentPlan,
+                                    redo, accepted.keySet());
                             checkpointService.save(token, "AGENT", runId, "REPLAN", String.valueOf(round),
                                     replanHash, value);
                             return value;
                         });
-                validator.validatePlan(replacement, requested, accepted.keySet());
-                executePlan(token, run, replacement, context, accepted, round, stats);
+                validator.validateReplacementPlan(replacement, requested, currentPlan,
+                        redo, accepted.keySet());
+                plan = validator.mergeReplacement(currentPlan, replacement);
+                executePlan(token, run, plan, context, accepted, round, stats);
                 outputs = accepted;
-                plan = replacement;
-                critique = critique(token, run, requested, context, outputs, round, stats);
+                critique = critique(token, run, requested, context, plan, outputs, round, stats);
             }
 
             finalIssues = critique.issues();
@@ -209,7 +219,7 @@ public class AgentWorkflowService {
                 .map(outputs::get).filter(Objects::nonNull).toList();
         String inputHash = hash(run.getGoalHash(), run.getContextVersion() == null ? "" : run.getContextVersion(),
                 write(step), write(dependencies), properties.getPipelineVersion(),
-                properties.getPromptVersion(), modelProvider.modelName(), String.valueOf(attemptNo));
+                promptVersion(AgentPromptCatalog.Role.EXECUTOR), modelProvider.modelName(), String.valueOf(attemptNo));
         Optional<AgentModels.StepOutput> cached = checkpointService.load("AGENT", run.getId(),
                 "EXECUTE_STEP", step.stepKey(), inputHash, AgentModels.StepOutput.class);
         AgentModels.StepOutput output;
@@ -218,6 +228,7 @@ public class AgentWorkflowService {
             stats.reused.incrementAndGet();
         } else {
             output = callModel(token, run, "EXECUTE_STEP:" + step.stepKey(), inputHash,
+                    promptVersion(AgentPromptCatalog.Role.EXECUTOR),
                     AgentModels.StepOutput.class,
                     () -> modelProvider.execute(step, run.getGoal(), context, dependencies), stats);
             if (output == null || !step.stepKey().equals(output.stepKey())
@@ -232,14 +243,16 @@ public class AgentWorkflowService {
 
     private AgentModels.Critique critique(LeaseToken token, AgentRun run, List<String> requested,
                                            List<VideoContextSegment> context,
+                                           AgentModels.AnalysisPlan plan,
                                            Map<String, AgentModels.StepOutput> outputs,
                                            int round, RunStats stats) {
         updatePhase(token, "PROCESSING", "CRITIQUE", 85, "PENDING", null);
         AgentModels.Critique deterministic = validator.deterministicCritique(
-                new ArrayList<>(outputs.values()), context, requested);
+                new ArrayList<>(outputs.values()), context, requested, plan);
         if (!"PASS".equals(deterministic.verdict())) return deterministic;
         String inputHash = hash(run.getGoalHash(), write(outputs.values()), String.valueOf(round),
-                properties.getPipelineVersion(), properties.getPromptVersion(), modelProvider.modelName());
+                properties.getPipelineVersion(), promptVersion(AgentPromptCatalog.Role.CRITIC),
+                modelProvider.modelName());
         Optional<AgentModels.Critique> cached = checkpointService.load("AGENT", run.getId(),
                 "CRITIQUE", String.valueOf(round), inputHash, AgentModels.Critique.class);
         if (cached.isPresent()) {
@@ -247,6 +260,7 @@ public class AgentWorkflowService {
             return cached.get();
         }
         AgentModels.Critique critique = callModel(token, run, "CRITIQUE:" + round, inputHash,
+                promptVersion(AgentPromptCatalog.Role.CRITIC),
                 AgentModels.Critique.class,
                 () -> modelProvider.critique(run.getGoal(), new ArrayList<>(outputs.values()), context), stats);
         if (critique == null || !Set.of("PASS", "REVISE", "FAIL").contains(critique.verdict())) {
@@ -255,6 +269,12 @@ public class AgentWorkflowService {
         Set<String> outputKeys = outputs.keySet();
         if (!outputKeys.containsAll(critique.redoStepKeys())) {
             throw new AgentWorkflowValidator.ValidationException("Critic requested unknown step keys");
+        }
+        if ("PASS".equals(critique.verdict()) && !critique.redoStepKeys().isEmpty()) {
+            throw new AgentWorkflowValidator.ValidationException("Critic returned PASS with redoStepKeys");
+        }
+        if ("REVISE".equals(critique.verdict()) && critique.redoStepKeys().isEmpty()) {
+            throw new AgentWorkflowValidator.ValidationException("Critic returned REVISE without redoStepKeys");
         }
         checkpointService.save(token, "AGENT", run.getId(), "CRITIQUE", String.valueOf(round), inputHash, critique);
         return critique;
@@ -324,11 +344,13 @@ public class AgentWorkflowService {
     }
 
     private <T> T callModel(LeaseToken token, AgentRun run, String stageKey, String idempotencyKey,
+                            String promptVersion,
                             Class<T> type,
                             AiCallExecutor.CheckedSupplier<T> supplier, RunStats stats) {
         AiCallExecutor.CallResult<T> result = aiCallExecutor.execute(token,
                 new AiCallExecutor.CallRequest(run.getId(), null, stageKey, idempotencyKey,
-                        modelProvider.providerName(), modelProvider.modelName(), AiCallExecutor.Modality.CHAT),
+                        modelProvider.providerName(), modelProvider.modelName(), promptVersion,
+                        AiCallExecutor.Modality.CHAT),
                 type, supplier);
         if (result.reused()) stats.reused.incrementAndGet();
         else stats.calls.addAndGet(result.attempts());
@@ -369,6 +391,9 @@ public class AgentWorkflowService {
     }
 
     private String hash(String... values) { return HashUtils.sha256(String.join("|", values)); }
+    private String promptVersion(AgentPromptCatalog.Role role) {
+        return AgentPromptCatalog.get(role).version();
+    }
     private String write(Object value) {
         try { return objectMapper.writeValueAsString(value); }
         catch (Exception e) { throw new IllegalStateException("JSON serialization failed", e); }

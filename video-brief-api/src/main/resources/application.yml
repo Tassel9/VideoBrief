@@ -62,8 +62,12 @@ videobrief:
     compensation-interval-seconds: 30
   analysis:
     engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
+    provider: ${VIDEO_BRIEF_AI_PROVIDER:mock}
+    chat-provider: ${VIDEO_BRIEF_AI_CHAT_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
+    vision-provider: ${VIDEO_BRIEF_AI_VISION_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
+    transcription-provider: ${VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
     pipeline-version: v2
-    model-profile: ${VIDEO_BRIEF_AI_PROVIDER:mock}
+    model-profile: ${VIDEO_BRIEF_AI_MODEL_PROFILE:${VIDEO_BRIEF_AI_CHAT_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}}
   upload:
     chunk-size: 5242880
     max-file-size: 2147483648

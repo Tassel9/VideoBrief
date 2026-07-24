@@ -82,6 +82,9 @@ videobrief:
   analysis:
     engine: ${VIDEO_BRIEF_ANALYSIS_ENGINE:agent}
     provider: ${VIDEO_BRIEF_AI_PROVIDER:mock}
+    chat-provider: ${VIDEO_BRIEF_AI_CHAT_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
+    vision-provider: ${VIDEO_BRIEF_AI_VISION_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
+    transcription-provider: ${VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER:${VIDEO_BRIEF_AI_PROVIDER:mock}}
     mock-fail-until-manual-retry: ${VIDEO_BRIEF_MOCK_FAIL_UNTIL_MANUAL_RETRY:false}
     pipeline-version: v2
     prompt-version: v2.0.0

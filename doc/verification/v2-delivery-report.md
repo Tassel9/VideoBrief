@@ -54,7 +54,7 @@ V2 HTTP 查询验证：status、artifact、context 全部在带用户 Token 的�
 
 ### 真实 API
 
-当前进程未提供 Transcription、Vision、Chat 三类 API key，因此没有执行真实模型小视频冒烟。此项不能由 Mock 结果替代。提供密钥后设置 `VIDEO_BRIEF_AI_PROVIDER=openai-compatible`，重新构建/启动 Worker 并重复第 2 节流程。
+原始 V2 交付时未提供 Transcription、Vision、Chat 三类 API key，因此没有执行真实模型小视频冒烟。2026-07-23 已使用本地 DeepSeek Chat 凭据实际通过 Planner、Executor、Critic、Replanner 四角色结构化契约测试；这证明 Chat 角色链路可用，但不能替代仍缺 Vision/Transcription 凭据的完整真实视频冒烟。三类 Provider 现可分别通过 `VIDEO_BRIEF_AI_CHAT_PROVIDER`、`VIDEO_BRIEF_AI_VISION_PROVIDER`、`VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER` 切换。
 
 ### 性能基准
 

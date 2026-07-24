@@ -180,6 +180,7 @@ public class AiCallExecutor {
         value.setIdempotencyKey(request.idempotencyKey());
         value.setProvider(request.provider());
         value.setModelName(request.model());
+        value.setPromptVersion(request.promptVersion());
         value.setStatus(status);
         value.setRetryCount(retryCount);
         value.setLatencyMs(latencyMs);
@@ -226,7 +227,7 @@ public class AiCallExecutor {
 
     public enum Modality { CHAT, VISION, TRANSCRIPTION }
     public record CallRequest(Long runId, Long parseTaskId, String stageKey, String idempotencyKey,
-                              String provider, String model, Modality modality) {}
+                              String provider, String model, String promptVersion, Modality modality) {}
     public record CallResult<T>(T value, boolean reused, int attempts) {}
     @FunctionalInterface public interface CheckedSupplier<T> { T get() throws Exception; }
 
