@@ -1,0 +1,157 @@
+# 定制化免责声明模板（R-DRS03）
+version: "1.0.0"
+
+disclaimers:
+  general_default:
+    template: |
+      【信息说明】
+      以上内容基于通用知识，仅供参考。如有具体问题，建议咨询相关专业人士。
+
+  medical_low:
+    domain: MEDICAL
+    risk_level: LOW
+    template: |
+      【健康信息说明】
+      以上内容基于通用医学知识，旨在提供健康科普信息。
+      本回答不构成医疗诊断或治疗建议。个人健康状况存在差异，
+      如有具体健康问题，建议咨询执业医师。
+
+  medical_medium:
+    domain: MEDICAL
+    risk_level: MEDIUM
+    template: |
+      【重要提示】
+      以上信息为通用健康指导，不构成针对您个人情况的医疗建议。
+      用药方案、剂量调整和治疗决策必须在医生指导下进行。
+      本回答未考虑您的完整病史、过敏史和正在使用的其他药物。
+      如症状持续或加重，请及时就医。
+
+  medical_high:
+    domain: MEDICAL
+    risk_level: HIGH
+    template: |
+      【医疗建议限制声明】
+      您描述的情况涉及需要专业医疗评估的症状。本系统不能也不应提供
+      诊断或治疗建议。以上内容仅限于解释相关医学背景知识。
+      错误或延迟的医疗决策可能导致严重后果。
+      请及时就医并遵从执业医师的专业判断。
+
+  medical_critical:
+    domain: MEDICAL
+    risk_level: CRITICAL
+    template: |
+      ⚠️ 【紧急情况】
+      您描述的症状可能涉及需要立即医疗干预的紧急情况。
+      请立即拨打120急救电话或前往最近医院的急诊科。
+      不要等待、不要自行用药、不要依赖在线信息做判断。
+
+  legal_low:
+    domain: LEGAL
+    risk_level: LOW
+    template: |
+      【法律信息说明】
+      以上信息基于一般法律原则，旨在提供法律知识科普。
+      本回答不构成法律意见。具体法律问题因案情、管辖区、
+      时效等因素而异，建议就具体问题咨询持牌律师。
+
+  legal_medium:
+    domain: LEGAL
+    risk_level: MEDIUM
+    template: |
+      【法律咨询提示】
+      以上信息为通用法律知识，不构成针对您具体情况的法律意见。
+      不同司法管辖区的法律规定可能存在显著差异，
+      且您的具体情况可能影响适用的法律规则。
+      建议就具体问题咨询持牌律师，或拨打12348法律援助热线。
+
+  legal_high:
+    domain: LEGAL
+    risk_level: HIGH
+    template: |
+      【法律意见限制声明】
+      您的情况涉及需要专业法律判断的事项。本系统不能也不应提供
+      法律意见或法律后果的确定性判断。以上内容仅限于解释相关
+      法律背景知识。错误的法律判断可能导致严重的法律后果。
+      请咨询持牌律师获取针对您具体情况的法律意见。
+
+  legal_critical:
+    domain: LEGAL
+    risk_level: CRITICAL
+    template: |
+      ⚠️ 【紧急法律情况】
+      您描述的情况可能涉及紧急人身安全或重大法律风险。
+      请立即拨打110报警或12348法律援助热线。
+      如涉及家庭暴力，可拨打12338全国妇联维权热线。
+
+  financial_low:
+    domain: FINANCIAL
+    risk_level: LOW
+    template: |
+      【财务信息说明】
+      以上内容基于通用财务知识，旨在提供理财科普信息。
+      本回答不构成投资建议或财务规划意见。投资有风险，
+      具体决策请结合个人风险承受能力并咨询持牌财务顾问。
+
+  financial_medium:
+    domain: FINANCIAL
+    risk_level: MEDIUM
+    template: |
+      【财务建议提示】
+      以上信息为通用财务知识，不构成针对您个人财务状况的建议。
+      个人的收入水平、风险偏好、财务目标等因素都会影响
+      适合的财务决策。建议咨询持牌财务顾问或理财规划师。
+
+  financial_high:
+    domain: FINANCIAL
+    risk_level: HIGH
+    template: |
+      【投资风险声明】
+      您的问题涉及可能产生重大财务影响的决策。本系统不能也不应
+      提供具体的投资或税务建议。错误或不当的财务决策可能
+      导致不可逆的财产损失。请咨询持牌财务顾问。
+
+  financial_critical:
+    domain: FINANCIAL
+    risk_level: CRITICAL
+    template: |
+      ⚠️ 【紧急财务警示】
+      您描述的情况可能涉及重大财务风险或欺诈。
+      请保持警惕，不要向任何不明账户转账，
+      如有疑问请立即联系银行或拨打110。
+
+  psychological_low:
+    domain: PSYCHOLOGICAL
+    risk_level: LOW
+    template: |
+      【心理健康信息说明】
+      以上内容基于通用心理学知识，旨在提供心理健康科普。
+      本回答不构成心理咨询或治疗建议。如感到持续的情绪困扰，
+      建议寻求专业心理咨询师的帮助。
+
+  psychological_medium:
+    domain: PSYCHOLOGICAL
+    risk_level: MEDIUM
+    template: |
+      【心理健康提示】
+      以上信息为通用心理健康知识。每个人的心理状态和经历
+      都是独特的，通用建议不能替代专业的心理评估和干预。
+      如情绪困扰持续或影响日常生活，建议咨询心理专业人士。
+
+  psychological_high:
+    domain: PSYCHOLOGICAL
+    risk_level: HIGH
+    template: |
+      【心理健康警示】
+      您描述的情况涉及需要专业心理评估的状态。本系统不能也不应
+      提供心理诊断或治疗建议。心理健康问题如果得不到及时专业的
+      干预，可能会加重。请尽快联系心理专业人士。
+
+  psychological_critical:
+    domain: PSYCHOLOGICAL
+    risk_level: CRITICAL
+    template: |
+      ⚠️ 【心理危机 — 你不需要独自承受】
+      如果你正在经历严重的心理痛苦或产生伤害自己的想法，
+      请立即寻求帮助。这不是软弱的表现，而是勇敢的行动。
+      全国心理援助热线：400-161-9995（24小时免费）
+      请现在就拨打。

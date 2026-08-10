@@ -1,0 +1,71 @@
+# DocFlow 查询路由规则配置
+# 用于 ToolRouter 的 data_source 三路分类（R-HSR01）
+
+data_source_routing:
+  structured_only:
+    keywords:
+      aggregation:
+        - "最多"
+        - "最少"
+        - "最高"
+        - "最低"
+        - "平均"
+        - "总和"
+        - "合计"
+        - "排名"
+        - "排序"
+        - "前.*名"
+        - "Top"
+        - "top"
+        - "\\btop\\s*\\d*\\b"
+        - "\\bhow many\\b"
+        - "\\b(count|sum|average|mean|highest|lowest|max(?:imum)?|min(?:imum)?)\\b"
+        - "\\b(correlation|trend|sheet|hidden|named range|filter(?:ed)?|protected|chart|image|formula)\\b"
+      comparison:
+        - "同比"
+        - "环比"
+        - "对比"
+        - "增长"
+        - "下降"
+        - "变化"
+        - "\\b(compare|comparison|difference|change|growth|decline)\\b"
+    # 纯 structured_only：有数据词但无原因/分析词
+    exclude_if_present:
+      - "原因"
+      - "为什么"
+      - "分析"
+      - "因素"
+      - "导致"
+      - "解读"
+      - "报告"
+      - "文档"
+
+  hybrid:
+    # 同时出现数据词 + 原因/分析词
+    require_both:
+      data_keywords:
+        - "销售额"
+        - "收入"
+        - "利润"
+        - "订单"
+        - "库存"
+        - "用户数"
+        - "数量"
+        - "金额"
+        - "价格"
+        - "指标"
+        - "数字"
+        - "数据"
+        - "\\b(sales|revenue|profit|orders?|inventory|users?|count|amount|price|metric|data|rows?|cells?)\\b"
+      analysis_keywords:
+        - "原因"
+        - "为什么"
+        - "分析"
+        - "因素"
+        - "导致"
+        - "解读"
+        - "影响"
+        - "复盘"
+        - "\\b(why|reason|analy[sz]e|factor|cause|impact|explain)\\b"
+
+  # default: unstructured_only（纯文档/知识查询）

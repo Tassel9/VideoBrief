@@ -1,0 +1,120 @@
+{
+  "schema_version": "tool-registry-snapshot-v1",
+  "metadata": {
+    "captured_at": "2026-08-08",
+    "tool_description_version": "videobrief-tools-2026-08-08",
+    "tool_schema_version": "videobrief-tool-schema-v1",
+    "purpose": "Deterministic Tool Calling Eval mock registry"
+  },
+  "tools": {
+    "doc_search": {
+      "description": "检索指定文档或当前文档范围内的相关片段。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1},
+          "doc_id": {"type": "string", "minLength": 1},
+          "top_k": {"type": "integer", "minimum": 1, "maximum": 20}
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "mock_result": [{"doc_id": "fixture-doc", "content": "fixture document evidence", "score": 1.0}],
+      "mock_latency_ms": 3
+    },
+    "knowledge_search": {
+      "description": "检索用户知识库中的跨文档信息。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1},
+          "top_k": {"type": "integer", "minimum": 1, "maximum": 20}
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "mock_result": [{"content": "fixture knowledge evidence", "score": 1.0}],
+      "mock_latency_ms": 4
+    },
+    "agent_memory_search": {
+      "description": "检索当前用户和会话允许访问的 Agent 记忆。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1},
+          "top_k": {"type": "integer", "minimum": 1, "maximum": 20}
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "mock_result": [{"content": "fixture memory evidence", "score": 1.0}],
+      "mock_latency_ms": 2
+    },
+    "web_search": {
+      "description": "联网搜索需要时效性或外部来源的信息。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {"type": "string", "minLength": 1}
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "mock_result": [{"title": "fixture web result", "url": "https://example.invalid", "content": "fixture web evidence"}],
+      "mock_latency_ms": 8
+    },
+    "doc_summarize": {
+      "description": "为指定文档生成摘要、核心要点和待办事项。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "doc_id": {"type": "string", "minLength": 1},
+          "content": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "mock_result": {"summary": "fixture summary"},
+      "mock_latency_ms": 5
+    },
+    "doc_keywords": {
+      "description": "抽取指定文档的关键词、实体和主题。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "doc_id": {"type": "string", "minLength": 1},
+          "content": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "mock_result": {"keywords": ["fixture", "keyword"]},
+      "mock_latency_ms": 5
+    },
+    "doc_proofread": {
+      "description": "检查指定文档的错别字、病句、表达问题和风险文本。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "doc_id": {"type": "string", "minLength": 1},
+          "content": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "mock_result": {"issues": [], "risk_findings": []},
+      "mock_latency_ms": 5
+    },
+    "export_document": {
+      "description": "把已生成内容导出为指定文件格式。",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {"type": "string", "enum": ["pdf", "docx", "html", "md", "txt"]},
+          "content": {"type": "string", "minLength": 1}
+        },
+        "required": ["format"],
+        "additionalProperties": false
+      },
+      "mock_result": {"filename": "fixture-output.pdf", "download_url": "/documents/download/fixture-output.pdf"},
+      "mock_latency_ms": 6
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# 复杂路由 — 多Agent协作
+case_id: eval_032_multi_agent
+category: complex_routing
+difficulty: hard
+question: "先检查这份合同文档有没有错别字和风险条款，然后总结关键条款"
+document_ids: []
+expected_answer_keywords:
+  - "错别字"
+  - "风险"
+  - "条款"
+  - "总结"
+expected_tools:
+  - "doc_search"
+  - "doc_proofread"
+  - "doc_summarize"
+expected_strategy: "planSolve"
+max_expected_steps: 5
+min_expected_steps: 3
+tags:
+  - "多Agent"
+  - "审校"
+  - "总结"
+  - "合同"

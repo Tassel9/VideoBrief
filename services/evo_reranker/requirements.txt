@@ -1,0 +1,5 @@
+# Isolated from DocFlow's API environment on purpose.
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.10.3
+huggingface-hub==0.36.0

@@ -1,0 +1,22 @@
+# ExecutionRouter Prompt 版本管理
+# 运行时启动时加载；生产环境应固定 PROMPT_VERSION，不依赖 latest。
+
+versions:
+  - version: "v1.0"
+    change_type: "patch"
+    date: "2026-06-10"
+    owner: "docflow"
+    reason: "初始版本，建立两级复杂度评估路由"
+    changelog: "初始版本，0-1 复杂度评分"
+    compatibility: "backward_compatible"
+    risk_level: "low"
+    eval_report: ""
+    template: |
+      评估以下文档处理请求的复杂度（0-1）：
+      - 0.0: 简单事实查询，一句话可回答
+      - 0.3: 需要基本检索，但无需分析
+      - 0.5: 需要检索和分析，但步骤清晰
+      - 0.7: 需要多步推理或跨文档对比
+      - 1.0: 需要多 Agent 协作、专业判断或复杂推理
+
+      仅返回一个 0-1 之间的数字。请求: {message}

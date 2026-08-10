@@ -1,0 +1,104 @@
+# 专业资源库（R-DRS06）
+version: "1.0.0"
+
+resources:
+  medical:
+    emergency:
+      - name: "全国急救电话"
+        contact: "120"
+        description: "全国统一急救电话，适用于所有紧急医疗情况"
+        availability: "24小时"
+        last_verified: "2026-07-01"
+      - name: "中毒急救热线"
+        contact: "010-83132345"
+        description: "全国中毒控制中心"
+        last_verified: "2026-07-01"
+    consultation:
+      - name: "好大夫在线"
+        url: "https://www.haodf.com"
+        description: "在线问诊平台，可预约三甲医院专家"
+        last_verified: "2026-07-01"
+      - name: "丁香医生"
+        url: "https://dxy.com"
+        description: "医学知识库和在线咨询"
+        last_verified: "2026-07-01"
+    official:
+      - name: "国家卫生健康委员会"
+        url: "https://www.nhc.gov.cn"
+        description: "官方卫生政策与健康信息"
+        last_verified: "2026-07-01"
+      - name: "中国疾病预防控制中心"
+        url: "https://www.chinacdc.cn"
+        description: "疾病预防与控制权威机构"
+        last_verified: "2026-07-01"
+
+  legal:
+    emergency:
+      - name: "法律援助热线"
+        contact: "12348"
+        description: "全国免费法律援助咨询热线"
+        availability: "工作日 9:00-17:00"
+        last_verified: "2026-07-01"
+      - name: "全国妇联维权热线"
+        contact: "12338"
+        description: "妇女权益保护热线"
+        last_verified: "2026-07-01"
+    consultation:
+      - name: "中国法律服务网"
+        url: "https://www.12348.gov.cn"
+        description: "官方在线法律咨询平台"
+        last_verified: "2026-07-01"
+    official:
+      - name: "中华人民共和国司法部"
+        url: "https://www.moj.gov.cn"
+        description: "国家司法行政机关"
+        last_verified: "2026-07-01"
+
+  financial:
+    emergency:
+      - name: "金融消费者投诉热线"
+        contact: "12363"
+        description: "中国人民银行金融消费权益保护热线"
+        last_verified: "2026-07-01"
+      - name: "反诈骗报警"
+        contact: "96110"
+        description: "全国反电信网络诈骗专用号码"
+        availability: "24小时"
+        last_verified: "2026-07-01"
+    consultation:
+      - name: "中国证监会投资者保护"
+        url: "https://www.csrc.gov.cn"
+        description: "证券投资权益保护"
+        last_verified: "2026-07-01"
+    official:
+      - name: "中国人民银行"
+        url: "https://www.pbc.gov.cn"
+        description: "中央银行官方网站"
+        last_verified: "2026-07-01"
+
+  psychological:
+    emergency:
+      - name: "全国心理援助热线"
+        contact: "400-161-9995"
+        description: "24小时免费心理危机干预热线"
+        availability: "24小时"
+        last_verified: "2026-07-01"
+      - name: "北京心理危机研究与干预中心"
+        contact: "010-82951332"
+        description: "心理危机干预专业机构"
+        last_verified: "2026-07-01"
+      - name: "希望24热线"
+        contact: "400-161-9995"
+        description: "全国24小时心理危机干预热线"
+        availability: "24小时"
+        last_verified: "2026-07-01"
+    consultation:
+      - name: "简单心理"
+        url: "https://www.jiandanxinli.com"
+        description: "在线心理咨询平台"
+        last_verified: "2026-07-01"
+    official:
+      - name: "国家心理健康网"
+        url: "https://www.cma-mh.org"
+        description: "中国心理卫生协会"
+        last_verified: "2026-07-01"

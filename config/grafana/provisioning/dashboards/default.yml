@@ -1,0 +1,16 @@
+# Grafana 仪表板自动加载配置 — DocFlow
+# 文件位置：config/grafana/provisioning/dashboards/default.yml
+# 容器内路径：/etc/grafana/provisioning/dashboards/default.yml
+
+apiVersion: 1
+
+providers:
+  - name: "DocFlow Dashboards"
+    folder: "DocFlow"
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: true

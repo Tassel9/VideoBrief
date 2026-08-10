@@ -1,0 +1,15 @@
+case_id: "eval_011"
+category: "keyword_extraction"
+difficulty: "easy"
+description: "文档摘要生成"
+question: "请为这份文档生成一段不超过200字的摘要"
+document_ids: []
+expected_answer_keywords:
+  - "摘要"
+expected_tools:
+  - "doc_summarize"
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

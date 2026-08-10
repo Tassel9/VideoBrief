@@ -1,0 +1,19 @@
+# Optional GPU overlay for the local BGE Cross-Encoder.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.reranker-gpu.yml up -d --build docflow
+
+services:
+  docflow:
+    gpus: all
+    environment:
+      HF_HOME: /home/docflow/.cache/huggingface
+      RERANKER_MODE: ${RERANKER_MODE:-enforce}
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANKER_DEVICE: cuda
+      RERANKER_USE_FP16: "true"
+      RERANKER_WARMUP: "true"
+    volumes:
+      - reranker-model-cache:/home/docflow/.cache/huggingface
+
+volumes:
+  reranker-model-cache:

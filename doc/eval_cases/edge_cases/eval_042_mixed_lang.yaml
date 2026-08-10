@@ -1,0 +1,17 @@
+case_id: "eval_042"
+category: "edge_cases"
+difficulty: "medium"
+description: "中文+英文混合查询"
+question: "请解释API接口文档中的rate limiting策略，以及如何在production环境中配置"
+document_ids: []
+expected_answer_keywords:
+  - "API"
+  - "rate"
+  - "limit"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

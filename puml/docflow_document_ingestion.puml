@@ -1,0 +1,134 @@
+@startuml DocFlow-文档上传与摄入序列图
+' =============================================================================
+' DocFlow v2.1 — 文档上传与异步摄入序列图
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam backgroundColor #FEFEFE
+skinparam sequence {
+    ArrowColor #3366CC
+    LifeLineBorderColor #3366CC
+    ParticipantBackgroundColor #F0F4FF
+    ParticipantBorderColor #3366CC
+}
+
+title DocFlow v2.1 — 文档上传与异步摄入 (Async Ingestion via Redis Stream)
+
+actor User as "用户"
+participant FastAPI as "FastAPI\n(api/main.py)"
+participant DocStore as "DocumentStore\n(SQLite)"
+participant Redis as "Redis\n(Stream Queue)"
+participant DocWorker as "DocumentWorker\n(workers/document_worker.py)"
+participant DocExtract as "DocumentTextExtractor\n(core/document_text_extractor.py)"
+participant DocKB as "DocumentKnowledgeBase\n(ChromaDB)"
+participant DocSkills as "DocumentSkillService\n(mcp/document_skills.py)"
+participant LLM as "AsyncLLMClient\n(core/llm_client.py)"
+participant MediaStore as "MediaStore"
+
+User -> FastAPI : POST /documents/upload\nmultipart/form-data: file + metadata
+activate FastAPI
+
+FastAPI -> FastAPI : 权限校验 + 文件类型检查
+
+FastAPI -> DocStore : create_document(title, file_type, user_id)
+activate DocStore
+DocStore -> DocStore : INSERT INTO documents
+DocStore --> FastAPI : doc_id
+deactivate DocStore
+
+FastAPI -> MediaStore : save_media(file, user_id)
+activate MediaStore
+MediaStore -> MediaStore : 存储到本地文件系统
+MediaStore --> FastAPI : file_path
+deactivate MediaStore
+
+FastAPI -> DocStore : create_task(doc_id)
+activate DocStore
+DocStore -> DocStore : INSERT INTO tasks\nstatus="pending"
+DocStore --> FastAPI : task_id
+deactivate DocStore
+
+FastAPI -> Redis : XADD docflow:jobs *\n{doc_id, task_id, file_path, user_id}
+activate Redis
+Redis --> FastAPI : message_id
+deactivate Redis
+
+FastAPI --> User : 202 Accepted\n{doc_id, task_id, status: "pending"}
+deactivate FastAPI
+
+' ── 异步 Worker 处理 ──
+... 异步处理 ...
+
+DocWorker -> Redis : XREADGROUP\nGROUP docflow-workers\nSTREAMS docflow:jobs >
+activate DocWorker
+Redis --> DocWorker : [job: {doc_id, file_path, ...}]
+deactivate Redis
+
+DocWorker -> DocStore : update_task(task_id, status="processing")
+activate DocStore
+DocStore --> DocWorker : ok
+deactivate DocStore
+
+' ── 步骤1: 文本提取 ──
+DocWorker -> DocExtract : extract_document_text(file_path)
+activate DocExtract
+
+alt .docx / .pdf / .txt / .md
+    DocExtract -> DocExtract : 解析文件格式
+    DocExtract --> DocWorker : full_text
+else 不支持的格式
+    DocExtract --> DocWorker : 错误: 不支持的格式
+end
+deactivate DocExtract
+
+' ── 步骤2: 文本分块 ──
+DocWorker -> DocWorker : chunk_text(full_text)\nchunk_size=512, overlap=50
+
+' ── 步骤3: 向量化存入 ChromaDB ──
+loop 每个 chunk
+    DocWorker -> DocKB : add_chunks(doc_id, chunks)
+    activate DocKB
+    DocKB -> DocKB : embedding_function(chunk)\n写入 ChromaDB Collection
+    DocKB --> DocWorker : ok
+    deactivate DocKB
+end
+
+' ── 步骤4: BM25 索引更新 ──
+DocWorker -> DocSkills : refresh_hybrid_index()
+activate DocSkills
+DocSkills -> DocSkills : 重建 BM25 索引
+DocSkills --> DocWorker : ok
+deactivate DocSkills
+
+' ── 步骤5: AI 摘要与关键词 ──
+DocWorker -> LLM : chat("请总结以下文档并提取关键词...")
+activate LLM
+LLM --> DocWorker : {summary: "...", keywords: [...]}
+deactivate LLM
+
+' ── 步骤6: 更新文档记录 ──
+DocWorker -> DocStore : update_document(doc_id,\nsummary, keywords, status="ready")
+activate DocStore
+DocStore --> DocWorker : ok
+deactivate DocStore
+
+DocWorker -> DocStore : update_task(task_id, status="completed", result_json)
+activate DocStore
+DocStore --> DocWorker : ok
+deactivate DocStore
+
+DocWorker -> Redis : XACK docflow:jobs\ndocflow-workers message_id
+activate Redis
+Redis --> DocWorker : ok
+deactivate Redis
+
+deactivate DocWorker
+
+note over DocWorker, Redis
+  <b>故障恢复</b>
+  - Worker 崩溃后 Redis XREADGROUP → PEL 中未 ACK 的消息自动重新投递
+  - 超过 max_attempts (默认3次) 后投递到 dead_stream
+  - Worker 启动时先处理 PEL 中遗留消息
+end note
+
+@enduml

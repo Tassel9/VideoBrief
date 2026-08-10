@@ -1,0 +1,11 @@
+{
+  "code_version": "8fe0ddddca78a682b164d3139aa14f2938f5c5a0",
+  "dataset_sha256": "218e4211d9112e2a9f889a0e272d7271b10094beb60098684fe00bac59f4f7b9",
+  "implementation_sha256": "5643033929f6789c486db5111f75dbae4654db21fbab654532fe4b16607dcad0",
+  "model_revision": "d5b6c744808696915b7dc48d1f3b5bf4430418cd",
+  "report_path": "doc/analysis/EVO_LOCAL_08B_EVAL_V3_VALIDATION.json",
+  "report_sha256": "aad317b0fe7f1d6fc78d7154597ee8466e035bcba84a06c1ca2ae9dbc1665525",
+  "run_id": "evo-v3-08b-20260716-01",
+  "schema_version": "docflow-evo-validation-ledger-v1",
+  "status": "complete"
+}

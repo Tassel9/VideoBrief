@@ -1,0 +1,19 @@
+# 简单直接 — 代码/API 引用查询
+case_id: eval_022_code_reference
+category: simple_direct
+difficulty: easy
+question: "doc_search 接口的请求参数格式是什么？"
+document_ids: []
+expected_answer_keywords:
+  - "doc_search"
+  - "参数"
+  - "接口"
+expected_tools:
+  - "knowledge_search"
+expected_strategy: "direct"
+max_expected_steps: 2
+min_expected_steps: 1
+tags:
+  - "API"
+  - "代码引用"
+  - "接口文档"

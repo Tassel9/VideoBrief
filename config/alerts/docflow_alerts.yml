@@ -1,0 +1,104 @@
+# DocFlow Prometheus 告警规则
+# 文件位置：config/alerts/docflow_alerts.yml
+# 挂载路径：/etc/prometheus/alerts/docflow_alerts.yml
+
+groups:
+  - name: docflow_service_alerts
+    interval: 30s
+    rules:
+
+      # ── 服务存活 ──────────────────────────────────────────────────────────
+      - alert: DocFlowAppDown
+        expr: up{job="docflow-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: docflow
+        annotations:
+          summary: "DocFlow 主应用已宕机"
+          description: "DocFlow 应用实例 {{ $labels.instance }} 已停止响应超过 1 分钟。"
+
+      - alert: RedisDown
+        expr: up{job="docflow-app"} == 1 and absent(redis_up) or redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis 服务不可用"
+          description: "Redis 实例可能已宕机，文档异步处理将暂停。"
+
+      - alert: ChromaDBDown
+        expr: up{job="docflow-app"} == 1 and absent(chromadb_up) or chromadb_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: chromadb
+        annotations:
+          summary: "ChromaDB 向量数据库不可用"
+          description: "ChromaDB 实例可能已宕机，知识库检索将失败。"
+
+      # ── 请求延迟 ──────────────────────────────────────────────────────────
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="docflow-app"}[5m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: docflow
+        annotations:
+          summary: "DocFlow API 请求延迟过高"
+          description: "P95 延迟超过 5 秒（当前值: {{ $value }}s），请检查 LLM 调用或下游服务。"
+
+      - alert: CriticalRequestLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="docflow-app"}[5m])) > 15
+        for: 3m
+        labels:
+          severity: critical
+          service: docflow
+        annotations:
+          summary: "DocFlow API 请求延迟严重过高"
+          description: "P95 延迟超过 15 秒（当前值: {{ $value }}s），用户请求可能超时。"
+
+      # ── 错误率 ────────────────────────────────────────────────────────────
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{job="docflow-app",status=~"5.."}[5m]) / rate(http_requests_total{job="docflow-app"}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          service: docflow
+        annotations:
+          summary: "DocFlow 5xx 错误率过高"
+          description: "5xx 错误率超过 10%（当前值: {{ $value | humanizePercentage }}）。"
+
+      # ── Agent 失败率 ──────────────────────────────────────────────────────
+      - alert: HighAgentFailureRate
+        expr: rate(agent_requests_total{status="error"}[10m]) / rate(agent_requests_total[10m]) > 0.3
+        for: 5m
+        labels:
+          severity: warning
+          service: docflow
+        annotations:
+          summary: "Agent 处理失败率过高"
+          description: "Agent 请求失败率超过 30%，请检查 LLM API 密钥和网络连接。"
+
+      # ── 磁盘空间 ──────────────────────────────────────────────────────────
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/app/data"} / node_filesystem_size_bytes{mountpoint="/app/data"}) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+          service: docflow
+        annotations:
+          summary: "DocFlow 数据目录磁盘空间不足"
+          description: "数据目录可用空间不足 10%。"
+
+      # ── 内存使用 ──────────────────────────────────────────────────────────
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes{name=~"docflow.*"} / container_spec_memory_limit_bytes{name=~"docflow.*"} > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: docflow
+        annotations:
+          summary: "DocFlow 容器内存使用率过高"
+          description: "容器内存使用率超过 90%（当前值: {{ $value | humanizePercentage }}）。"

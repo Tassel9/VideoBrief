@@ -1,0 +1,31 @@
+{
+  "documents": [
+    {
+      "doc_id": "doc:legacy-architecture",
+      "title": "DocFlow document retrieval",
+      "text": "DocFlow provides document parsing and hybrid document retrieval.",
+      "tenant_id": "demo-tenant",
+      "source_refs": [{"type": "document", "ref": "legacy-architecture"}]
+    }
+  ],
+  "cases": [
+    {
+      "id": "ke-demo-001",
+      "query": "DocFlow 知识自更新采用什么模式",
+      "expected_titles": ["知识自更新演示模式"],
+      "tags": ["held_out", "mode"]
+    },
+    {
+      "id": "ke-demo-002",
+      "query": "Wiki 校验失败后怎样回滚版本",
+      "expected_titles": ["知识自更新演示模式"],
+      "tags": ["held_out", "rollback"]
+    },
+    {
+      "id": "ke-demo-003",
+      "query": "候选知识校验报告绑定哪些版本信息",
+      "expected_titles": ["知识自更新演示模式"],
+      "tags": ["held_out", "validation"]
+    }
+  ]
+}

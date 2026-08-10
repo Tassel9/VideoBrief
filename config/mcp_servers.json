@@ -1,0 +1,111 @@
+{
+  "servers": {
+    "bilibili-search": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@wangshunnn/bilibili-mcp-server"
+      ],
+      "env": [],
+      "allowed_agents": [
+        "general",
+        "technical",
+        "review"
+      ],
+      "trusted": true,
+      "tool_policy": {
+        "get_user_info": {
+          "read_write": "read",
+          "risk_level": "low",
+          "requires_approval": false
+        },
+        "get_video_info": {
+          "read_write": "read",
+          "risk_level": "low",
+          "requires_approval": false
+        },
+        "search_videos": {
+          "read_write": "read",
+          "risk_level": "low",
+          "requires_approval": false
+        }
+      },
+      "endpoint": "",
+      "headers_env": {}
+    },
+    "toolbox-mysql": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@toolbox-sdk/server@1.6.0",
+        "--prebuilt=mysql",
+        "--stdio"
+      ],
+      "env": [
+        "MYSQL_HOST",
+        "MYSQL_PORT",
+        "MYSQL_USER",
+        "MYSQL_PASSWORD",
+        "MYSQL_DATABASE"
+      ],
+      "allowed_agents": [
+        "general",
+        "technical",
+        "review"
+      ],
+      "trusted": false,
+      "tool_policy": {
+        "list_table_stats": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "show_query_stats": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "list_active_queries": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "list_all_locks": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "list_table_fragmentation": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "get_query_plan": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "list_tables": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "list_tables_missing_unique_indexes": {"read_write": "read", "risk_level": "low", "requires_approval": false},
+        "execute_sql": {"read_write": "write", "risk_level": "high", "requires_approval": true}
+      },
+      "endpoint": "",
+      "headers_env": {}
+    },
+    "memory": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ],
+      "env": [],
+      "allowed_agents": [
+        "general",
+        "technical",
+        "review"
+      ],
+      "trusted": false,
+      "tool_policy": {},
+      "endpoint": "",
+      "headers_env": {}
+    },
+    "filesystem": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/app/data"
+      ],
+      "env": [],
+      "allowed_agents": [
+        "general",
+        "technical",
+        "review"
+      ],
+      "trusted": false,
+      "tool_policy": {},
+      "endpoint": "",
+      "headers_env": {}
+    }
+  }
+}

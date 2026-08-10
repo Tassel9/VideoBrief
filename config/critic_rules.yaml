@@ -1,0 +1,28 @@
+# config/critic_rules.yaml — Critic 确定性规则配置
+
+rules:
+  markdown_fences:
+    enabled: true
+    description: "检查 Markdown 代码块是否正确闭合"
+    
+  markdown_tables:
+    enabled: true
+    description: "检查 Markdown 表格是否有分隔行"
+    
+  json_schema:
+    enabled: true
+    description: "检查输出是否符合期望的 JSON Schema"
+    # schema 由调用方动态传入
+    
+  section_references:
+    enabled: true
+    description: "检查引用的章节号是否在文档范围内"
+    # doc_sections 由调用方动态传入
+    
+  negative_amounts:
+    enabled: true
+    description: "检测金额/数量是否为负数"
+    
+  evidence_entities:
+    enabled: true
+    description: "检查关键实体/数字是否在证据中出现"

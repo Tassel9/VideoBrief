@@ -1,0 +1,15 @@
+# Heavy/offline-only benchmark dependencies. Keep these out of the production image.
+pytest>=8.3,<9
+pytest-asyncio>=1,<2
+jiwer>=3.0,<4
+rapidfuzz>=3.9,<4
+lxml>=5.3,<6
+scipy>=1.14,<2
+rapidocr>=3.8,<4
+huggingface-hub>=0.36,<1
+pyarrow>=21,<22
+ragas==0.4.3
+# Optional multi-turn Memory Eval and Confident AI reporting. Not installed in production.
+deepeval>=4.1,<5
+# Ragas 0.4.3 still imports chat_models.vertexai, removed in langchain-community 0.4.x.
+langchain-community==0.3.31

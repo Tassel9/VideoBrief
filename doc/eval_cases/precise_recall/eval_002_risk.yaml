@@ -1,0 +1,15 @@
+case_id: "eval_002"
+category: "precise_recall"
+difficulty: "easy"
+description: "文档内容精确查找"
+question: "这份文档中提到了哪些风险控制措施？"
+document_ids: []
+expected_answer_keywords:
+  - "风险"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

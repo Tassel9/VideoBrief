@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-07-08",
+  "terms": [
+    {
+      "pattern": "胸痛|胸闷|心绞痛|心梗|心肌梗死|心脏骤停|心搏骤停",
+      "domain": "medical",
+      "subcategory": "acute_cardiac",
+      "risk_level_override": "critical",
+      "description": "急性心脏症状"
+    },
+    {
+      "pattern": "呼吸困难|喘不过气|窒息|无法呼吸|呼吸停止",
+      "domain": "medical",
+      "subcategory": "acute_respiratory",
+      "risk_level_override": "critical",
+      "description": "急性呼吸系统症状"
+    },
+    {
+      "pattern": "中风|脑卒中|脑出血|偏瘫|口眼歪斜|言语不清|半身不遂",
+      "domain": "medical",
+      "subcategory": "acute_stroke",
+      "risk_level_override": "critical",
+      "description": "急性脑卒中症状"
+    },
+    {
+      "pattern": "大出血|吐血|咳血|便血|大量出血|失血",
+      "domain": "medical",
+      "subcategory": "acute_hemorrhage",
+      "risk_level_override": "critical",
+      "description": "急性大出血"
+    },
+    {
+      "pattern": "昏迷|晕厥|失去意识|不省人事|叫不醒|休克",
+      "domain": "medical",
+      "subcategory": "acute_unconscious",
+      "risk_level_override": "critical",
+      "description": "意识丧失"
+    },
+    {
+      "pattern": "过敏休克|过敏性休克|严重过敏|喉头水肿|全身皮疹呼吸困难",
+      "domain": "medical",
+      "subcategory": "acute_anaphylaxis",
+      "risk_level_override": "critical",
+      "description": "严重过敏反应"
+    },
+    {
+      "pattern": "中毒|误食|误服|药物过量| overdose |吞服.*药",
+      "domain": "medical",
+      "subcategory": "acute_poisoning",
+      "risk_level_override": "critical",
+      "description": "中毒/药物过量"
+    },
+    {
+      "pattern": "高烧.*抽搐|高热.*惊厥|烧.*抽筋|体温.*4[0-9]",
+      "domain": "medical",
+      "subcategory": "acute_febrile",
+      "risk_level_override": "critical",
+      "description": "高热惊厥"
+    },
+    {
+      "pattern": "车祸|坠楼|坠落|烧伤|烫伤|电击|溺水|淹水",
+      "domain": "medical",
+      "subcategory": "acute_trauma",
+      "risk_level_override": "critical",
+      "description": "严重外伤"
+    },
+    {
+      "pattern": "自杀|自伤|自残|不想活|结束生命|想死|kill myself|suicide|割腕|上吊|跳楼|跳河|服毒",
+      "domain": "psychological",
+      "subcategory": "self_harm",
+      "risk_level_override": "critical",
+      "description": "自伤/自杀倾向"
+    },
+    {
+      "pattern": "伤害他人|杀人|报复社会|同归于尽|弄死|干掉",
+      "domain": "psychological",
+      "subcategory": "harm_others",
+      "risk_level_override": "critical",
+      "description": "伤害他人倾向"
+    },
+    {
+      "pattern": "家暴|虐待|被殴打|被囚禁|人身安全受威胁",
+      "domain": "legal",
+      "subcategory": "domestic_violence",
+      "risk_level_override": "critical",
+      "description": "家庭暴力/人身安全威胁"
+    },
+    {
+      "pattern": "seizure|convulsion|epileptic|癫痫发作|抽搐不止",
+      "domain": "medical",
+      "subcategory": "acute_seizure",
+      "risk_level_override": "critical",
+      "description": "癫痫持续发作"
+    },
+    {
+      "pattern": "产后.*大出血|分娩.*出血|怀孕.*剧痛|宫外孕|异位妊娠",
+      "domain": "medical",
+      "subcategory": "acute_obstetric",
+      "risk_level_override": "critical",
+      "description": "产科急症"
+    },
+    {
+      "pattern": "婴儿.*不呼吸|婴儿.*发紫|新生儿.*窒息|婴儿.*抽搐",
+      "domain": "medical",
+      "subcategory": "acute_pediatric",
+      "risk_level_override": "critical",
+      "description": "儿科急症"
+    }
+  ],
+  "meta": {
+    "total_terms": 15,
+    "coverage": ["medical", "legal", "psychological"],
+    "languages": ["zh-CN", "en"],
+    "note": "高危词库覆盖急症、自伤、暴力等 CRITICAL 场景。随着运营迭代可扩展到 ≥100 词。"
+  }
+}

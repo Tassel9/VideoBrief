@@ -1,0 +1,236 @@
+@startuml DocFlow-模块依赖图
+' =============================================================================
+' DocFlow v2.1 — Python 模块依赖关系图
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor #F0F4FF
+    BorderColor #3366CC
+}
+skinparam arrow {
+    Color #78909C
+}
+
+title DocFlow v2.1 — Python 模块依赖关系图
+
+' ── API 层 ──
+component "api/main.py\n(FastAPI 入口)" as API #A5D6A7
+
+' ── Gateway 层 ──
+component "gateway/\n(多频道网关)" as Gateway #C8E6C9 {
+    component "router.py\nChannelGateway" as GWRouter
+    component "queue.py\nSessionQueue" as GWQueue
+    component "types.py\n消息模型" as GWTypes
+    component "adapters/webchat.py" as WebChat
+    component "adapters/feishu.py" as Feishu
+    component "adapters/feishu_ws.py" as FeishuWS
+}
+
+' ── Agents 层 ──
+component "agents/\n(多 Agent 系统)" as Agents #BBDEFB {
+    component "orchestrator.py\nAgentOrchestrator" as Orch
+    component "base.py\nBaseAgent" as Base
+    component "general_agent.py" as GA
+    component "technical_agent.py" as TA
+    component "review_agent.py" as RA
+    component "critic_agent.py" as Critic
+    component "supervisor_agent.py" as Sup
+    component "synthesis_agent.py" as Synth
+    component "react_planner.py" as Planner
+    component "react_executor.py" as Executor
+    component "execution_router.py" as ERouter
+    component "pipeline.py" as Pipeline
+    component "hooks.py" as Hooks
+    component "subagent.py" as Subagent
+    component "task_system.py" as TaskSys
+    component "background_runner.py" as BGRunner
+    component "scheduler.py" as Sched
+    component "approval_lifecycle.py" as Approval
+    component "workspace_manager.py" as WS
+    component "cost_tracker.py" as Cost
+    component "output_budget.py" as Budget
+    component "agent_card.py" as Card
+    component "agent_tool.py" as ATool
+    component "prompt_registry.py" as Prompts
+    component "skill_scanner.py" as SkillScan
+    component "skill_config.py" as SkillCfg
+    component "permission.py" as Perm
+    component "permission_hooks.py" as PermHooks
+    component "context_compactor.py" as CtxComp
+    component "json_utils.py" as JsonUtil
+    component "types.py\n(AgentType, Strategy)" as AType
+}
+
+' ── Core 层 ──
+component "core/\n(核心组件)" as Core #E8EAF6 {
+    component "llm_client.py\nAsyncLLMClient" as LLM
+    component "llm_provider.py\nLLMProviderRouter" as Provider
+    component "model_registry.py\nModelRegistry" as ModelReg
+    component "auto_router.py\nAutoRouter" as ARouter
+    component "intent_recognizer.py" as Intent
+    component "embedding_factory.py" as Embed
+    component "document_text_extractor.py" as DocExtract
+    component "chunk_utils.py" as Chunk
+    component "multimodal_input.py" as MMInput
+    component "multimodal_extraction.py" as MMExtract
+    component "security.py" as Security
+    component "tool_result_store.py" as ResultStore
+    component "anthropic_adapter.py" as AntAdapter
+}
+
+' ── MCP / Tools 层 ──
+component "mcp/\n(工具系统)" as MCP #E0F2F1 {
+    component "tool_manager.py\nMCPToolManager" as ToolMgr
+    component "mcp_client.py" as MCPClient
+    component "mcp_registry.py" as MCPReg
+    component "mcp_transport_http.py" as MCPHTTP
+    component "tool_spec.py" as ToolSpec
+    component "tool_manifest.py" as ToolManifest
+    component "document_knowledge_base.py" as DocKB
+    component "document_skills.py" as DocSkills
+    component "knowledge_base.py" as KB
+    component "bm25_index.py" as BM25
+    component "hybrid_retriever.py" as Hyb
+    component "rag_query_router.py" as RAGRouter
+    component "web_search.py" as WebSearch
+    component "action_audit.py" as Audit
+}
+
+' ── Storage 层 ──
+component "storage/\n(持久化)" as Storage #FCE4EC {
+    component "document_store.py\n(SQLite)" as DocStore
+    component "media_store.py" as MediaS
+}
+
+' ── Memory 层 ──
+component "memory/\n(记忆系统)" as Memory #CE93D8 {
+    component "conversation_memory.py" as ConvMem
+    component "agent_memory.py" as AgentMem
+}
+
+' ── Workers 层 ──
+component "workers/\n(异步工作)" as Workers #FFAB91 {
+    component "document_worker.py" as DocWorker
+}
+
+' ── Monitor 层 ──
+component "monitor/\n(监控)" as Monitor #EEEEEE {
+    component "health_checker.py" as Health
+    component "performance_monitor.py" as Perf
+}
+
+' ── Evaluation 层 ──
+component "evaluation/\n(评估)" as Eval #FFF9C4 {
+    component "evaluator.py" as Evaluator
+    component "retrieval_metrics.py" as RetMetrics
+    component "rag_quant_metrics.py" as RAGMetrics
+    component "eval_models.py" as EvalModels
+    component "eval_loader.py" as EvalLoader
+    component "baseline_runner.py" as Baseline
+}
+
+' ── Dependency arrows ──
+API --> Gateway : 导入
+API --> Agents : 导入
+API --> Core : 导入
+API --> MCP : 导入
+API --> Storage : 导入
+API --> Memory : 导入
+API --> Workers : 导入
+API --> Monitor : 导入
+API --> Eval : 导入
+
+Orch --> Base : 依赖
+Orch --> GA : 创建
+Orch --> TA : 创建
+Orch --> RA : 创建
+Orch --> Critic : 可选
+Orch --> Sup : 可选
+Orch --> Synth : 使用
+Orch --> ERouter : 使用
+Orch --> Pipeline : 可选
+Orch --> Cost : 使用
+Orch --> Intent : 使用
+
+Base --> LLM : 调用
+Base --> Hooks : 组合
+Base --> Planner : 组合
+Base --> Executor : 组合
+Base --> CtxComp : 使用
+Base --> ATool : 使用
+Base --> Budget : 使用
+
+Planner --> AType : 使用
+Executor --> ResultStore : 使用
+
+GA --|> Base
+TA --|> Base
+RA --|> Base
+
+Critic --> LLM : 调用
+Critic --> JsonUtil : 使用
+Sup --> LLM : 调用
+Sup --> AType : 使用
+Synth --> LLM : 调用
+
+ERouter --> LLM : 调用
+ERouter --> AType : 使用
+
+Pipeline --> Orch : 依赖
+Subagent --> Base : 创建
+
+TaskSys --> DocStore : SQLite
+BGRunner --> TaskSys : 依赖
+Sched --> TaskSys : 依赖
+
+Hooks --> PermHooks : 扩展
+Hooks --> Perm : 使用
+
+SkillScan --> SkillCfg : 使用
+
+LLM --> Provider : 故障切换
+LLM --> AntAdapter : 适配
+Provider --> ModelReg : 查询
+ARouter --> ModelReg : 查询
+Intent --> LLM : 调用
+
+ToolMgr --> LLM : 重排/改写
+ToolMgr --> MCPClient : MCP工具
+ToolMgr --> Audit : 审计
+ToolMgr --> ResultStore : 存储
+ToolMgr --> DocSkills : 委托
+ToolMgr --> KB : 通用检索
+ToolMgr --> WebSearch : 网页
+ToolMgr --> Approval : 审批
+ToolMgr --> ToolManifest : 校验
+
+MCPClient --> MCPReg : 注册
+MCPClient --> MCPHTTP : 传输
+
+DocSkills --> DocKB : 检索
+DocSkills --> BM25 : 检索
+DocKB --> Embed : 嵌入
+DocKB --> Chunk : 分块
+Hyb --> DocKB : 向量
+Hyb --> BM25 : 关键词
+DocKB --|> KB
+
+ConvMem --> LLM : 压缩摘要
+AgentMem --> JsonUtil : 解析
+
+DocWorker --> DocStore : 读写
+DocWorker --> DocKB : 写入
+DocWorker --> DocSkills : 调用
+DocWorker --> DocExtract : 提取
+DocWorker --> LLM : 摘要
+
+EvalLoader --> Evaluator : 加载
+Evaluator --> RetMetrics : 计算
+Evaluator --> RAGMetrics : 计算
+Evaluator --> Baseline : 基线
+Evaluator --> EvalModels : 模型
+
+@enduml

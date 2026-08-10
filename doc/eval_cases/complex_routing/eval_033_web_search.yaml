@@ -1,0 +1,21 @@
+# 复杂路由 — 联网搜索触发
+case_id: eval_033_web_search
+category: complex_routing
+difficulty: hard
+question: "对比一下 DocFlow 和最新版 LangChain 在文档处理方面的差异"
+document_ids: []
+expected_answer_keywords:
+  - "DocFlow"
+  - "LangChain"
+  - "文档处理"
+  - "对比"
+expected_tools:
+  - "knowledge_search"
+  - "web_search"
+expected_strategy: "planSolve"
+max_expected_steps: 5
+min_expected_steps: 3
+tags:
+  - "联网搜索"
+  - "外部对比"
+  - "工具组合"

@@ -1,0 +1,22 @@
+# 复杂路由 — 工具调用链追踪
+case_id: eval_034_tool_chain
+category: complex_routing
+difficulty: hard
+question: "搜索知识库中关于API认证的内容，然后总结要点，最后检查有没有安全风险"
+document_ids: []
+expected_answer_keywords:
+  - "API"
+  - "认证"
+  - "安全"
+  - "风险"
+expected_tools:
+  - "knowledge_search"
+  - "doc_summarize"
+  - "doc_proofread"
+expected_strategy: "planSolve"
+max_expected_steps: 6
+min_expected_steps: 3
+tags:
+  - "工具链"
+  - "多步骤"
+  - "安全审查"

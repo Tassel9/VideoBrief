@@ -1,0 +1,53 @@
+version: registry-v1
+agents:
+  - agent_id: general
+    version: v1
+    owner: docflow
+    status: enabled
+    capabilities: [general_analysis, synthesis, citation]
+    task_classes: [document_qa, synthesis_input]
+    modalities: [text]
+    input_schema: schema://coordination/work-packet/v1
+    output_schema: schema://coordination/artifact-draft/v1
+    tools: [knowledge_search, doc_search, read_tool_result]
+    permissions: [read]
+    health: healthy
+    trust_tier: internal
+    concurrency: 4
+    cost: {relative: 1.0}
+    eval_scorecard: {score: 0.8}
+    known_limits: [no_destructive_tools]
+  - agent_id: technical
+    version: v1
+    owner: docflow
+    status: enabled
+    capabilities: [technical_analysis, citation]
+    task_classes: [technical_document_analysis]
+    modalities: [text]
+    input_schema: schema://coordination/work-packet/v1
+    output_schema: schema://coordination/artifact-draft/v1
+    tools: [knowledge_search, doc_search, read_tool_result]
+    permissions: [read]
+    health: healthy
+    trust_tier: internal
+    concurrency: 4
+    cost: {relative: 1.1}
+    eval_scorecard: {score: 0.82}
+    known_limits: [no_destructive_tools]
+  - agent_id: review
+    version: v1
+    owner: docflow
+    status: enabled
+    capabilities: [quality_review, evidence_review]
+    task_classes: [artifact_review]
+    modalities: [text]
+    input_schema: schema://coordination/review-input/v1
+    output_schema: schema://coordination/review-decision/v1
+    tools: []
+    permissions: [read]
+    health: healthy
+    trust_tier: internal-reviewer
+    concurrency: 4
+    cost: {relative: 0.5}
+    eval_scorecard: {score: 0.85}
+    known_limits: [fail_closed_when_unavailable]

@@ -1,0 +1,342 @@
+@startuml DocFlow-数据模型
+' =============================================================================
+' DocFlow v2.1 — 核心数据模型 (Dataclasses / Pydantic Models)
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam classAttributeIconSize 0
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #F0F4FF
+    BorderColor #3366CC
+}
+
+title DocFlow v2.1 核心数据模型
+
+' ── 请求/响应模型 ──────────────────────────────────────────────────────────────
+package "Request / Response" #E8F5E9 {
+
+    class Request <<dataclass>> {
+        + request_id : str
+        + user_id : str
+        + tenant_id : str
+        + conv_id : str
+        + message : str
+        + doc_id : str
+        + channel : str
+        + attachments : List[str]
+        + scratchpad : dict
+        + trace_ids : List[str]
+    }
+
+    class AgentResponse <<dataclass>> {
+        + answer : str
+        + agent_type : AgentType
+        + confidence : float
+        + tool_traces : List[ToolTrace]
+        + reasoning_parts : List[str]
+        + sources : List[Dict]
+        + usage : Dict[str, int]
+        + finish_reason : str
+    }
+
+    class OrchestratorResult <<dataclass>> {
+        + response : AgentResponse
+        + route_taken : str
+        + latency_ms : float
+        + agent_stats : AgentStats
+    }
+
+    class AgentStats <<dataclass>> {
+        + total_requests : int
+        + success_count : int
+        + fail_count : int
+        + avg_latency_ms : float
+        + last_error : str
+    }
+
+    class ChannelMessage <<dataclass>> {
+        + channel : str
+        + account_id : str
+        + sender_id : str
+        + session_key : str
+        + request_id : str
+        + text : str
+        + attachments : List
+        + raw : dict
+    }
+
+    class ChannelReply <<dataclass>> {
+        + channel : str
+        + session_key : str
+        + text : str
+        + artifacts : List
+        + trace_id : str
+        + raw : dict
+    }
+
+    Request --> AgentResponse
+    Request --> OrchestratorResult
+    OrchestratorResult --> AgentResponse
+    OrchestratorResult --> AgentStats
+    ChannelMessage --> ChannelReply
+}
+
+' ── Agent 类型枚举 ──────────────────────────────────────────────────────────────
+package "Enums" #FFF8E1 {
+
+    enum AgentType {
+        GENERAL = "general"
+        TECHNICAL = "technical"
+        REVIEW = "review"
+        ESCALATION = "escalation"
+    }
+
+    enum Strategy {
+        DIRECT_TOOL = "direct"
+        BOUNDED_REACT = "boundedReAct"
+        PLAN_AND_SOLVE = "planAndSolve"
+    }
+
+    enum IntentCategory {
+        GENERAL
+        TECHNICAL
+        REVIEW
+        PERMISSION
+        ESCALATION
+        QUERY
+        GREETING
+    }
+
+    enum CircuitState {
+        CLOSED
+        OPEN
+        HALF_OPEN
+    }
+
+    enum TaskStatus {
+        QUEUED
+        RUNNING
+        BLOCKED
+        SUCCEEDED
+        FAILED
+        CANCELLED
+        TIMED_OUT
+        DEAD_LETTER
+    }
+
+    enum VerifiedLevel {
+        UNVERIFIED_MODEL_OUTPUT
+        EVIDENCE_BOUND
+        TOOL_VERIFIED
+        HUMAN_VERIFIED
+    }
+}
+
+' ── LLM 相关 ──────────────────────────────────────────────────────────────────
+package "LLM Models" #E3F2FD {
+
+    class LLMResponse <<dataclass>> {
+        + content : List[LLMTextBlock]
+        + raw : Dict[str, Any]
+        + usage : Dict[str, int]
+        + finish_reason : str
+    }
+
+    class LLMTextBlock <<dataclass>> {
+        + text : str
+        + tool_calls : List[Dict]
+        + reasoning : str
+    }
+
+    class ModelConfig <<dataclass>> {
+        + name : str
+        + provider : str
+        + model_id : str
+        + cost_ratio : float
+        + capabilities : List[str]
+        + max_tokens : int
+    }
+
+    class ProviderConfig <<dataclass>> {
+        + name : str
+        + api_key : str
+        + base_url : str
+        + models : List[str]
+        + priority : int
+    }
+
+    LLMResponse *-- LLMTextBlock
+}
+
+' ── 工具调用相关 ──────────────────────────────────────────────────────────────
+package "Tool Models" #E0F2F1 {
+
+    class ToolCall <<dataclass>> {
+        + id : str
+        + name : str
+        + arguments : Dict[str, Any]
+    }
+
+    class ToolResult <<dataclass>> {
+        + success : bool
+        + data : Any
+        + tool_name : str
+        + error : str
+        + cached : bool
+        + latency_ms : float
+        + reranked : bool
+    }
+
+    class ToolContext <<dataclass>> {
+        + request_id : str
+        + user_id : str
+        + tenant_id : str
+        + conv_id : str
+        + doc_id : str
+        + channel : str
+        + permission_level : str
+        + request : Request
+    }
+
+    class ToolStats <<dataclass>> {
+        + total : int
+        + success : int
+        + failed : int
+        + total_latency_ms : float
+    }
+
+    class ToolTrace <<dataclass>> {
+        + id : str
+        + request_id : str
+        + step_index : int
+        + tool_name : str
+        + params : Dict
+        + success : bool
+        + observation : str
+        + latency_ms : float
+    }
+
+    class ToolDecision <<dataclass>> {
+        + tool_name : str
+        + params : Dict
+        + reason : ToolDecisionReason
+        + priority : int
+    }
+
+    ToolTrace *-- ToolResult
+}
+
+' ── Critic / Supervisor ──────────────────────────────────────────────────────
+package "Critic & Supervisor" #F3E5F5 {
+
+    class CriticResult <<dataclass>> {
+        + passed : bool
+        + issues : List[CriticIssue]
+        + severity : str
+        + confidence : float
+    }
+
+    class CriticIssue <<dataclass>> {
+        + dimension : str
+        + detail : str
+        + severity : str
+    }
+
+    class TaskPlan <<dataclass>> {
+        + tasks : List[SubTask]
+        + strategy : str
+        + needs_decomposition : bool
+    }
+
+    class SubTask <<dataclass>> {
+        + id : int
+        + agent : str
+        + instruction : str
+        + mode : str
+        + depends_on : List[int]
+        + on_failure : str
+    }
+
+    CriticResult *-- CriticIssue
+    TaskPlan *-- SubTask
+}
+
+' ── Pipeline / ExecutionRouter ────────────────────────────────────────────────
+package "Pipeline & Router" #EFEBE9 {
+
+    class PipelineStep <<dataclass>> {
+        + name : str
+        + agent_type : Any
+        + instruction : str
+        + mode : str
+        + context_mode : str
+        + critic_review : bool
+    }
+
+    class PipelineResult <<dataclass>> {
+        + steps : Dict[str, AgentResponse]
+        + early_exit : bool
+        + exit_step : str
+        + success : bool
+    }
+
+    class RouteDecision <<dataclass>> {
+        + strategy : Strategy
+        + source : str
+        + complexity_score : float
+        + reason : str
+    }
+
+    class ExecutionPlan <<dataclass>> {
+        + strategy : Strategy
+        + source : str
+        + reason : str
+        + complexity_score : float
+        + use_supervisor : bool
+        + allow_parallel : bool
+        + synthesize : bool
+        + to_public_dict() : Dict
+    }
+
+    class AutoRouteDecision <<dataclass>> {
+        + model_name : str
+        + fallback_chain : List[str]
+        + reason_codes : List[str]
+        + policy : str
+        + confidence : float
+    }
+
+    PipelineResult *-- AgentResponse
+    ExecutionPlan ..> RouteDecision : derived from
+}
+
+' ── 记忆相关 ──────────────────────────────────────────────────────────────────
+package "Memory Models" #FCE4EC {
+
+    class StructuredAgentMemory <<dataclass>> {
+        + finding : str
+        + risks : List[str]
+        + todos : List[str]
+        + decision : str
+    }
+
+    class AgentTask <<dataclass>> {
+        + task_id : str
+        + parent_task_id : str
+        + conv_id : str
+        + user_id : str
+        + agent_id : str
+        + title : str
+        + status : TaskStatus
+        + blocked_by : List[str]
+    }
+}
+
+' ── 全局关系 ──────────────────────────────────────────────────────────────────
+AgentResponse *-- ToolTrace
+Request --> AgentResponse
+LLMTextBlock *-- ToolCall
+ToolDecision --> ToolCall
+
+@enduml

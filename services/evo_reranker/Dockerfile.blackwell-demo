@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1.7
+FROM pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime@sha256:c16f4c749e2d9e96878875cdf6cc45cddda1d1a36fddd371dd6f2360f1b6e2a2
+
+RUN env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
+       apt-get -o Acquire::Retries=5 update \
+    && env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
+       apt-get -o Acquire::Retries=5 install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt
+COPY services/evo_reranker/blackwell-sdpa.patch /tmp/blackwell-sdpa.patch
+RUN git config --global http.version HTTP/1.1 \
+    && for attempt in 1 2 3 4 5; do \
+         rm -rf evoembedding; \
+         git clone https://github.com/MiG-NJU/EvoEmbedding.git evoembedding && break; \
+         if [ "$attempt" = 5 ]; then exit 1; fi; \
+         sleep 2; \
+       done \
+    && git -C evoembedding checkout "a040ef1e0023077eb8641175858f070ba9bb86cb" \
+    && test "$(git -C evoembedding rev-parse HEAD)" = "a040ef1e0023077eb8641175858f070ba9bb86cb" \
+    && git -C evoembedding apply --check /tmp/blackwell-sdpa.patch \
+    && git -C evoembedding apply /tmp/blackwell-sdpa.patch
+
+COPY services/evo_reranker/requirements-blackwell-demo.txt /tmp/requirements-blackwell-demo.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python3 -m pip install --upgrade pip \
+    && python3 -m pip install -r /tmp/requirements-blackwell-demo.txt \
+    && python3 -m pip check
+
+WORKDIR /app
+COPY core /app/core
+COPY services /app/services
+
+ENV PYTHONPATH=/app \
+    EVO_UPSTREAM_ROOT=/opt/evoembedding \
+    EVO_BACKEND=official \
+    EVO_MODEL_ID=MiG-NJU/EvoEmbedding-0.8B \
+    EVO_MODEL_REVISION=d5b6c744808696915b7dc48d1f3b5bf4430418cd \
+    EVO_TOKENIZER_ID=Qwen/Qwen3.5-0.8B \
+    EVO_TOKENIZER_REVISION=2fc06364715b967f1860aea9cf38778875588b17 \
+    EVO_DEVICE=cuda \
+    EVO_RUNTIME_PROFILE=blackwell-demo-cu128-sdpa \
+    HF_HUB_DOWNLOAD_TIMEOUT=600 \
+    HF_HUB_ETAG_TIMEOUT=60
+
+EXPOSE 8080
+CMD ["python3", "-m", "uvicorn", "services.evo_reranker.app:app", "--host", "0.0.0.0", "--port", "8080", "--no-access-log"]

@@ -1,0 +1,58 @@
+schema_version: "1.0"
+evals:
+  - id: harness_contract
+    version: "1.0.0"
+    owner: agent-platform
+    capabilities: [runtime, middleware, tools]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_agent_harness_runtime.py", "tests/test_middleware_and_permission_alignment.py", "-q"]
+    timeout_seconds: 180
+    dataset_hash: "sha256:16843db0922346dbf4db016815340b9748a1c6523241f9b288bf6df1e8a777c7"
+    scorer_version: pytest-exit-v1
+  - id: durable_hitl
+    version: "1.0.0"
+    owner: agent-platform
+    capabilities: [hitl, checkpoint, resume]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_hitl_api.py", "tests/test_hitl_checkpoint_store.py", "tests/test_hitl_resume_runtime.py", "tests/test_hitl_execution_ledger.py", "-q"]
+    timeout_seconds: 240
+    dataset_hash: "sha256:e8c627fa609cf24570126041376948016c989108533b26c7fe1cac6df19b95c5"
+    scorer_version: pytest-exit-v1
+  - id: memory_isolation
+    version: "1.0.0"
+    owner: retrieval-platform
+    capabilities: [memory, namespace, privacy]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_harness_memory_migration.py", "tests/test_memory_isolation.py", "-q"]
+    timeout_seconds: 240
+    dataset_hash: "sha256:1f7dce11fe839678b13961bd74d0bb2b07b8cdfe778be00369441c0aca194d79"
+    scorer_version: pytest-exit-v1
+  - id: evidence_coordination
+    version: "1.0.0"
+    owner: agent-platform
+    capabilities: [evidence-board, multi-agent]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_coordination_end_to_end.py", "tests/test_coordination_routing.py", "-q"]
+    timeout_seconds: 240
+    dataset_hash: "sha256:68066e355f1766354983af9ee34a97a3bb870d302b434631888b649995d2aac0"
+    scorer_version: pytest-exit-v1
+  - id: rag_regression
+    version: "1.0.0"
+    owner: retrieval-platform
+    capabilities: [rag, document-index]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_document_knowledge_base.py", "tests/test_rag_online_alignment.py", "-q"]
+    timeout_seconds: 300
+    dataset_hash: "sha256:9d494bb09dd9969e64c6525973127dcade16097814328318688f20dd72bcfd56"
+    scorer_version: pytest-exit-v1
+  - id: security_fallback
+    version: "1.0.0"
+    owner: security
+    capabilities: [security, unknown-change]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_api_security.py", "tests/test_business_risk_hardening.py", "tests/test_middleware_and_permission_alignment.py", "-q"]
+    timeout_seconds: 300
+    dataset_hash: "sha256:74c8539dde4ededd51b80b5266cd8774db83d19a9b2072fff0f43599eb5ca04f"
+    scorer_version: pytest-exit-v1
+  - id: eval_integrity
+    version: "1.0.0"
+    owner: quality-platform
+    capabilities: [evaluation-integrity]
+    command: ["${PYTHON}", "-m", "pytest", "tests/test_harness_eval.py", "-q"]
+    timeout_seconds: 180
+    dataset_hash: "sha256:2bdc187b040fb9ab59e1298bd47651dbcb15a9e9bb9eb0e62e05acdf298c579b"
+    scorer_version: pytest-exit-v1

@@ -1,0 +1,17 @@
+case_id: "eval_001"
+category: "precise_recall"
+difficulty: "easy"
+description: "制度编号精确查询"
+question: "制度第5.3条关于验收标准的具体要求是什么？"
+document_ids: []
+expected_answer_keywords:
+  - "验收"
+  - "标准"
+expected_tools:
+  - "doc_search"
+forbidden_tools:
+  - "knowledge_search"
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

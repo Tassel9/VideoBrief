@@ -1,0 +1,16 @@
+case_id: "eval_030"
+category: "complex_routing"
+difficulty: "hard"
+description: "跨文档对比分析应触发 Supervisor"
+question: "对比分析文档中关于风险管理和质量控制两部分的差异和联系"
+document_ids: []
+expected_answer_keywords:
+  - "风险"
+  - "质量"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "PLAN_AND_SOLVE"
+max_expected_steps: 4
+min_expected_steps: 2
+requires_media: false

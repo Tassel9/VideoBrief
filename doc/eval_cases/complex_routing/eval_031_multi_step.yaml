@@ -1,0 +1,17 @@
+case_id: "eval_031"
+category: "complex_routing"
+difficulty: "hard"
+description: "多维度综合评估"
+question: "请先分析文档的技术可行性，再评估其风险等级，最后给出综合建议"
+document_ids: []
+expected_answer_keywords:
+  - "可行性"
+  - "风险"
+  - "建议"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "PLAN_AND_SOLVE"
+max_expected_steps: 5
+min_expected_steps: 2
+requires_media: false

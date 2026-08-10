@@ -1,0 +1,23 @@
+services:
+  evo-reranker:
+    ports: !reset []
+    expose:
+      - "8080"
+
+  evo-reranker-mtls:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      evo-reranker:
+        condition: service_healthy
+    ports:
+      - "${EVO_MTLS_BIND_HOST:-127.0.0.1}:${EVO_MTLS_PORT:-18443}:8443"
+    volumes:
+      - ./nginx-mtls.conf:/etc/nginx/nginx.conf:ro
+      - ${EVO_TLS_CERT_DIR:?set EVO_TLS_CERT_DIR}:/etc/evo-tls:ro
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+

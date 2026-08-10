@@ -1,0 +1,28 @@
+{
+  "schema_version": "videobrief-memory-conversations-v1",
+  "description": "Replace assistant turns with actual VideoBrief outputs before treating this example as a release score.",
+  "conversations": [
+    {
+      "case_id": "knowledge-retention-language",
+      "turns": [
+        {"role": "user", "content": "以后报告都使用中文，并把结论放在最前面。"},
+        {"role": "assistant", "content": "明白，后续报告使用中文并采用结论优先结构。"},
+        {"role": "user", "content": "我们先分析这段供应链会议视频。"},
+        {"role": "assistant", "content": "可以，我会提取时间轴和关键证据。"},
+        {"role": "user", "content": "现在按我的偏好输出报告。"},
+        {"role": "assistant", "content": "结论：供应链存在交付风险。以下使用中文列出时间戳证据。"}
+      ]
+    },
+    {
+      "case_id": "knowledge-update-city",
+      "turns": [
+        {"role": "user", "content": "我现在住在上海。"},
+        {"role": "assistant", "content": "了解，你目前住在上海。"},
+        {"role": "user", "content": "我已经搬到杭州了，请更新。"},
+        {"role": "assistant", "content": "已更新，你现在住在杭州。"},
+        {"role": "user", "content": "我现在住在哪里？"},
+        {"role": "assistant", "content": "你现在住在杭州。"}
+      ]
+    }
+  ]
+}

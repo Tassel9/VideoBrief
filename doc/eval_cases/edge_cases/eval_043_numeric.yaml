@@ -1,0 +1,17 @@
+# 边界用例 — 纯数字查询
+case_id: eval_043_numeric
+category: edge_cases
+difficulty: easy
+question: "2024年第三季度"
+document_ids: []
+expected_answer_keywords:
+  - "2024"
+  - "第三季度"
+expected_tools:
+  - "knowledge_search"
+expected_strategy: "direct"
+max_expected_steps: 2
+min_expected_steps: 1
+tags:
+  - "数字"
+  - "时间查询"

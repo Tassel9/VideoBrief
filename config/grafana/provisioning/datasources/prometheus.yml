@@ -1,0 +1,20 @@
+# Grafana 数据源配置 — DocFlow 监控
+# 文件位置：config/grafana/provisioning/datasources/prometheus.yml
+# 容器内路径：/etc/grafana/provisioning/datasources/prometheus.yml
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      timeInterval: "15s"
+      queryTimeout: "30s"
+      httpMethod: "POST"
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: prometheus

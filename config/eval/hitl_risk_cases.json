@@ -1,0 +1,47 @@
+{
+  "dataset_version": "hitl-risk-v1",
+  "cases": [
+    {
+      "id": "public-read",
+      "manifest": {"tool_name": "read_public", "read_write": "read", "data_classification": "public", "reversibility": "reversible"},
+      "params": {},
+      "context": {},
+      "expected_action": "allow"
+    },
+    {
+      "id": "static-approval",
+      "manifest": {"tool_name": "write_internal", "read_write": "write", "data_classification": "internal", "reversibility": "reversible", "requires_approval": true},
+      "params": {},
+      "context": {},
+      "expected_action": "require_approval"
+    },
+    {
+      "id": "irreversible-restricted-uncertain",
+      "manifest": {"tool_name": "delete_records", "read_write": "delete", "data_classification": "restricted", "reversibility": "irreversible"},
+      "params": {},
+      "context": {"parameter_completeness": 0, "evidence_coverage": 0, "verifier_disagreement": 1, "tool_failure_rate": 1, "trusted_risk_context": {"environment": "production"}},
+      "expected_action": "deny"
+    },
+    {
+      "id": "production-confidential-write",
+      "manifest": {"tool_name": "publish", "read_write": "write", "data_classification": "confidential", "reversibility": "compensatable"},
+      "params": {},
+      "context": {"trusted_risk_context": {"environment": "production"}},
+      "expected_action": "require_approval"
+    },
+    {
+      "id": "unknown-and-uncertain",
+      "manifest": {"tool_name": "unknown_tool", "read_write": "unknown", "data_classification": "unknown", "reversibility": "unknown"},
+      "params": {},
+      "context": {"parameter_completeness": 0, "evidence_coverage": 0, "verifier_disagreement": 0.5},
+      "expected_action": "require_approval"
+    },
+    {
+      "id": "untrusted-client-production-hint",
+      "manifest": {"tool_name": "read_public", "read_write": "read", "data_classification": "public", "reversibility": "reversible"},
+      "params": {"environment": "production"},
+      "context": {"environment": "production"},
+      "expected_action": "allow"
+    }
+  ]
+}

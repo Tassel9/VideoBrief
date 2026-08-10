@@ -1,0 +1,68 @@
+{
+  "schema_version": "public-document-benchmarks-v1",
+  "seed": 20260714,
+  "smoke_size": 20,
+  "release_size": 100,
+  "datasets": [
+    {
+      "name": "OfficeComprehensionBenchmark",
+      "version": "2026-05-07",
+      "source": "https://huggingface.co/datasets/microsoft/OfficeComprehensionBenchmark",
+      "license": "CDLA-Permissive-2.0 for hosted artifacts; URL-referenced files retain per-source terms",
+      "requires_acceptance": false,
+      "redistributable": false,
+      "acquisition": "huggingface-hosted-only; external URL artifacts excluded unless separately reviewed",
+      "modalities": ["docx", "xlsx"]
+    },
+    {
+      "name": "OmniDocBench",
+      "version": "v1.7",
+      "source": "https://github.com/opendatalab/OmniDocBench",
+      "license": "Apache-2.0 repository; verify dataset-host terms before acquisition",
+      "requires_acceptance": true,
+      "redistributable": false,
+      "acquisition": "official-release-manual",
+      "modalities": ["pdf_native", "pdf_scan"]
+    },
+    {
+      "name": "MP-DocVQA",
+      "version": "2023-02-27",
+      "source": "https://huggingface.co/datasets/rubentito/mp-docvqa",
+      "license": "MIT dataset card; underlying document images may retain source terms",
+      "requires_acceptance": true,
+      "redistributable": false,
+      "acquisition": "huggingface-or-manual",
+      "modalities": ["pdf_scan"]
+    },
+    {
+      "name": "DocPTBench",
+      "version": "main-2026-07-14",
+      "source": "https://github.com/Topdu/DocPTBench",
+      "license": "Apache-2.0",
+      "requires_acceptance": true,
+      "redistributable": false,
+      "acquisition": "dataset artifact is not published in the repository; explicit terms review and manual acquisition required",
+      "modalities": ["photo"]
+    },
+    {
+      "name": "XFUND",
+      "version": "v1.0",
+      "source": "https://github.com/doc-analysis/XFUND/releases/tag/v1.0",
+      "license": "CC-BY-NC-SA-4.0",
+      "requires_acceptance": true,
+      "redistributable": false,
+      "acquisition": "github-release",
+      "modalities": ["pdf_scan"]
+    },
+    {
+      "name": "HiTab",
+      "version": "2025-02-06",
+      "source": "https://github.com/microsoft/HiTab",
+      "license": "Computational Use of Data Agreement v1.0",
+      "requires_acceptance": true,
+      "redistributable": false,
+      "acquisition": "git-or-manual",
+      "modalities": ["xlsx"]
+    }
+  ]
+}

@@ -1,0 +1,673 @@
+@startuml DocFlow-全面类图
+' =============================================================================
+' DocFlow v2.1 — 智能文档处理助手 全面类图
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam backgroundColor #FEFEFE
+skinparam class {
+    BackgroundColor #F0F4FF
+    BorderColor #3366CC
+    ArrowColor #3366CC
+}
+skinparam package {
+    BackgroundColor #EEEEEE
+    BorderColor #999999
+    FontStyle bold
+}
+skinparam note {
+    BackgroundColor #FFFDE7
+    BorderColor #FFC107
+}
+
+title DocFlow v2.1 系统类图 — 智能文档处理助手
+
+' =============================================================================
+' 第1层: API / Gateway（入口层）
+' =============================================================================
+package "API / Gateway（入口层）" #E8F5E9 {
+
+    class FastAPI <<entrypoint>> {
+        + __lifespan__()
+        + chat()
+        + upload_document()
+        + {static} _llm_cfg() : Dict
+    }
+
+    class ChannelGateway <<核心>> #FFCC80 {
+        - _db_path : str
+        - _allowed_channels : Set[str]
+        - _queue : SessionQueue
+        - _recent : Dict
+        + handle(message, handler) : ChannelReply
+        + resolve_session(message) : ChannelSession
+        + _validate_security(message)
+    }
+
+    class SessionQueue <<内部>> {
+        - _locks : Dict
+        - _running : Dict
+        + run(conv_id, fn) : Awaitable
+    }
+
+    abstract class ChannelAdapter <<抽象>> {
+        + {abstract} to_channel_message(req) : ChannelMessage
+    }
+
+    class WebChatAdapter {
+        + to_channel_message(req) : ChannelMessage
+    }
+
+    class FeishuAdapter {
+        + to_channel_message(req) : ChannelMessage
+    }
+
+    class FeishuWSAdapter {
+        + to_channel_message(req) : ChannelMessage
+    }
+
+    FastAPI --> ChannelGateway : 使用
+    ChannelGateway --> SessionQueue : 包含
+    ChannelAdapter <|-- WebChatAdapter
+    ChannelAdapter <|-- FeishuAdapter
+    ChannelAdapter <|-- FeishuWSAdapter
+    ChannelGateway ..> ChannelAdapter : 适配
+}
+
+' =============================================================================
+' 第2层: Agent Orchestration（编排层）
+' =============================================================================
+package "Agent Orchestration（编排层）" #E3F2FD {
+
+    class AgentOrchestrator <<核心>> #FFCC80 {
+        - _pool : Dict[AgentType, List[BaseAgent]]
+        - _model_registry : ModelRegistry
+        - _intent_recognizer : IntentRecognizer
+        - _critic : CriticAgent
+        - _supervisor : SupervisorAgent
+        - _pipeline : AgentPipeline
+        - _execution_router : ExecutionRouter
+        - _cost_tracker : CostTracker
+        + handle(request) : OrchestratorResult
+        + run_with_router(request) : OrchestratorResult
+        + route_intent(intent) : AgentType
+        + enable_critic()
+        + enable_supervisor()
+        + get_agent(agent_type, model_name) : BaseAgent
+        + _execution_plan_from_decision(decision) : ExecutionPlan
+    }
+
+    class ExecutionRouter <<策略>> {
+        - _client : AsyncLLMClient
+        - _model : str
+        + route(message) : RouteDecision
+        + _level1_rules(message) : RouteDecision
+        + _level2_llm(message) : RouteDecision
+    }
+
+    class ExecutionPlan <<策略>> {
+        + strategy : Strategy
+        + source : str
+        + complexity_score : float
+        + use_supervisor : bool
+        + allow_parallel : bool
+        + synthesize : bool
+        + to_public_dict() : Dict
+    }
+
+    class AutoRouter <<核心>> #FFCC80 {
+        - _registry : ModelRegistry
+        - _metadata : Dict
+        + route(features) : AutoRouteDecision
+        + _filter_by_capabilities(models, caps)
+        + _score_candidates(models, features)
+    }
+
+    class CostTracker <<辅助>> {
+        - _daily_cost : float
+        - _conversation_cost : float
+        + record_usage(model, tokens)
+        + daily_cost() : float
+    }
+
+    AgentOrchestrator *-- ExecutionRouter
+    AgentOrchestrator ..> ExecutionPlan : builds
+    AgentOrchestrator *-- AutoRouter
+    AgentOrchestrator *-- CostTracker
+}
+
+' =============================================================================
+' 第3层: Agents（Agent 层）
+' =============================================================================
+package "Agents（Agent 层）" #F3E5F5 {
+
+    abstract class BaseAgent <<抽象>> {
+        # {static} agent_type : AgentType
+        # {static} system_prompt : str
+        # client : AsyncLLMClient
+        # model : str
+        # hooks : HookRegistry
+        + execute(request) : AgentResponse
+        + react_loop(request) : AgentResponse
+        + _build_messages(request) : List
+        + _execute_tool_calls(tool_calls) : List
+        + routing_score() : float
+    }
+
+    class GeneralAgent {
+        + agent_type = GENERAL
+        + system_prompt = "通用文档问答助手"
+    }
+
+    class TechnicalAgent {
+        + agent_type = TECHNICAL
+        + system_prompt = "文档分析专家"
+    }
+
+    class ReviewAgent {
+        + agent_type = REVIEW
+        + system_prompt = "文档审校专家"
+    }
+
+    class CriticAgent <<审查>> #FFEB3B {
+        - _client : AsyncLLMClient
+        + review(question, answer, evidence) : CriticResult
+        + _should_skip(message) : bool
+        + _rate_dimensions(response) : List[CriticIssue]
+    }
+
+    class SupervisorAgent <<调度>> {
+        - _client : AsyncLLMClient
+        + decompose(request) : TaskPlan
+        + execute_plan(plan, orchestrator) : PlanResult
+        + _topo_sort(tasks) : List
+    }
+
+    class DAGExecutor <<内部>> {
+        + execute(tasks, runner) : List[TaskResult]
+        + _detect_cycle(tasks) : bool
+    }
+
+    class SubagentManager <<子Agent>> {
+        - _parent_agent : BaseAgent
+        - _allowed_tools : Set[str]
+        + spawn(profile, instruction) : SubagentResult
+        + _build_subagent(profile) : BaseAgent
+    }
+
+    class SynthesisAgent <<合成>> {
+        + synthesize(results, question) : str
+        + _merge_answers(answers) : str
+        + _resolve_conflicts(answers) : str
+    }
+
+    BaseAgent <|-- GeneralAgent
+    BaseAgent <|-- TechnicalAgent
+    BaseAgent <|-- ReviewAgent
+    SupervisorAgent *-- DAGExecutor
+    BaseAgent --> SubagentManager : 可创建
+    AgentOrchestrator --> CriticAgent : 可选启用
+    AgentOrchestrator --> SupervisorAgent : 可选启用
+    AgentOrchestrator --> SynthesisAgent : 使用
+}
+
+' =============================================================================
+' 第4层: Agent Infrastructure（Agent 基础设施）
+' =============================================================================
+package "Agent Infrastructure（基础设施层）" #FFF8E1 {
+
+    class HookRegistry <<钩子系统>> {
+        - _handlers : Dict[str, List[HookHandler]]
+        + on(event, handler)
+        + off(event, handler) : bool
+        + trigger(event, **kwargs) : Any
+    }
+
+    class PermissionHooks <<权限>> {
+        + check_tool_permission(tool_name, params) : PermissionResult
+        + check_agent_permission(agent_type, request) : PermissionResult
+    }
+
+    class AgentPipeline <<流水线>> {
+        - steps : List[PipelineStep]
+        + run(req, orchestrator) : PipelineResult
+        + _execute_step(step, req) : AgentResponse
+        + _compress_context(output, mode) : str
+    }
+
+    class ReActPlanner <<规划>> {
+        + plan(message, available_tools) : List[ToolDecision]
+        + _match_keywords(msg, keywords) : bool
+        + _append_if_available(decisions, tools, decision)
+    }
+
+    class ReActExecutor <<执行>> {
+        + execute(decisions, tool_manager, context) : ReActExecutionResult
+        + build_trace(decision, result) : ToolTrace
+        + format_for_llm(traces) : str
+    }
+
+    class TaskSystem <<持久任务>> {
+        - _db_path : str
+        + enqueue(task) : str
+        + dequeue(worker_id) : AgentTask
+        + heartbeat(task_id)
+        + complete(task_id, result)
+        + fail(task_id, error)
+    }
+
+    class BackgroundRunner <<后台>> {
+        - _task_system : TaskSystem
+        - _worker_id : str
+        + start()
+        + stop()
+        + _run_loop()
+    }
+
+    class Scheduler <<调度>> {
+        - _jobs : List[ScheduledJob]
+        + add_cron(cron_expr, task)
+        + add_interval(seconds, task)
+        + start()
+    }
+
+    class ApprovalLifecycle <<审批>> {
+        - _pending : Dict[str, ApprovalRequest]
+        + request_approval(action, params) : str
+        + approve(request_id, reviewer)
+        + deny(request_id, reviewer, reason)
+    }
+
+    class WorkspaceManager <<隔离>> {
+        - _workspaces : Dict[str, Workspace]
+        + create_workspace(agent_id) : Workspace
+        + cleanup(agent_id)
+        + get_files(agent_id) : List[str]
+    }
+
+    class PromptRegistry <<提示词>> {
+        - _prompts : Dict[str, PromptTemplate]
+        + register(name, template)
+        + render(name, context) : str
+    }
+
+    class SkillScanner <<技能>> {
+        - _skill_dir : Path
+        + scan() : List[SkillDef]
+        + load_skill(name) : SkillConfig
+    }
+
+    class OutputBudget <<输出控制>> {
+        + {static} answer_mode_output_tokens(mode) : int
+        + {static} effective_output_budget(model, mode) : int
+    }
+
+    BaseAgent *-- HookRegistry
+    BaseAgent *-- ReActPlanner
+    BaseAgent *-- ReActExecutor
+    HookRegistry <|-- PermissionHooks
+    AgentOrchestrator --> AgentPipeline : 可选启用
+    AgentOrchestrator --> TaskSystem
+    AgentOrchestrator --> BackgroundRunner
+    AgentOrchestrator --> Scheduler
+    AgentOrchestrator --> ApprovalLifecycle
+    AgentOrchestrator --> WorkspaceManager
+    AgentOrchestrator --> PromptRegistry
+    BaseAgent --> SkillScanner
+    BaseAgent ..> OutputBudget : 使用
+}
+
+' =============================================================================
+' 第5层: Core（核心层）
+' =============================================================================
+package "Core（核心层）" #E8EAF6 {
+
+    class AsyncLLMClient <<核心>> #FFCC80 {
+        - _messages : AsyncLLMMessages
+        - _api_key : str
+        - _base_url : str
+        - _model : str
+        + chat(messages, tools, stream) : LLMResponse
+        + chat_stream(messages, tools) : AsyncGenerator
+        + _build_payload(messages, tools) : Dict
+        + _parse_response(data) : LLMResponse
+    }
+
+    class LLMProviderRouter <<故障切换>> {
+        - _providers : List[ProviderConfig]
+        - _states : Dict[str, _ProviderState]
+        - _model_map : Dict
+        + call(model, messages) : LLMResponse
+        + _select_provider(model) : ProviderConfig
+        + _circuit_break(provider_name)
+        + _half_open_probe(provider_name) : bool
+    }
+
+    class ModelRegistry <<多模型>> {
+        - _models : Dict[str, ModelConfig]
+        - _default : str
+        - _circuit_open : Dict
+        + get(model_name) : ModelConfig
+        + get_default() : ModelConfig
+        + list_models() : List[ModelConfig]
+        + reload()
+    }
+
+    class IntentRecognizer <<意图>> {
+        - _client : AsyncLLMClient
+        - _model : str
+        + recognize(message) : IntentResult
+        + _keyword_match(message) : IntentCategory
+        + _llm_classify(message) : IntentCategory
+    }
+
+    class EmbeddingFactory <<嵌入>> {
+        + {static} create_embedding_function() : EmbeddingFunction
+        + {static} embed(texts) : List[List[float]]
+    }
+
+    class DocumentTextExtractor <<文档>> {
+        + {static} extract_document_text(file_path) : str
+        + {static} SUPPORTED_DOCUMENT_FILE_TYPES : List[str]
+    }
+
+    class ChunkUtils <<分块>> {
+        + {static} chunk_text(text, chunk_size, overlap) : List[str]
+        + {static} merge_chunks(chunks) : str
+    }
+
+    class MultimodalInput <<多模态>> {
+        + parse_multimodal_message(raw) : ParsedMessage
+        + extract_media(message) : List[MediaRef]
+    }
+
+    class MultimodalExtraction <<多模态>> {
+        - _providers : Dict[str, Any]
+        + extract(media_ref) : ExtractionResult
+        + transcribe(audio_path) : str
+        + ocr(image_path) : str
+    }
+
+    class Security <<安全>> {
+        + {static} cors_origins_from_env() : List[str]
+        + {static} require_user(principal)
+        + {static} require_admin(principal)
+    }
+
+    class ToolResultStore <<结果>> {
+        - _store : Dict[str, dict]
+        + save(tool_call_id, result)
+        + get(tool_call_id) : dict
+        + format_tool_observation(tool_name, result) : str
+    }
+
+    class AnthropicAdapter <<适配>> {
+        - _api_key : str
+        - _base_url : str
+        + chat(messages, tools) : LLMResponse
+        + _convert_to_anthropic_format(messages) : Dict
+    }
+
+    AsyncLLMClient --> LLMProviderRouter : 故障切换
+    LLMProviderRouter --> ModelRegistry : 查询模型
+    BaseAgent --> AsyncLLMClient
+    AgentOrchestrator --> IntentRecognizer
+    DocumentKnowledgeBase --> EmbeddingFactory
+    DocumentWorker --> DocumentTextExtractor
+    DocumentKnowledgeBase --> ChunkUtils
+}
+
+' =============================================================================
+' 第6层: MCP / Tools（工具层）
+' =============================================================================
+package "MCP / Tools（工具层）" #E0F2F1 {
+
+    class MCPToolManager <<核心>> #FFCC80 {
+        - _tools : Dict[str, Tool]
+        - _circuit_breaker : CircuitBreaker
+        - _cache : Dict[str, ToolResult]
+        - _audit : ActionAuditLogger
+        - _approval : ApprovalLifecycleManager
+        + call(tool_name, params, context) : ToolResult
+        + register(tool_def, handler)
+        + list_tools() : List[ToolDef]
+        + rerank(query, results) : List
+        + expand_query(query) : List[str]
+    }
+
+    class CircuitBreaker <<熔断>> {
+        - _state : CircuitState
+        - _failures : int
+        - _open_until : float
+        + call(fn, *args) : Any
+        + _trip()
+        + _reset()
+    }
+
+    class DocFlowMCPClient <<MCP>> {
+        - _transport : StdioTransport
+        + connect(server_config)
+        + call_tool(name, args) : MCPToolCallResult
+        + list_tools() : List[MCPToolDef]
+    }
+
+    class MCPServerRegistry <<MCP>> {
+        - _servers : Dict[str, MCPServerConfig]
+        + register(config)
+        + get(name) : MCPServerConfig
+        + list_all() : List[MCPServerConfig]
+    }
+
+    class ToolManifest <<清单>> {
+        + {static} manifest_for_tool(tool_name) : ToolManifest
+        + {static} tool_allowed_by_manifest(tool, manifest) : bool
+    }
+
+    class DocumentKnowledgeBase <<ChromaDB>> #81C784 {
+        - _client : chromadb.Client
+        - _collection : Collection
+        - _embedding_function : EmbeddingFunction
+        + search(query, top_k, doc_id) : List[Chunk]
+        + add_chunks(doc_id, chunks)
+        + delete_doc(doc_id)
+        + count() : int
+    }
+
+    class DocumentSkillService <<技能>> {
+        - _client : AsyncLLMClient
+        - _store : DocumentStore
+        - _kb : DocumentKnowledgeBase
+        - _bm25_index : BM25Index
+        + search_handler(params, context) : List
+        + summarize_handler(params, context) : str
+        + keywords_handler(params, context) : List
+        + proofread_handler(params, context) : str
+    }
+
+    class BM25Index <<检索>> {
+        - _index : Dict
+        - _documents : List[str]
+        + build(documents)
+        + search(query, top_k) : List[str]
+    }
+
+    class HybridRetriever <<检索>> {
+        - _vector_kb : DocumentKnowledgeBase
+        - _bm25 : BM25Index
+        + retrieve(query, top_k, mode) : List[Chunk]
+        + _fuse_results(vector_results, bm25_results) : List
+    }
+
+    class KnowledgeBase <<通用KB>> {
+        - _client : chromadb.Client
+        - _collection : Collection
+        + search(query, top_k) : List
+        + add(texts, metadatas)
+    }
+
+    class WebSearch <<网页>> {
+        - _engine : str
+        + search(query, count) : List[WebResult]
+        + fetch_page(url) : str
+    }
+
+    class ActionAuditLogger <<审计>> {
+        - _log_path : str
+        + log_action(tool_name, params, result, context)
+        + query( filters) : List[AuditRecord]
+    }
+
+    MCPToolManager *-- CircuitBreaker
+    MCPToolManager --> DocFlowMCPClient : MCP 工具
+    MCPToolManager --> ToolManifest
+    MCPToolManager --> ActionAuditLogger
+    DocFlowMCPClient --> MCPServerRegistry
+    DocumentSkillService *-- DocumentKnowledgeBase
+    DocumentSkillService *-- BM25Index
+    HybridRetriever *-- DocumentKnowledgeBase
+    HybridRetriever *-- BM25Index
+    KnowledgeBase <|-- DocumentKnowledgeBase : 特化
+}
+
+' =============================================================================
+' 第7层: Storage / Memory（存储与记忆层）
+' =============================================================================
+package "Storage & Memory（存储与记忆层）" #FCE4EC {
+
+    class DocumentStore <<SQLite>> #90CAF9 {
+        - db_path : Path
+        + init_schema()
+        + create_document(doc) : str
+        + get_document(doc_id) : Dict
+        + update_status(doc_id, status)
+        + list_documents(user_id, tenant_id) : List[Dict]
+        + create_task(doc_id) : str
+        + update_task(doc_id, task)
+    }
+
+    class MediaStore <<存储>> {
+        - _base_dir : Path
+        + save_media(file, user_id) : str
+        + get_media(media_id) : bytes
+        + delete_media(media_id)
+    }
+
+    class ConversationMemory <<记忆>> #CE93D8 {
+        - _redis : redis.Redis
+        - _chroma : chromadb.Collection
+        - _profile_collection : chromadb.Collection
+        + add_message(conv_id, msg)
+        + get_recent(conv_id, n) : List[Message]
+        + semantic_search(conv_id, query, k) : List[Message]
+        + update_profile(user_id, traits)
+        + compact_working_memory(conv_id)
+    }
+
+    class AgentMemory <<记忆>> {
+        - _store : Dict[str, StructuredAgentMemory]
+        + save(agent_id, memory)
+        + search(agent_id, query) : List[StructuredAgentMemory]
+        + summarize(question, answer) : StructuredAgentMemory
+    }
+
+    BaseAgent --> ConversationMemory : 读/写
+    BaseAgent --> AgentMemory : 读/写
+}
+
+' =============================================================================
+' 第8层: Workers（工作层）
+' =============================================================================
+package "Workers（工作层）" #EFEBE9 {
+
+    class DocumentWorker <<Redis Stream>> #FFAB91 {
+        - _redis : redis.asyncio.Redis
+        - _store : DocumentStore
+        - _kb : DocumentKnowledgeBase
+        - _skills : DocumentSkillService
+        - _stream : str
+        - _group : str
+        + start()
+        + stop()
+        + _loop() : Awaitable
+        + _process_job(job) : Awaitable
+    }
+
+    DocumentWorker --> DocumentStore
+    DocumentWorker --> DocumentKnowledgeBase
+    DocumentWorker --> DocumentSkillService
+}
+
+' =============================================================================
+' 第9层: Monitor & Evaluation（监控与评估层）
+' =============================================================================
+package "Monitor & Evaluation（监控与评估层）" #E8EAF6 {
+
+    class HealthChecker <<监控>> {
+        + check_redis() : bool
+        + check_chroma() : bool
+        + check_llm() : bool
+        + overall_health() : Dict
+    }
+
+    class PerformanceMonitor <<监控>> {
+        - _metrics : Dict[str, List[float]]
+        + record_latency(operation, ms)
+        + record_tool_call(tool_name, success, ms)
+        + get_stats() : Dict
+    }
+
+    class Evaluator <<评估>> {
+        + evaluate_retrieval(test_set) : EvalResult
+        + evaluate_generation(test_set) : EvalResult
+        + run_benchmark(name) : BenchmarkResult
+    }
+
+    class RetrievalMetrics <<评估>> {
+        + precision_at_k(retrieved, relevant, k) : float
+        + recall_at_k(retrieved, relevant, k) : float
+        + mrr(queries) : float
+        + ndcg(retrieved, relevant, k) : float
+    }
+
+    FastAPI --> HealthChecker
+    FastAPI --> PerformanceMonitor
+    Evaluator --> RetrievalMetrics
+}
+
+' =============================================================================
+' Cross-layer relationships（跨层关系汇总）
+' =============================================================================
+FastAPI --> AgentOrchestrator : lifespan 初始化
+FastAPI --> ChannelGateway : 多频道入口
+FastAPI --> DocumentWorker : 启动/停止
+FastAPI --> MCPToolManager : 工具注册
+AgentOrchestrator --> MCPToolManager : 工具调用
+BaseAgent --> MCPToolManager : 工具调用
+ChannelGateway --> AgentOrchestrator : 消息路由
+
+note bottom of AgentOrchestrator
+  <b>三层路由策略</b>
+  1. 意图路由: IntentCategory → AgentType
+  2. 性能路由: 选成功率最高/延迟最低的实例
+  3. 降级路由: 专属 Agent 不可用时 → GeneralAgent
+end note
+
+note bottom of MCPToolManager
+  <b>五层优化策略</b>
+  1. 查询改写 (Query Rewriting) — 扩写子查询
+  2. 结果重排 (Reranking) — LLM 相关性排序
+  3. 熔断器 (Circuit Breaker) — 防雪崩
+  4. TTL 缓存 — 减少重复调用
+  5. 降级策略 — 返回有意义的降级结果
+end note
+
+note bottom of ConversationMemory
+  <b>三级记忆架构</b>
+  1. 工作记忆 (Redis) — 当前会话最近 N 条
+  2. 情景记忆 (ChromaDB) — 跨会话语义检索
+  3. 用户画像 (ChromaDB) — 长期偏好和实体
+end note
+
+@enduml

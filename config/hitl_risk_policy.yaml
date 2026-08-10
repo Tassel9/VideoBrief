@@ -1,0 +1,16 @@
+version: "1.0"
+weights:
+  operation: 0.35
+  data: 0.30
+  scope: 0.25
+  uncertainty: 0.10
+thresholds:
+  approval: 0.55
+  deny: 0.90
+unknown_signal: 0.70
+rules:
+  static_approval_precedence: true
+  trusted_context_only:
+    - environment
+    - resource_tier
+    - data_classification

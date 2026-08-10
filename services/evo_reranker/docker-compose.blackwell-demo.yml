@@ -1,0 +1,13 @@
+services:
+  evo-reranker:
+    build:
+      dockerfile: services/evo_reranker/Dockerfile.blackwell-demo
+    environment:
+      EVO_MODEL_ID: MiG-NJU/EvoEmbedding-0.8B
+      EVO_MODEL_REVISION: d5b6c744808696915b7dc48d1f3b5bf4430418cd
+      EVO_TOKENIZER_ID: Qwen/Qwen3.5-0.8B
+      EVO_TOKENIZER_REVISION: 2fc06364715b967f1860aea9cf38778875588b17
+      HTTP_PROXY: ${EVO_HTTP_PROXY:-http://host.docker.internal:7897}
+      HTTPS_PROXY: ${EVO_HTTPS_PROXY:-http://host.docker.internal:7897}
+      NO_PROXY: 127.0.0.1,localhost
+      HF_HUB_DISABLE_XET: "1"

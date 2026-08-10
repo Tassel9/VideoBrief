@@ -1,0 +1,9 @@
+diff --git a/doc/decisions/knowledge-evolution.md b/doc/decisions/knowledge-evolution.md
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/doc/decisions/knowledge-evolution.md
++# 知识自更新演示模式
++DocFlow 的知识自更新采用 candidate-only 模式：Git diff 只生成候选知识，不能直接写入在线 Agent Memory。
++候选知识必须经过证据、作用域、敏感信息、重复、冲突和时效检查，校验报告与候选 revision 和 content hash 绑定。
++Wiki 页面保留 chunk_refs 或 Git diff 来源，离线评测比较 Document-only 与 Document+Wiki；评测失败时回滚 Wiki revision。

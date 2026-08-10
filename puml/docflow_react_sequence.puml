@@ -1,0 +1,135 @@
+@startuml DocFlow-ReAct循环序列图
+' =============================================================================
+' DocFlow v2.1 — ReAct 循环序列图
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam backgroundColor #FEFEFE
+skinparam sequence {
+    ArrowColor #3366CC
+    LifeLineBorderColor #3366CC
+    ParticipantBackgroundColor #F0F4FF
+    ParticipantBorderColor #3366CC
+}
+
+title DocFlow v2.1 — ReAct 循环 (Thought → Action → Observation)
+
+actor User as "用户"
+participant FastAPI as "FastAPI\n(api/main.py)"
+participant Gateway as "ChannelGateway\n(gateway/router.py)"
+participant Orchestrator as "AgentOrchestrator\n(agents/orchestrator.py)"
+participant ExecRouter as "ExecutionRouter\n(agents/execution_router.py)"
+participant Agent as "BaseAgent\n(agents/base.py)"
+participant Planner as "ReActPlanner\n(agents/react_planner.py)"
+participant LLM as "AsyncLLMClient\n(core/llm_client.py)"
+participant ToolMgr as "MCPToolManager\n(mcp/tool_manager.py)"
+participant Critic as "CriticAgent\n(agents/critic_agent.py)"
+participant KB as "DocumentKnowledgeBase\n(mcp/document_knowledge_base.py)"
+
+User -> FastAPI : POST /documents/chat\n{message, user_id, conv_id, doc_id}
+activate FastAPI
+
+FastAPI -> Gateway : handle(message)
+activate Gateway
+
+Gateway -> Gateway : resolve_session()\n安全校验 + 会话绑定
+Gateway -> Orchestrator : run_with_router(Request,\nevidence_chunks)
+activate Orchestrator
+
+Orchestrator -> Orchestrator : 意图识别\nIntentRecognizer.recognize()
+Orchestrator -> ExecRouter : route(message)
+activate ExecRouter
+
+alt 简单问候 / 短消息
+    ExecRouter --> Orchestrator : RouteDecision(strategy=DIRECT_TOOL)
+else 复杂请求
+    ExecRouter -> LLM : 复杂度评估 (0-1)
+    LLM --> ExecRouter : score
+    ExecRouter --> Orchestrator : RouteDecision(strategy=BOUNDED_REACT)
+end
+deactivate ExecRouter
+
+Orchestrator -> Orchestrator : RouteDecision → ExecutionPlan\n写入 route_trace.execution_route
+
+alt strategy = PLAN_AND_SOLVE
+    Orchestrator -> Orchestrator : 按需启用 Supervisor\nallow_parallel=false
+else strategy = DIRECT_TOOL / BOUNDED_REACT
+    Orchestrator -> Orchestrator : 单 Agent 执行\nallow_parallel=false
+end
+
+Orchestrator -> Orchestrator : 按意图 + 强信号路由到\n对应 Agent (General/Technical/Review)
+note right of Orchestrator
+合同/条款/违约/赔偿等风险词
+优先作为 Review 信号；
+真实 API/接口/部署等技术词才触发 Technical。
+end note
+
+Orchestrator -> Agent : execute(Request)
+activate Agent
+
+' ── ReAct 循环开始 ──
+loop ReAct Loop (max 5 iterations)
+
+    Agent -> Agent : 构建 messages\n(系统提示 + 历史 + 工具结果)
+    Agent -> LLM : chat(messages, tools)
+    activate LLM
+    LLM --> Agent : LLMResponse(content, tool_calls, usage)
+    deactivate LLM
+
+    alt LLM 返回 tool_calls
+        Agent -> Agent : partition_tool_calls()\n(按并发安全分批)
+
+        loop 每批工具调用
+            par 并发安全工具 (纯读)
+                Agent -> ToolMgr : call("doc_search", params, ctx)
+                activate ToolMgr
+                ToolMgr -> ToolMgr : 1. 查询改写 (expand_query)
+                ToolMgr -> ToolMgr : 2. 熔断检查 (CircuitBreaker)
+                ToolMgr -> KB : search(query, top_k)
+                KB --> ToolMgr : chunks[]
+                ToolMgr -> ToolMgr : 3. 结果重排 (rerank)
+                ToolMgr -> ToolMgr : 4. 缓存写入
+                ToolMgr --> Agent : ToolResult(success, data)
+                deactivate ToolMgr
+            end
+            Agent -> Agent : 格式化 Observation\n→ 追加到 messages
+        end
+    else LLM 返回 final_text (无 tool_calls)
+        Agent -> Agent : 判断 finish_reason
+        note right: "stop" → 退出循环
+    end
+end
+' ── ReAct 循环结束 ──
+
+Agent --> Orchestrator : AgentResponse(answer, traces, confidence)
+deactivate Agent
+
+' ── Critic 审查（可选） ──
+opt Critic 启用且未跳过
+    Orchestrator -> Critic : review(question, answer, evidence)
+    activate Critic
+    Critic -> LLM : 质量审查请求
+    LLM --> Critic : 评分 + 问题列表
+    Critic --> Orchestrator : CriticResult(passed, issues)
+    deactivate Critic
+
+    alt 审查未通过 (passed=False)
+        Orchestrator -> Agent : 修订请求\n(附带 issues 列表)
+        activate Agent
+        Agent -> LLM : chat(修订指令)
+        LLM --> Agent : 修订后回答
+        Agent --> Orchestrator : AgentResponse(修订后)
+        deactivate Agent
+    end
+end
+
+Orchestrator --> Gateway : OrchestratorResult(response)
+deactivate Orchestrator
+
+Gateway --> FastAPI : ChannelReply
+deactivate Gateway
+
+FastAPI --> User : StreamingResponse\n或 JSON Response
+deactivate FastAPI
+
+@enduml

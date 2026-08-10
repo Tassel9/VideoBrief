@@ -1,0 +1,7 @@
+{
+  "schema_version": "videobrief-memory-lifecycle-lock-v1",
+  "dataset": "evaluation/memory_eval_v1/lifecycle_cases.json",
+  "sha256": "deae057cf6a955b1e86e45477a32e55a44b5016e0b3a91128dd7ef9a9a9e2a0a",
+  "case_count": 10,
+  "scorer_version": "memory-lifecycle-scorer-v1"
+}

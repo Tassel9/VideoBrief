@@ -1,0 +1,15 @@
+{
+  "case_count": 120,
+  "category_counts": {
+    "agent_memory": 30,
+    "document_coreference": 30,
+    "temporal_update": 30,
+    "version_conflict": 30
+  },
+  "dataset_path": "evaluation/evo_dev_120.jsonl",
+  "dataset_sha256": "7be910d247b749602373b695964b079ce537a3a7008a486cf9660e356631f768",
+  "generator": "scripts/build_evo_dev_dataset.py",
+  "purpose": "development_only_parameter_selection",
+  "release_score_eligible": false,
+  "schema_version": "docflow-evo-dev-v1"
+}

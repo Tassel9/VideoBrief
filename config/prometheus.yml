@@ -1,0 +1,26 @@
+# Prometheus 配置文件 — DocFlow 智能文档处理系统
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'docflow'
+    environment: 'production'
+
+rule_files:
+  - "alerts/*.yml"
+
+scrape_configs:
+  # DocFlow 主应用指标
+  - job_name: 'docflow-app'
+    static_configs:
+      - targets: ['docflow:8000']
+        labels:
+          service: 'docflow'
+    scrape_interval: 10s
+    metrics_path: '/metrics'
+
+  # Prometheus 自监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

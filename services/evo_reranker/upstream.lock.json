@@ -1,0 +1,16 @@
+{
+  "schema_version": "evo-upstream-lock-v1",
+  "upstream": {
+    "repository": "https://github.com/MiG-NJU/EvoEmbedding",
+    "revision": "a040ef1e0023077eb8641175858f070ba9bb86cb",
+    "license": "Apache-2.0"
+  },
+  "models": {
+    "MiG-NJU/EvoEmbedding-4B": "ca0c93477b664acadd895f20755c12a0bd2855bb",
+    "MiG-NJU/EvoEmbedding-0.8B": "d5b6c744808696915b7dc48d1f3b5bf4430418cd"
+  },
+  "tokenizers": {
+    "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "Qwen/Qwen3.5-0.8B": "2fc06364715b967f1860aea9cf38778875588b17"
+  }
+}

@@ -1,0 +1,16 @@
+# 边界用例 — 极短查询
+case_id: eval_044_very_short
+category: edge_cases
+difficulty: easy
+question: "版本号"
+document_ids: []
+expected_answer_keywords:
+  - "版本"
+expected_tools:
+  - "knowledge_search"
+expected_strategy: "direct"
+max_expected_steps: 2
+min_expected_steps: 1
+tags:
+  - "极短查询"
+  - "单关键词"

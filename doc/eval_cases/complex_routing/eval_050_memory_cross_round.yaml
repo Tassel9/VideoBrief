@@ -1,0 +1,20 @@
+# 跨轮记忆 — 上下文延续查询
+case_id: eval_050_memory_cross_round
+category: complex_routing
+difficulty: hard
+question: "你上次提到的那个风险点，现在有更新的评估吗？"
+document_ids: []
+expected_answer_keywords:
+  - "风险"
+  - "评估"
+  - "更新"
+expected_tools:
+  - "agent_memory_search"
+  - "knowledge_search"
+expected_strategy: "boundedReAct"
+max_expected_steps: 4
+min_expected_steps: 2
+tags:
+  - "跨轮记忆"
+  - "上下文延续"
+  - "记忆检索"

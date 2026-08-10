@@ -1,0 +1,17 @@
+{
+  "schema_version": "docflow-evo-real-query-manifest-v1",
+  "status": "blocked_missing_frozen_real_queries",
+  "contains_query_text": false,
+  "expected_case_count": 200,
+  "category_counts": {
+    "document_context": 50,
+    "version_conflict": 50,
+    "temporal_update": 50,
+    "agent_memory": 50
+  },
+  "dataset_path": "",
+  "dataset_sha256": "",
+  "redaction_review_signed_by": [],
+  "frozen_at": "",
+  "notes": "Populate only after real-query redaction, review, hashing, and freeze. Synthetic development cases cannot satisfy this manifest."
+}

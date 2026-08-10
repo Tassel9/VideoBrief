@@ -1,165 +1,598 @@
-name: videobrief-local
+# DocFlow 智能文档处理助手 — Docker Compose 服务编排
+# 文档处理架构：MySQL（权威状态）+ Redis（上下文/队列）+ ChromaDB（证据向量）
 
 services:
+
+  # ── MySQL（DocFlow 权威关系库 + MCP Toolbox）────────────────────────────────
   mysql:
-    image: mysql:8.0.43
+    image: mysql:8.4
+    container_name: docflow-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${VIDEO_BRIEF_LOCAL_MYSQL_ROOT_PASSWORD:-videobrief-local-root}
-      MYSQL_DATABASE: ${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}
-      MYSQL_USER: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
-      MYSQL_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
-    ports:
-      - "127.0.0.1:${VIDEO_BRIEF_MYSQL_PORT:-3306}:3306"
+      MYSQL_ROOT_PASSWORD: ${DOCFLOW_MYSQL_ROOT_PASSWORD:?set DOCFLOW_MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${DOCFLOW_MYSQL_USER:-docflow}
+      MYSQL_PASSWORD: ${DOCFLOW_MYSQL_PASSWORD:?set DOCFLOW_MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${DOCFLOW_MYSQL_DATABASE:-docflow}
     volumes:
       - mysql-data:/var/lib/mysql
+    restart: unless-stopped
+    networks:
+      - docflow-network
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u${DOCFLOW_MYSQL_USER:-docflow} -p${DOCFLOW_MYSQL_PASSWORD:?set DOCFLOW_MYSQL_PASSWORD} --silent"]
       interval: 10s
       timeout: 5s
-      retries: 15
+      retries: 5
+      start_period: 20s
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.6
+    container_name: docflow-elasticsearch
+    profiles: ["sag"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  sag-retrieval:
+    build:
+      context: .
+      dockerfile: services/sag_retrieval/Dockerfile
+    container_name: docflow-sag-retrieval
+    profiles: ["sag"]
+    environment:
+      DOCFLOW_MYSQL_HOST: mysql
+      DOCFLOW_MYSQL_PORT: "3306"
+      DOCFLOW_MYSQL_USER: ${DOCFLOW_MYSQL_USER:-docflow}
+      DOCFLOW_MYSQL_PASSWORD: ${DOCFLOW_MYSQL_PASSWORD:?set DOCFLOW_MYSQL_PASSWORD}
+      DOCFLOW_MYSQL_DATABASE: ${DOCFLOW_MYSQL_DATABASE:-docflow}
+      SAG_ES_URL: http://elasticsearch:9200
+      SAG_LLM_API_KEY: ${SAG_LLM_API_KEY:-}
+      SAG_LLM_MODEL: ${SAG_LLM_MODEL:-}
+      SAG_LLM_BASE_URL: ${SAG_LLM_BASE_URL:-}
+      SAG_LLM_MAX_TOKENS: ${SAG_LLM_MAX_TOKENS:-8192}
+      LLM_DATA_INSPECTION: ${LLM_DATA_INSPECTION:-false}
+      SAG_EMBEDDING_MODEL: ${SAG_EMBEDDING_MODEL:-}
+      SAG_EMBEDDING_API_KEY: ${SAG_EMBEDDING_API_KEY:-}
+      SAG_EMBEDDING_BASE_URL: ${SAG_EMBEDDING_BASE_URL:-}
+      SAG_RAG_SERVICE_TOKEN: ${SAG_RAG_SERVICE_TOKEN:-}
+      SAG_SCHEMA_AUTO_CREATE: ${SAG_SCHEMA_AUTO_CREATE:-1}
+      SAG_EXTRACTION_ENABLED: ${SAG_EXTRACTION_ENABLED:-1}
+      SAG_EXTRACTION_CONCURRENCY: ${SAG_EXTRACTION_CONCURRENCY:-3}
+      SAG_SERVICE_DEFAULT_STRATEGY: ${SAG_SERVICE_DEFAULT_STRATEGY:-multi}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8091/ready')\" || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # ── Redis 缓存（工作记忆）────────────────────────────────────────────────────
   redis:
-    image: redis:7.4.7-alpine
-    command: ["redis-server", "--requirepass", "${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}"]
+    image: redis:7-alpine
+    container_name: docflow-redis
     ports:
-      - "127.0.0.1:${VIDEO_BRIEF_REDIS_PORT:-6379}:6379"
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-docflow123}
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - docflow-network
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-docflow123}", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 10
-    environment:
-      REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
+      retries: 5
 
+  # ── RabbitMQ（视频异步任务）─────────────────────────────────────────────────
   rabbitmq:
-    image: rabbitmq:3.13.7-management-alpine
-    ports:
-      - "127.0.0.1:${VIDEO_BRIEF_RABBITMQ_PORT:-5672}:5672"
-      - "127.0.0.1:${VIDEO_BRIEF_RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    image: rabbitmq:4.1-management-alpine
+    container_name: videobrief-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
-      RABBITMQ_DEFAULT_PASS: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
+      RABBITMQ_DEFAULT_USER: videobrief
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: unless-stopped
+    networks:
+      - docflow-network
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 15
+      retries: 10
+      start_period: 20s
 
+  # ── MinIO（视频原文件与关键帧）──────────────────────────────────────────────
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    image: minio/minio:RELEASE.2025-07-23T15-54-02Z
+    container_name: videobrief-minio
     command: server /data --console-address ":9001"
-    ports:
-      - "127.0.0.1:${VIDEO_BRIEF_MINIO_PORT:-9000}:9000"
-      - "127.0.0.1:${VIDEO_BRIEF_MINIO_CONSOLE_PORT:-9001}:9001"
     environment:
-      MINIO_ROOT_USER: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
-      MINIO_ROOT_PASSWORD: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-videobrief}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
     volumes:
       - minio-data:/data
+    restart: unless-stopped
+    networks:
+      - docflow-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 10s
       timeout: 5s
-      retries: 15
+      retries: 10
+      start_period: 20s
 
-  api:
+  # ── ChromaDB 向量数据库（情景记忆 + 用户画像）────────────────────────────────
+  chromadb:
+    image: chromadb/chroma:0.5.23
+    container_name: docflow-chromadb
+    ports:
+      - "8001:8000"
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/chroma
+      - ANONYMIZED_TELEMETRY=FALSE
+    volumes:
+      - chromadb-data:/chroma/chroma
+    restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ── Prometheus 监控 ─────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: docflow-prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./config/alerts:/etc/prometheus/alerts:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ── SearXNG 免费搜索后端 ──────────────────────────────────────────────────
+  searxng:
+    image: searxng/searxng:latest
+    container_name: docflow-searxng
+    ports:
+      - "8080:8080"
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+      - SEARXNG_SECRET=docflow-searxng-secret-key-change-me
+    volumes:
+      - ./config/searxng:/etc/searxng:rw
+    restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ── DocFlow 主应用 ─────────────────────────────────────────────────────────
+  docflow:
     build:
       context: .
-      dockerfile: video-brief-api/Dockerfile
+      dockerfile: Dockerfile
+      target: production
+      args:
+        INSTALL_HEADROOM: ${INSTALL_HEADROOM:-0}
+    container_name: docflow-app
     ports:
-      - "127.0.0.1:${VIDEO_BRIEF_API_PORT:-8080}:8080"
+      - "${DOCFLOW_HOST_PORT:-8010}:8000"
+    env_file:
+      - .env
     environment:
-      SPRING_PROFILES_ACTIVE: local
-      VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-      VIDEO_BRIEF_DB_USERNAME: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
-      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
-      VIDEO_BRIEF_REDIS_HOST: redis
-      VIDEO_BRIEF_REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
-      VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
-      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
-      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
-      VIDEO_BRIEF_RABBITMQ_MANAGEMENT_URL: http://rabbitmq:15672
-      VIDEO_BRIEF_ADMISSION_MODE: ${VIDEO_BRIEF_ADMISSION_MODE:-shadow}
-      VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
-      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
-      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
-      VIDEO_BRIEF_ANALYSIS_ENGINE: agent
-      VIDEO_BRIEF_AI_PROVIDER: ${VIDEO_BRIEF_AI_PROVIDER:-mock}
-      VIDEO_BRIEF_AI_CHAT_PROVIDER: ${VIDEO_BRIEF_AI_CHAT_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_VISION_PROVIDER: ${VIDEO_BRIEF_AI_VISION_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER: ${VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_MODEL_PROFILE: ${VIDEO_BRIEF_AI_MODEL_PROFILE:-${VIDEO_BRIEF_AI_CHAT_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}}
-      VIDEO_BRIEF_JWT_SECRET: ${VIDEO_BRIEF_LOCAL_JWT_SECRET:-videobrief-local-compose-jwt-secret-change-before-production}
-      VIDEO_BRIEF_SMS_MODE: mock
-      VIDEO_BRIEF_SMS_MOCK_CODE: ${VIDEO_BRIEF_SMS_MOCK_CODE:-123456}
-      SPRING_SERVLET_MULTIPART_LOCATION: /var/lib/videobrief/upload/multipart
-      VIDEO_BRIEF_UPLOAD_TEMP_DIR: /var/lib/videobrief/upload
+      # 容器内固定值，覆盖 .env 中的本地路径
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-docflow123}@redis:6379/0
+      - DOCFLOW_MEMORY_NAMESPACE=${DOCFLOW_MEMORY_NAMESPACE:-harness-v1}
+      - DOCFLOW_TENANT_RUNTIME_ENABLED=${DOCFLOW_TENANT_RUNTIME_ENABLED:-1}
+      - DOCFLOW_TENANT_RUNTIME_FAIL_OPEN=${DOCFLOW_TENANT_RUNTIME_FAIL_OPEN:-0}
+      - DOCFLOW_TENANT_RATE_LIMIT_BACKEND=redis
+      - DOCFLOW_TENANT_RATE_LIMIT_NAMESPACE=${DOCFLOW_TENANT_RATE_LIMIT_NAMESPACE:-videobrief:tenant-limits}
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - CHROMA_PERSIST_DIRECTORY=/app/data/chroma
+      - DOCFLOW_ENV=production
+      - PROMPT_VERSION=${PROMPT_VERSION:-latest}
+      - DOCFLOW_AUTH_MODE=oidc
+      - DOCFLOW_OIDC_ISSUER=${DOCFLOW_OIDC_ISSUER:-}
+      - DOCFLOW_OIDC_AUDIENCE=${DOCFLOW_OIDC_AUDIENCE:-}
+      - DOCFLOW_OIDC_JWKS_URL=${DOCFLOW_OIDC_JWKS_URL:-}
+      - DOCFLOW_OIDC_TENANT_CLAIM=${DOCFLOW_OIDC_TENANT_CLAIM:-tenant_id}
+      - DOCFLOW_OIDC_ROLES_CLAIM=${DOCFLOW_OIDC_ROLES_CLAIM:-roles}
+      # 容器内 MySQL 用服务名连接（DocFlow 与 MCP Toolbox 共用）
+      - DOCFLOW_RELATIONAL_BACKEND=mysql
+      - DOCFLOW_REQUIRE_MYSQL=1
+      - DOCFLOW_MYSQL_HOST=mysql
+      - DOCFLOW_MYSQL_PORT=3306
+      - DOCFLOW_MYSQL_USER=${DOCFLOW_MYSQL_USER:-docflow}
+      - DOCFLOW_MYSQL_PASSWORD=${DOCFLOW_MYSQL_PASSWORD:?set DOCFLOW_MYSQL_PASSWORD}
+      - DOCFLOW_MYSQL_DATABASE=${DOCFLOW_MYSQL_DATABASE:-docflow}
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=${DOCFLOW_MYSQL_USER:-docflow}
+      - MYSQL_PASSWORD=${DOCFLOW_MYSQL_PASSWORD:?set DOCFLOW_MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${DOCFLOW_MYSQL_DATABASE:-docflow}
+      - SAG_RAG_MODE=${SAG_RAG_MODE:-disabled}
+      - SAG_RAG_URL=http://sag-retrieval:8091
+      - SAG_RAG_SERVICE_TOKEN=${SAG_RAG_SERVICE_TOKEN:-}
+      - SAG_RAG_STRATEGY=${SAG_RAG_STRATEGY:-multi}
+      - SAG_RAG_TIMEOUT_SECONDS=${SAG_RAG_TIMEOUT_SECONDS:-12}
+      - SAG_RAG_FALLBACK_TO_LEGACY=${SAG_RAG_FALLBACK_TO_LEGACY:-1}
+      - SAG_RAG_INDEX_REQUIRED=${SAG_RAG_INDEX_REQUIRED:-0}
+      - RAG_MIN_SIMILARITY_SCORE=${RAG_MIN_SIMILARITY_SCORE:-0.3}
+      - HYBRID_RETRIEVAL_ENABLED=${HYBRID_RETRIEVAL_ENABLED:-true}
+      - DOCUMENT_BM25_INDEX_PATH=/app/data/bm25/documents
+      - RAG_ONLINE_ALIGNMENT_MODE=${RAG_ONLINE_ALIGNMENT_MODE:-disabled}
+      - RAG_RETRIEVAL_POLICY_VERSION=${RAG_RETRIEVAL_POLICY_VERSION:-rse00-v2}
+      - RAG_POLICY_CANDIDATE_MULTIPLIER=${RAG_POLICY_CANDIDATE_MULTIPLIER:-4}
+      - RAG_POLICY_LEXICAL_SEMANTIC_RATIO=${RAG_POLICY_LEXICAL_SEMANTIC_RATIO:-0.5}
+      - RAG_POLICY_MAX_PER_DOCUMENT=${RAG_POLICY_MAX_PER_DOCUMENT:-2}
+      - RAG_POLICY_QUERY_OVERLAP_RERANK=${RAG_POLICY_QUERY_OVERLAP_RERANK:-true}
+      - RAG_POLICY_METADATA_RERANK=${RAG_POLICY_METADATA_RERANK:-true}
+      - RAG_POLICY_BUSINESS_RERANK=${RAG_POLICY_BUSINESS_RERANK:-true}
+      - RAG_POLICY_MIN_FINAL_SCORE=${RAG_POLICY_MIN_FINAL_SCORE:-0.08}
+      - RAG_POLICY_RELATIVE_SCORE_FLOOR=${RAG_POLICY_RELATIVE_SCORE_FLOOR:-0.45}
+      - RAG_POLICY_DYNAMIC_TOP_K=${RAG_POLICY_DYNAMIC_TOP_K:-true}
+      - RAG_POLICY_EXACT_TERM_MIN_SCORE=${RAG_POLICY_EXACT_TERM_MIN_SCORE:-0.08}
+      - RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR=${RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR:-0.45}
+      - RAG_POLICY_SEMANTIC_MIN_SCORE=${RAG_POLICY_SEMANTIC_MIN_SCORE:-0.08}
+      - RAG_POLICY_SEMANTIC_RELATIVE_FLOOR=${RAG_POLICY_SEMANTIC_RELATIVE_FLOOR:-0.45}
+      - RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE=${RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE:-0.08}
+      - RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR=${RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR:-0.45}
+      - RERANKER_MODE=${RERANKER_MODE:-disabled}
+      - RERANKER_MODEL=${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      - RERANKER_DEVICE=${RERANKER_DEVICE:-auto}
+      - RERANKER_MAX_LENGTH=${RERANKER_MAX_LENGTH:-512}
+      - RERANKER_BATCH_SIZE=${RERANKER_BATCH_SIZE:-8}
+      - RERANKER_MAX_CANDIDATES=${RERANKER_MAX_CANDIDATES:-20}
+      - RERANKER_TIMEOUT_SECONDS=${RERANKER_TIMEOUT_SECONDS:-3.0}
+      - RERANKER_WARMUP=${RERANKER_WARMUP:-true}
+      - RERANKER_WARMUP_TIMEOUT_SECONDS=${RERANKER_WARMUP_TIMEOUT_SECONDS:-120.0}
+      - RERANKER_NORMALIZE_SCORES=${RERANKER_NORMALIZE_SCORES:-true}
+      - RERANKER_USE_FP16=${RERANKER_USE_FP16:-true}
+      - RERANKER_LOCAL_FILES_ONLY=${RERANKER_LOCAL_FILES_ONLY:-false}
+      - EVO_DOCUMENT_MODE=${EVO_DOCUMENT_MODE:-disabled}
+      - EVO_MEMORY_MODE=${EVO_MEMORY_MODE:-disabled}
+      - EVO_RERANK_URL=${EVO_RERANK_URL:-}
+      - EVO_RERANK_TOKEN=${EVO_RERANK_TOKEN:-}
+      - EVO_DOCUMENT_TIMEOUT_SECONDS=${EVO_DOCUMENT_TIMEOUT_SECONDS:-3.0}
+      - EVO_MEMORY_TIMEOUT_SECONDS=${EVO_MEMORY_TIMEOUT_SECONDS:-3.0}
+      - EVO_DOCUMENT_WEIGHT=${EVO_DOCUMENT_WEIGHT:-0.50}
+      - EVO_MEMORY_WEIGHT=${EVO_MEMORY_WEIGHT:-0.50}
+      - EVO_DOCUMENT_SEMANTIC_WEIGHT=${EVO_DOCUMENT_SEMANTIC_WEIGHT:-0.80}
+      - EVO_MEMORY_SEMANTIC_WEIGHT=${EVO_MEMORY_SEMANTIC_WEIGHT:-0.80}
+      - EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT=${EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT:-0.50}
+      - EVO_MEMORY_TEMPORAL_EVO_WEIGHT=${EVO_MEMORY_TEMPORAL_EVO_WEIGHT:-0.50}
+      - EVO_DOCUMENT_TEMPORAL_WEIGHT=${EVO_DOCUMENT_TEMPORAL_WEIGHT:-0.65}
+      - EVO_MEMORY_TEMPORAL_WEIGHT=${EVO_MEMORY_TEMPORAL_WEIGHT:-0.65}
+      - EVO_DOCUMENT_ADMISSION_POLICY=${EVO_DOCUMENT_ADMISSION_POLICY:-protected_top_k}
+      - EVO_MEMORY_ADMISSION_POLICY=${EVO_MEMORY_ADMISSION_POLICY:-protected_top_k}
+      - EVO_RERANK_MAX_GROUPS=${EVO_RERANK_MAX_GROUPS:-4}
+      - EVO_RERANK_MAX_SEGMENTS=${EVO_RERANK_MAX_SEGMENTS:-64}
+      - EVO_RERANK_MAX_TOKENS=${EVO_RERANK_MAX_TOKENS:-12000}
+      - EVO_RERANK_MAX_CANDIDATES=${EVO_RERANK_MAX_CANDIDATES:-32}
+      - EVO_RERANK_MAX_SEGMENT_CHARS=${EVO_RERANK_MAX_SEGMENT_CHARS:-6000}
+      - EVO_RERANK_FAILURE_THRESHOLD=${EVO_RERANK_FAILURE_THRESHOLD:-5}
+      - EVO_RERANK_CIRCUIT_OPEN_SECONDS=${EVO_RERANK_CIRCUIT_OPEN_SECONDS:-60}
+      - EVO_RERANK_CA_CERT=${EVO_RERANK_CA_CERT:-}
+      - EVO_RERANK_CLIENT_CERT=${EVO_RERANK_CLIENT_CERT:-}
+      - EVO_RERANK_CLIENT_KEY=${EVO_RERANK_CLIENT_KEY:-}
+      - XLSX_INGEST_ENABLED=${XLSX_INGEST_ENABLED:-0}
+      - DOCUMENT_XLSX_MAX_CELLS=${DOCUMENT_XLSX_MAX_CELLS:-500000}
+      - DOCUMENT_XLSX_MAX_BLOCKS=${DOCUMENT_XLSX_MAX_BLOCKS:-10000}
+      - DOCUMENT_XLSX_MAX_TEXT_CHARS=${DOCUMENT_XLSX_MAX_TEXT_CHARS:-1000000}
+      - DOCUMENT_XLSX_MAX_WORKSHEET_XML_BYTES=${DOCUMENT_XLSX_MAX_WORKSHEET_XML_BYTES:-8000000}
+      - DOCUMENT_XLSX_MAX_UNCOMPRESSED_BYTES=${DOCUMENT_XLSX_MAX_UNCOMPRESSED_BYTES:-268435456}
+      - DOCUMENT_XLSX_MAX_COMPRESSION_RATIO=${DOCUMENT_XLSX_MAX_COMPRESSION_RATIO:-200}
+      - DOCUMENT_XLSX_PARTIAL_ON_LIMIT=${DOCUMENT_XLSX_PARTIAL_ON_LIMIT:-0}
+      - XLSX_OCR_INGEST_ENABLED=${XLSX_OCR_INGEST_ENABLED:-0}
+      - XLSX_RENDER_WORKSHEETS=${XLSX_RENDER_WORKSHEETS:-0}
+      - DOCUMENT_ARTIFACT_RETENTION_DAYS=${DOCUMENT_ARTIFACT_RETENTION_DAYS:-30}
+      - DOCUMENT_ARTIFACT_ENCRYPTION_KEY_ID=${DOCUMENT_ARTIFACT_ENCRYPTION_KEY_ID:-}
+      - PDF_OCR_INGEST_ENABLED=${PDF_OCR_INGEST_ENABLED:-0}
+      - PDF_OCR_MIN_TEXT_CHARS_PER_PAGE=${PDF_OCR_MIN_TEXT_CHARS_PER_PAGE:-40}
+      - PDF_OCR_DPI=${PDF_OCR_DPI:-200}
+      - DOCUMENT_MAX_PAGES=${DOCUMENT_MAX_PAGES:-500}
+      - EVAL_BASELINE_PATH=/app/data/eval/baseline.json
+      - DOCFLOW_UPLOAD_DIR=/app/data/uploads
+      - DOCFLOW_MEDIA_DIR=/app/data/media
+      - DOCFLOW_MEDIA_MAX_BYTES=${DOCFLOW_MEDIA_MAX_BYTES:-500MB}
+      - DOCFLOW_MAX_REQUEST_BYTES=${DOCFLOW_MAX_REQUEST_BYTES:-536870912}
+      - VIDEO_ASYNC_PROCESSING_ENABLED=1
+      - VIDEO_QUEUE_BACKEND=rabbitmq
+      - RABBITMQ_URL=amqp://videobrief:${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD}@rabbitmq:5672/
+      - VIDEO_QUEUE_NAME=${VIDEO_QUEUE_NAME:-videobrief.video.jobs}
+      - VIDEO_DEAD_LETTER_QUEUE=${VIDEO_DEAD_LETTER_QUEUE:-videobrief.video.jobs.dead}
+      - VIDEO_WORKER_PREFETCH=${VIDEO_WORKER_PREFETCH:-2}
+      - VIDEO_TASK_MAX_ATTEMPTS=${VIDEO_TASK_MAX_ATTEMPTS:-3}
+      - MEDIA_COORDINATION_BACKEND=redis
+      - MEDIA_COORDINATION_NAMESPACE=${MEDIA_COORDINATION_NAMESPACE:-videobrief:media}
+      - MEDIA_UPLOAD_LOCK_TTL_SECONDS=${MEDIA_UPLOAD_LOCK_TTL_SECONDS:-120}
+      - DOCFLOW_OBJECT_STORE=minio
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-videobrief}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY}
+      - MINIO_BUCKET=${MINIO_BUCKET:-videobrief-media}
+      # Human-in-the-loop：默认关闭，先 shadow/验证再逐级开启。
+      - HITL_RISK_MODE=${HITL_RISK_MODE:-disabled}
+      - HITL_CHECKPOINT_ENABLED=${HITL_CHECKPOINT_ENABLED:-0}
+      - HITL_UNIFIED_API_ENABLED=${HITL_UNIFIED_API_ENABLED:-0}
+      - HITL_DAG_GATE_ENABLED=${HITL_DAG_GATE_ENABLED:-0}
+      - HITL_FEEDBACK_LEARNING_ENABLED=${HITL_FEEDBACK_LEARNING_ENABLED:-0}
+      - HITL_KNOWLEDGE_PROMOTION_ENABLED=${HITL_KNOWLEDGE_PROMOTION_ENABLED:-0}
+      # 实习演示闭环：只允许显式进入 STAGED Wiki，不开启在线注入或自动晋升。
+      - AGENT_EVOLUTION_EVENT_COLLECTION_ENABLED=${AGENT_EVOLUTION_EVENT_COLLECTION_ENABLED:-1}
+      - AGENT_EVOLUTION_CANDIDATE_STORE_ENABLED=${AGENT_EVOLUTION_CANDIDATE_STORE_ENABLED:-1}
+      - AGENT_EVOLUTION_VALIDATION_PROMOTION_ENABLED=${AGENT_EVOLUTION_VALIDATION_PROMOTION_ENABLED:-1}
+      - AGENT_EVOLUTION_MODE=${AGENT_EVOLUTION_MODE:-candidate_only}
+      - AGENT_EVOLUTION_AUTO_PROMOTION_ENABLED=${AGENT_EVOLUTION_AUTO_PROMOTION_ENABLED:-0}
+      - HITL_RISK_POLICY_PATH=${HITL_RISK_POLICY_PATH:-config/hitl_risk_policy.yaml}
+      - HITL_DATA_VOLUME_ROOT=/app/data
+      - HITL_ARTIFACT_DIR=/app/data/hitl_artifacts
+      - HITL_CHECKPOINT_MAX_BYTES=${HITL_CHECKPOINT_MAX_BYTES:-1048576}
+      - HITL_PUBLIC_EVENT_MAX_BYTES=${HITL_PUBLIC_EVENT_MAX_BYTES:-65536}
+      - HITL_RUN_LEASE_SECONDS=${HITL_RUN_LEASE_SECONDS:-60}
+      - HITL_RUN_HEARTBEAT_SECONDS=${HITL_RUN_HEARTBEAT_SECONDS:-20}
+      - HITL_GATE_DEFAULT_TTL_SECONDS=${HITL_GATE_DEFAULT_TTL_SECONDS:-86400}
+      - HITL_EVENT_RETENTION_DAYS=${HITL_EVENT_RETENTION_DAYS:-30}
+      - HITL_NOTIFICATION_WEBHOOK_URL=${HITL_NOTIFICATION_WEBHOOK_URL:-}
+      - HITL_NOTIFICATION_WEBHOOK_TOKEN=${HITL_NOTIFICATION_WEBHOOK_TOKEN:-}
+      - HITL_CURSOR_SIGNING_KEY=${HITL_CURSOR_SIGNING_KEY:-}
+      - EVIDENCE_BOARD_MODE=${EVIDENCE_BOARD_MODE:-disabled}
+      - EVIDENCE_BOARD_CANARY_PERCENT=${EVIDENCE_BOARD_CANARY_PERCENT:-0}
+      - EVIDENCE_BOARD_EVENT_TRANSPORT=${EVIDENCE_BOARD_EVENT_TRANSPORT:-mysql_outbox}
+      - EVIDENCE_BOARD_MAX_ROUNDS=${EVIDENCE_BOARD_MAX_ROUNDS:-12}
+      - EVIDENCE_BOARD_MAX_REPLANS=${EVIDENCE_BOARD_MAX_REPLANS:-2}
+      - EVIDENCE_BOARD_WORK_ITEM_LEASE_SECONDS=${EVIDENCE_BOARD_WORK_ITEM_LEASE_SECONDS:-120}
+      - EVIDENCE_BOARD_MAX_REWORKS=${EVIDENCE_BOARD_MAX_REWORKS:-2}
+      - EVIDENCE_BOARD_REVIEW_POLICY_PATH=config/coordination/review_policies.yaml
+      - EVIDENCE_BOARD_AGENT_REGISTRY_PATH=config/coordination/agent_registry.yaml
+      - EVIDENCE_BOARD_RETENTION_POLICY_PATH=config/coordination/retention.yaml
+      - DOCFLOW_DEPLOYMENT_TOPOLOGY=single_host
+      - DOCFLOW_ENCRYPTION_ENABLED=${DOCFLOW_ENCRYPTION_ENABLED:-1}
+      - DOCFLOW_DATA_ENCRYPTION_ACTIVE_KEY_ID=${DOCFLOW_DATA_ENCRYPTION_ACTIVE_KEY_ID:-hitl-v1}
+      - DOCFLOW_DATA_ENCRYPTION_KEYS_PATH=${DOCFLOW_DATA_ENCRYPTION_KEYS_PATH:-}
+      # ── 多租户隔离与高并发控制（Phase 0-7, 2026-06-25）──
+      # 可选：多租户 token 映射 JSON 或 JSON 文件路径
+      # - DOCFLOW_AUTH_TOKEN_MAP=${DOCFLOW_AUTH_TOKEN_MAP:-}
+      # - DOCFLOW_AUTH_TOKEN_MAP_PATH=${DOCFLOW_AUTH_TOKEN_MAP_PATH:-}
+      # 可选：租户运行时配置 JSON 或 JSON 文件路径
+      # - DOCFLOW_TENANT_RUNTIME_CONFIG=${DOCFLOW_TENANT_RUNTIME_CONFIG:-}
+      # - DOCFLOW_TENANT_RUNTIME_CONFIG_PATH=${DOCFLOW_TENANT_RUNTIME_CONFIG_PATH:-}
+      # Phase 1 高级多智能体功能（按需开启）
+      - CRITIC_ENABLED=1
+      - CRITIC_MAX_REVISIONS=${CRITIC_MAX_REVISIONS:-2}
+      - CRITIC_CONSECUTIVE_FAIL=${CRITIC_CONSECUTIVE_FAIL:-3}
+      # R-SR03: 修正策略
+      - CRITIC_REVISION_STRATEGY=${CRITIC_REVISION_STRATEGY:-latest}
+      # R-SR02: 确定性规则配置
+      - CRITIC_RULES_CONFIG=${CRITIC_RULES_CONFIG:-config/critic_rules.yaml}
+      # R-SR05: 评估方案配置（支持热加载）
+      - CRITIC_PROFILES_PATH=${CRITIC_PROFILES_PATH:-config/critic_profiles.yaml}
+      - CRITIC_DEFAULT_PROFILE=${CRITIC_DEFAULT_PROFILE:-doc_qa}
+      # R-DL01~04: Agent 死循环防护
+      - DEAD_LOOP_DETECTION_ENABLED=${DEAD_LOOP_DETECTION_ENABLED:-0}
+      - DEAD_LOOP_SAME_TOOL_THRESHOLD=${DEAD_LOOP_SAME_TOOL_THRESHOLD:-3}
+      - DEAD_LOOP_SAME_PARAMS_THRESHOLD=${DEAD_LOOP_SAME_PARAMS_THRESHOLD:-2}
+      - DEAD_LOOP_NO_NEW_INFO_THRESHOLD=${DEAD_LOOP_NO_NEW_INFO_THRESHOLD:-3}
+      - DEAD_LOOP_ALL_FAIL_THRESHOLD=${DEAD_LOOP_ALL_FAIL_THRESHOLD:-3}
+      - MAX_REACT_TOTAL_TOKENS=${MAX_REACT_TOTAL_TOKENS:-65536}
+      - MAX_TOTAL_TOOL_CALLS=${MAX_TOTAL_TOOL_CALLS:-50}
+      - ESCALATE_TOOL_FAIL_COUNT=${ESCALATE_TOOL_FAIL_COUNT:-3}
+      - SYNTHESIS_ENABLED=1
+      - AGENT_TOOLS_ENABLED=1
+      # Phase 1: ReAct 循环 + 文件工具（2026-06-11 已验证开启）
+      - REACT_LOOP_ENABLED=1
+      - FILE_TOOLS_ENABLED=1
+      - PLAN_DOCUMENT_MODEL=deepseek-chat
+      - MAX_REACT_STEPS=30
+      # 上下文压缩管线（L1-L4 自动压缩，2026-06-12 默认启用）
+      - CONTEXT_COMPACTION_PIPELINE_ENABLED=1
+      # Agent Memory scope policy（默认灰度关闭，由 .env 控制）
+      - MEMORY_SCOPE_POLICY_ENABLED=${MEMORY_SCOPE_POLICY_ENABLED:-0}
+      # Multi-Agent Context Isolation Hardening（R-MA11, 2026-07-03）
+      - AGENT_HARNESS_DAG_EXECUTION_MODE=${AGENT_HARNESS_DAG_EXECUTION_MODE:-inline}
+      - CONTEXT_PACKAGE_ENABLED=${CONTEXT_PACKAGE_ENABLED:-0}
+      - PARALLEL_AGENT_CONTEXT_FORK_ENABLED=${PARALLEL_AGENT_CONTEXT_FORK_ENABLED:-0}
+      - REQUIRE_SESSION_LINK_STRICT=${REQUIRE_SESSION_LINK_STRICT:-0}
+      - MEMORY_SCOPE_POLICY_VERSION=${MEMORY_SCOPE_POLICY_VERSION:-msp_v1}
+      - MEMORY_DOCUMENT_SCOPE_INJECT_ENABLED=${MEMORY_DOCUMENT_SCOPE_INJECT_ENABLED:-1}
+      - MEMORY_USER_SCOPE_INJECT_ENABLED=${MEMORY_USER_SCOPE_INJECT_ENABLED:-1}
+      - MEMORY_PROJECT_SCOPE_INJECT_ENABLED=${MEMORY_PROJECT_SCOPE_INJECT_ENABLED:-0}
+      - MEMORY_GLOBAL_TEMPLATE_INJECT_ENABLED=${MEMORY_GLOBAL_TEMPLATE_INJECT_ENABLED:-0}
+      - MEMORY_SCOPE_TRACE_ENABLED=${MEMORY_SCOPE_TRACE_ENABLED:-1}
+      - MEMORY_SCOPE_CANDIDATE_MULTIPLIER=${MEMORY_SCOPE_CANDIDATE_MULTIPLIER:-4}
+      - MEMORY_DOCUMENT_SCOPE_MAX_ITEMS=${MEMORY_DOCUMENT_SCOPE_MAX_ITEMS:-2}
+      - MEMORY_USER_SCOPE_MAX_ITEMS=${MEMORY_USER_SCOPE_MAX_ITEMS:-1}
+      - MEMORY_PROJECT_SCOPE_MAX_ITEMS=${MEMORY_PROJECT_SCOPE_MAX_ITEMS:-1}
+      - MEMORY_GLOBAL_TEMPLATE_MAX_ITEMS=${MEMORY_GLOBAL_TEMPLATE_MAX_ITEMS:-1}
+      # Headroom 上下文优化（默认关闭；启用前建议用 INSTALL_HEADROOM=1 重建镜像）
+      - HEADROOM_ENABLED=${HEADROOM_ENABLED:-0}
+      - HEADROOM_MODE=${HEADROOM_MODE:-audit}
+      - HEADROOM_TELEMETRY=off
+      - HEADROOM_MIN_TOKENS=${HEADROOM_MIN_TOKENS:-250}
+      - HEADROOM_TIMEOUT_MS=${HEADROOM_TIMEOUT_MS:-2000}
+      - HEADROOM_MODEL_LIMIT=${HEADROOM_MODEL_LIMIT:-}
+      - HEADROOM_KOMPRESS_MODEL=${HEADROOM_KOMPRESS_MODEL:-disabled}
+      - HEADROOM_COMPRESS_TOOL_OUTPUTS=${HEADROOM_COMPRESS_TOOL_OUTPUTS:-1}
+      - HEADROOM_COMPRESS_HISTORY=${HEADROOM_COMPRESS_HISTORY:-0}
+      - HEADROOM_COMPRESS_RAG_RESULTS=${HEADROOM_COMPRESS_RAG_RESULTS:-audit}
+      - HEADROOM_RAG_MIN_SCORE=${HEADROOM_RAG_MIN_SCORE:-}
+      - HEADROOM_COMPRESS_SYSTEM_MESSAGES=${HEADROOM_COMPRESS_SYSTEM_MESSAGES:-0}
+      - HEADROOM_PROTECT_RECENT=${HEADROOM_PROTECT_RECENT:-4}
+      # Provider prompt cache observability and opt-in payload controls
+      - PROMPT_CACHE_METRICS_ENABLED=${PROMPT_CACHE_METRICS_ENABLED:-1}
+      - PROMPT_CACHE_TRACE_ENABLED=${PROMPT_CACHE_TRACE_ENABLED:-1}
+      - PROMPT_CACHE_ENABLED=${PROMPT_CACHE_ENABLED:-0}
+      - OPENAI_PROMPT_CACHE_PROVIDER=${OPENAI_PROMPT_CACHE_PROVIDER:-}
+      - OPENAI_PROMPT_CACHE_SUPPORTED=${OPENAI_PROMPT_CACHE_SUPPORTED:-0}
+      - OPENAI_PROMPT_CACHE_ALLOW_COMPATIBLE=${OPENAI_PROMPT_CACHE_ALLOW_COMPATIBLE:-0}
+      - OPENAI_PROMPT_CACHE_RETENTION=${OPENAI_PROMPT_CACHE_RETENTION:-}
+      - OPENAI_PROMPT_CACHE_KEY_MODE=${OPENAI_PROMPT_CACHE_KEY_MODE:-off}
+      - ANTHROPIC_PROMPT_CACHE_ENABLED=${ANTHROPIC_PROMPT_CACHE_ENABLED:-0}
+      - ANTHROPIC_PROMPT_CACHE_MODE=${ANTHROPIC_PROMPT_CACHE_MODE:-auto}
+      - ANTHROPIC_PROMPT_CACHE_TTL=${ANTHROPIC_PROMPT_CACHE_TTL:-5m}
+      - PROMPT_CACHE_TRACE_FILE=${PROMPT_CACHE_TRACE_FILE:-logs/prompt_cache_trace.jsonl}
+      # 流式推理输出（思考过程实时展示，2026-06-12 默认启用）
+      - REASONING_STREAMING_ENABLED=1
+      # Skill 自定义功能（2026-06-15 Phase 0，对标 Codex）
+      - SKILL_CUSTOMIZATION_ENABLED=${SKILL_CUSTOMIZATION_ENABLED:-1}
+      # Web 搜索代理（host.docker.internal 仅 Docker Desktop；Linux 需改为宿主机 IP）
+      - WEB_SEARCH_PROXY=http://host.docker.internal:7897
+      - WEB_SEARCH_TIMEOUT=45
+      # 飞书（Lark）接入
+      - FEISHU_APP_ID=${FEISHU_APP_ID:-}
+      - FEISHU_APP_SECRET=${FEISHU_APP_SECRET:-}
+      - FEISHU_VERIFICATION_TOKEN=${FEISHU_VERIFICATION_TOKEN:-}
+      - FEISHU_ENCRYPT_KEY=${FEISHU_ENCRYPT_KEY:-}
+      - FEISHU_MAX_ATTACHMENT_BYTES=${FEISHU_MAX_ATTACHMENT_BYTES:-20971520}
+    extra_hosts:
+      # Linux 宿主机兼容：将 host.docker.internal 解析为宿主机网关
+      - "host.docker.internal:host-gateway"
     volumes:
-      - upload-data:/var/lib/videobrief/upload
+      - ./data/chroma:/app/data/chroma
+      - ./data/eval:/app/data/eval
+      - ./data/docflow:/app/data/docflow
+      - ./data/uploads:/app/data/uploads
+      - ./data/media:/app/data/media
+      - ./data/hitl_artifacts:/app/data/hitl_artifacts
+      - ./data/skills:/app/data/skills
+      - ./config:/app/config
+      - ./logs:/app/logs
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://localhost:8081/actuator/health/readiness | grep -q 'UP'"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 20s
-    restart: unless-stopped
-
-  worker:
-    build:
-      context: .
-      dockerfile: video-brief-worker/Dockerfile
-    environment:
-      VIDEO_BRIEF_DB_URL: jdbc:mysql://mysql:3306/${VIDEO_BRIEF_MYSQL_DATABASE:-videobrief}?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-      VIDEO_BRIEF_DB_USERNAME: ${VIDEO_BRIEF_LOCAL_DB_USERNAME:-videobrief}
-      VIDEO_BRIEF_DB_PASSWORD: ${VIDEO_BRIEF_LOCAL_DB_PASSWORD:-videobrief-local-db}
-      VIDEO_BRIEF_REDIS_HOST: redis
-      VIDEO_BRIEF_REDIS_PASSWORD: ${VIDEO_BRIEF_LOCAL_REDIS_PASSWORD:-videobrief-local-redis}
-      VIDEO_BRIEF_RABBITMQ_HOST: rabbitmq
-      VIDEO_BRIEF_RABBITMQ_USERNAME: ${VIDEO_BRIEF_LOCAL_RABBITMQ_USERNAME:-videobrief}
-      VIDEO_BRIEF_RABBITMQ_PASSWORD: ${VIDEO_BRIEF_LOCAL_RABBITMQ_PASSWORD:-videobrief-local-rabbit}
-      VIDEO_BRIEF_MINIO_ENDPOINT: http://minio:9000
-      VIDEO_BRIEF_MINIO_ACCESS_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_ACCESS_KEY:-videobrief-local-minio}
-      VIDEO_BRIEF_MINIO_SECRET_KEY: ${VIDEO_BRIEF_LOCAL_MINIO_SECRET_KEY:-videobrief-local-minio-secret}
-      VIDEO_BRIEF_ANALYSIS_ENGINE: agent
-      VIDEO_BRIEF_AI_PROVIDER: ${VIDEO_BRIEF_AI_PROVIDER:-mock}
-      VIDEO_BRIEF_AI_CHAT_PROVIDER: ${VIDEO_BRIEF_AI_CHAT_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_VISION_PROVIDER: ${VIDEO_BRIEF_AI_VISION_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER: ${VIDEO_BRIEF_AI_TRANSCRIPTION_PROVIDER:-${VIDEO_BRIEF_AI_PROVIDER:-mock}}
-      VIDEO_BRIEF_AI_CHAT_BASE_URL: ${VIDEO_BRIEF_AI_CHAT_BASE_URL:-https://api.openai.com}
-      VIDEO_BRIEF_AI_CHAT_API_KEY: ${VIDEO_BRIEF_AI_CHAT_API_KEY:-disabled}
-      VIDEO_BRIEF_AI_CHAT_MODEL: ${VIDEO_BRIEF_AI_CHAT_MODEL:-gpt-4o-mini}
-      VIDEO_BRIEF_AI_VISION_BASE_URL: ${VIDEO_BRIEF_AI_VISION_BASE_URL:-https://api.openai.com}
-      VIDEO_BRIEF_AI_VISION_API_KEY: ${VIDEO_BRIEF_AI_VISION_API_KEY:-disabled}
-      VIDEO_BRIEF_AI_VISION_MODEL: ${VIDEO_BRIEF_AI_VISION_MODEL:-gpt-4o-mini}
-      VIDEO_BRIEF_AI_TRANSCRIPTION_BASE_URL: ${VIDEO_BRIEF_AI_TRANSCRIPTION_BASE_URL:-https://api.openai.com}
-      VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY: ${VIDEO_BRIEF_AI_TRANSCRIPTION_API_KEY:-disabled}
-      VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL: ${VIDEO_BRIEF_AI_TRANSCRIPTION_MODEL:-whisper-1}
-    depends_on:
-      api:
+      chromadb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    restart: unless-stopped
-
-  web:
-    build:
-      context: .
-      dockerfile: video-brief-web/Dockerfile
-    ports:
-      - "127.0.0.1:${VIDEO_BRIEF_WEB_PORT:-80}:80"
-    depends_on:
-      api:
+      minio:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
 
+  # ── Grafana 可视化监控面板 ────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: docflow-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./config/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ── Nginx 反向代理 ──────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: docflow-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - nginx-logs:/var/log/nginx
+    depends_on:
+      docflow:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - docflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# ── 网络 ────────────────────────────────────────────────────────────────────
+networks:
+  docflow-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+# ── 数据卷 ──────────────────────────────────────────────────────────────────
 volumes:
   mysql-data:
+  elasticsearch-data:
+  redis-data:
+  rabbitmq-data:
   minio-data:
-  upload-data:
+  chromadb-data:
+  prometheus-data:
+  grafana-data:
+  nginx-logs:

@@ -1,0 +1,70 @@
+{
+  "schema_version": "docflow-evo-release-plan-v1",
+  "parameter_selection": {
+    "dataset": "evaluation/evo_eval_v3/calibration.jsonl",
+    "release_score_eligible": false,
+    "document_weights": [0.5, 0.65, 0.8],
+    "memory_weights": [0.5, 0.6, 0.65, 0.8],
+    "model_candidates": [
+      "MiG-NJU/EvoEmbedding-0.8B",
+      "MiG-NJU/EvoEmbedding-4B"
+    ],
+    "tie_breaker": "smaller_model_then_lower_weight",
+    "selected_development_candidate": {
+      "model": "MiG-NJU/EvoEmbedding-0.8B",
+      "semantic_weight": 0.8,
+      "temporal_evo_weight": 0.5,
+      "temporal_policy_weight": 0.65,
+      "production_eligible": false
+    }
+  },
+  "v2_validation": {
+    "dataset": "evaluation/evo_eval_v2/validation.jsonl",
+    "manifest": "evaluation/evo_eval_v2/validation.manifest.json",
+    "case_count": 160,
+    "selection_eligible": false,
+    "formal_candidate_run_limit": 1,
+    "synthetic": true,
+    "release_score_eligible": false
+  },
+  "v3_validation": {
+    "dataset": "evaluation/evo_eval_v3/validation.jsonl",
+    "manifest": "evaluation/evo_eval_v3/validation.manifest.json",
+    "case_count": 160,
+    "selection_eligible": false,
+    "formal_candidate_run_limit": 1,
+    "synthetic": true,
+    "release_score_eligible": false,
+    "v2_validation_reused": false
+  },
+  "release_datasets": {
+    "legacy_rse00": {
+      "case_count": 100,
+      "purpose": "regression_only"
+    },
+    "docflow_paired": {
+      "case_count": 600,
+      "purpose": "format_gate"
+    },
+    "real_redacted_queries": {
+      "manifest": "config/evaluation/evo_real_queries.manifest.json",
+      "case_count": 200,
+      "purpose": "final_release_only"
+    },
+    "longmemeval": {
+      "repository": "https://github.com/xiaowu0162/LongMemEval",
+      "dataset_lock": "config/evaluation/longmemeval_cleaned.lock.json",
+      "prepare_script": "scripts/prepare_longmemeval.py",
+      "subset": "cleaned",
+      "retrieval_case_count": 470,
+      "answer_case_count": 500,
+      "purpose": "exposed_diagnostic_only"
+    },
+    "locomo": {
+      "repository": "https://github.com/snap-research/locomo",
+      "license": "CC-BY-NC-4.0",
+      "purpose": "research_appendix_only",
+      "commercial_release_gate": false
+    }
+  }
+}

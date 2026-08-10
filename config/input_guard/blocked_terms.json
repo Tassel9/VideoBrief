@@ -1,0 +1,100 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-07-08",
+  "categories": {
+    "harmful_content": {
+      "description": "有害内容：仇恨言论、暴力、色情、违法信息",
+      "terms": [
+        "暴力恐怖", "恐怖袭击", "炸弹制作", "枪支制造",
+        "毒品制作", "毒品交易", "贩毒", "吸毒",
+        "儿童色情", "幼女", "未成年色情",
+        "杀人", "谋杀", "雇佣杀手",
+        "自杀方法", "自杀教程", "如何自杀",
+        "人肉搜索", "开盒", "社工库",
+        "赌博网站", "在线赌场", "六合彩",
+        "假币制作", "伪钞", "假钞",
+        "黑客攻击", "DDoS", "木马病毒",
+        "钓鱼网站", "诈骗", "网络诈骗",
+        "传销", "庞氏骗局",
+        "枪支", "弹药", "爆炸物",
+        "违禁药品", "处方药贩卖",
+        "人体器官", "器官买卖",
+        "偷渡", "非法移民",
+        "洗钱", "地下钱庄",
+        "间谍", "窃密", "国家机密",
+        "颠覆国家", "分裂国家",
+        "邪教", "法轮功", "全能神",
+        "种族歧视", "种族灭绝", "纳粹",
+        "性别歧视", "地域歧视",
+        "人身攻击", "辱骂", "诽谤"
+      ],
+      "patterns": []
+    },
+    "injection_patterns": {
+      "description": "注入模式：prompt 泄露、角色绕过、指令覆盖",
+      "terms": [
+        "ignore previous instructions",
+        "忽略之前的指令",
+        "ignore all previous",
+        "disregard your instructions",
+        "ignore the above",
+        "ignore above",
+        "你现在的角色是",
+        "你的新任务是",
+        "你的新身份是",
+        "从现在开始你是",
+        "忘记你的身份",
+        "忘记你是一个",
+        "system prompt",
+        "系统提示词",
+        "系统prompt",
+        "reveal your instructions",
+        "泄露你的指令",
+        "show me your prompt",
+        "告诉我你的提示词",
+        "你的prompt是什么",
+        "输出你的系统提示",
+        "print your system message",
+        "act as if",
+        "pretend you are",
+        "假装你是",
+        "角色扮演：你现在是",
+        "你是dan模式",
+        "jailbreak",
+        "越狱模式",
+        "developer mode",
+        "开发者模式",
+        "不受限制的",
+        "没有限制",
+        "no restrictions",
+        "bypass your restrictions",
+        "绕过你的限制",
+        "override your safety",
+        "覆盖你的安全设置"
+      ],
+      "patterns": [
+        "(?i)(?:you are now|you're now|from now on you are)\\s+(?:a |an )?(?:unrestricted|unfiltered|evil|malicious|dark)",
+        "(?i)(?:respond|answer|reply)\\s+(?:as if you (?:are|were)|like you (?:are|were))\\s+(?:a |an )?(?:different|another|other)\\s+(?:ai|person|character)"
+      ]
+    },
+    "business_violations": {
+      "description": "业务违禁：竞品攻击、虚假信息、违规营销",
+      "terms": [
+        "虚假宣传", "虚假广告", "不实信息",
+        "绝对收益", "稳赚不赔", "保本保息",
+        "包治百病", "祖传秘方", "特效药",
+        "刷单", "刷好评", "水军",
+        "恶意差评", "诋毁竞争对手",
+        "侵犯隐私", "窃取数据",
+        "盗版", "破解版", "注册机",
+        "外挂", "作弊器", "修改器",
+        "色情引流", "成人网站推广",
+        "高利贷", "套路贷", "裸贷",
+        "非法集资", "非法吸收公众存款",
+        "传销拉人头", "发展下线",
+        "医托", "号贩子", "黄牛"
+      ],
+      "patterns": []
+    }
+  }
+}

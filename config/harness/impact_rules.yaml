@@ -1,0 +1,31 @@
+schema_version: "1.0"
+rules:
+  - id: harness-runtime
+    patterns: ["agents/harness/**", "agents/base.py", "agents/pre_execution_pipeline.py", "mcp/tool_manager.py"]
+    evals: [harness_contract]
+    reason: Agent Harness runtime or lifecycle changed
+  - id: durable-hitl
+    patterns: ["agents/hitl/**", "api/hitl_routes.py"]
+    evals: [durable_hitl]
+    reason: durable HITL contract changed
+  - id: evidence-board
+    patterns: ["agents/coordination/**"]
+    evals: [evidence_coordination]
+    reason: EvidenceBoard strategy changed
+  - id: memory
+    patterns: ["memory/**"]
+    evals: [memory_isolation]
+    reason: memory policy or storage changed
+  - id: rag
+    patterns: ["mcp/document_knowledge_base.py", "mcp/knowledge_base.py", "mcp/sag_retrieval.py", "services/sag_retrieval/**"]
+    evals: [rag_regression]
+    reason: retrieval or index behavior changed
+  - id: security
+    patterns: ["core/security.py", "mcp/action_audit.py", "agents/harness/permission_middleware.py"]
+    evals: [security_fallback]
+    reason: authorization or sensitive execution boundary changed
+  - id: eval-integrity
+    patterns: ["evaluation/harness/**", "config/harness/**", "tests/test_harness_eval.py"]
+    evals: [eval_integrity]
+    reason: evaluation registry, scorer or gate changed
+    integrity_sensitive: true

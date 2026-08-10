@@ -1,0 +1,9 @@
+services:
+  docflow:
+    environment:
+      EVO_RERANK_CA_CERT: /run/secrets/evo/ca.crt
+      EVO_RERANK_CLIENT_CERT: /run/secrets/evo/client.crt
+      EVO_RERANK_CLIENT_KEY: /run/secrets/evo/client.key
+    volumes:
+      - ${EVO_CLIENT_TLS_DIR:?set EVO_CLIENT_TLS_DIR}:/run/secrets/evo:ro
+

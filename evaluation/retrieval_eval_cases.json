@@ -1,0 +1,2884 @@
+{
+  "$description": "DocFlow RAG 检索质量基线评测 case 集合。100 条 case 覆盖明确规则、多条件组合、边界条件、拒答、冲突、过期规则、城市/门店/渠道隔离和模糊改写。",
+  "$usage": "python scripts/run_rag_quant_eval.py --cases evaluation/retrieval_eval_cases.json",
+  "cases": [
+    {
+      "id": "eval-001",
+      "query": "ZD-2024-003 制度的适用范围",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0",
+        "eval_doc_system:1"
+      ],
+      "gold_facts": [
+        "ZD-2024-003 是文档处理质量管理办法",
+        "本办法适用于 DocFlow 系统中所有上传的技术文档、制度文件和合同草案"
+      ],
+      "answer_must_include": [
+        "ZD-2024-003",
+        "适用范围",
+        "技术文档"
+      ],
+      "answer_must_not_include": [
+        "财务报销",
+        "人事考勤"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "制度编号",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-002",
+      "query": "API_KEY_HEADER 怎么使用",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_api:0"
+      ],
+      "gold_facts": [
+        "所有 API 请求需要在 Header 中携带 API_KEY_HEADER 字段",
+        "Authorization 使用 Bearer API key 格式"
+      ],
+      "answer_must_include": [
+        "API_KEY_HEADER",
+        "Header",
+        "Bearer"
+      ],
+      "answer_must_not_include": [
+        "Cookie 登录"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "字段名",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-003",
+      "query": "项目风险有哪些",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        1,
+        2
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:1",
+        "eval_doc_project:2"
+      ],
+      "gold_facts": [
+        "风险 R1 是制度编号在纯向量检索中召回率低",
+        "风险 R2 是中文 all-MiniLM-L6-v2 Embedding 模型对中文语义理解不足",
+        "风险 R3 是当前 chunk 策略无 overlap"
+      ],
+      "answer_must_include": [
+        "风险 R1",
+        "BM25",
+        "chunk_overlap"
+      ],
+      "answer_must_not_include": [
+        "支付失败"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "自然语言",
+        "语义查询"
+      ]
+    },
+    {
+      "id": "eval-004",
+      "query": "文档纠错应该检查哪些方面",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        3
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:3"
+      ],
+      "gold_facts": [
+        "文档纠错需要识别错别字、语病、重复表达、语义不清、格式不一致和口语化表达",
+        "修改建议应保留原文含义"
+      ],
+      "answer_must_include": [
+        "错别字",
+        "语病",
+        "原文含义"
+      ],
+      "answer_must_not_include": [
+        "自动签署合同"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "自然语言",
+        "知识库查询"
+      ]
+    },
+    {
+      "id": "eval-005",
+      "query": "会议纪要中的待办事项怎么抽取",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        4
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:4"
+      ],
+      "gold_facts": [
+        "待办事项抽取应识别动作、负责人、截止时间和依赖条件",
+        "负责人或时间缺失时应标记为未明确"
+      ],
+      "answer_must_include": [
+        "动作",
+        "负责人",
+        "截止时间"
+      ],
+      "answer_must_not_include": [
+        "自动删除待办"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "自然语言",
+        "知识库查询"
+      ]
+    },
+    {
+      "id": "eval-006",
+      "query": "文档摘要有哪些规范要求",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0"
+      ],
+      "gold_facts": [
+        "文档摘要应覆盖核心主题、关键结论、重要数据和后续行动",
+        "摘要不应引入原文没有的信息"
+      ],
+      "answer_must_include": [
+        "核心主题",
+        "关键结论",
+        "后续行动"
+      ],
+      "answer_must_not_include": [
+        "新增原文没有的信息"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "自然语言",
+        "语义查询"
+      ]
+    },
+    {
+      "id": "eval-007",
+      "query": "关键词抽取规范",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:1"
+      ],
+      "gold_facts": [
+        "关键词抽取需要优先识别文档主题词、业务实体、时间节点、责任人、系统名称和风险术语",
+        "关键词结果应保持简洁"
+      ],
+      "answer_must_include": [
+        "主题词",
+        "业务实体",
+        "风险术语"
+      ],
+      "answer_must_not_include": [
+        "输出所有停用词"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "标题",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-008",
+      "query": "文档风险扫描应该关注的常见风险",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        5
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:5"
+      ],
+      "gold_facts": [
+        "常见风险包括责任边界不清、截止时间缺失、验收标准不明确、数据口径不一致和异常处理缺失",
+        "风险结论应给出依据和建议处理方式"
+      ],
+      "answer_must_include": [
+        "责任边界",
+        "验收标准",
+        "异常处理"
+      ],
+      "answer_must_not_include": [
+        "股票交易风险"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "自然语言",
+        "跨文档"
+      ]
+    },
+    {
+      "id": "eval-009",
+      "query": "api_field_name 配置方法",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_api:1"
+      ],
+      "gold_facts": [
+        "api_field_name 是接口字段名称",
+        "api_field_name 用于标识请求参数中的字段名"
+      ],
+      "answer_must_include": [
+        "api_field_name",
+        "接口字段名称"
+      ],
+      "answer_must_not_include": [
+        "数据库表名"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "字段名",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-010",
+      "query": "项目时间表和里程碑",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:0"
+      ],
+      "gold_facts": [
+        "Phase 1 在 2026-Q1 完成 RAG 检索基础闭环",
+        "里程碑 M1 是 2026-03-31 RAG 检索 Recall@3 达到 0.85",
+        "里程碑 M2 是 2026-06-30 多模态端到端演示闭环完成"
+      ],
+      "answer_must_include": [
+        "2026-Q1",
+        "M1",
+        "M2"
+      ],
+      "answer_must_not_include": [
+        "2025-Q4"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "自然语言",
+        "语义查询"
+      ]
+    },
+    {
+      "id": "eval-011",
+      "query": "ZD-2024-003 风险管理具体措施",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        5
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:5"
+      ],
+      "gold_facts": [
+        "制度 ZD-2024-003 要求文档处理结果召回率不低于 80%",
+        "质量要求还包括准确率不低于 90%"
+      ],
+      "answer_must_include": [
+        "ZD-2024-003",
+        "召回率",
+        "准确率"
+      ],
+      "answer_must_not_include": [
+        "召回率不低于 30%"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "制度编号",
+        "精确匹配",
+        "扩展"
+      ]
+    },
+    {
+      "id": "eval-012",
+      "query": "张三负责的工作和截止时间",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:0",
+        "eval_doc_project:1"
+      ],
+      "gold_facts": [
+        "张三是 RAG 检索引擎负责人",
+        "张三负责 BM25 索引和混合检索"
+      ],
+      "answer_must_include": [
+        "张三",
+        "BM25",
+        "混合检索"
+      ],
+      "answer_must_not_include": [
+        "李四负责 BM25"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "人名",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-013",
+      "query": "Q3预算调整会议录音内容",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:0",
+        "eval_doc_project:1"
+      ],
+      "gold_facts": [
+        "Phase 2 引入多模态支持，实现音频 ASR 转写和图片 OCR 抽取",
+        "里程碑 M2 是 2026-06-30 多模态端到端演示闭环完成"
+      ],
+      "answer_must_include": [
+        "音频 ASR",
+        "多模态",
+        "2026-06-30"
+      ],
+      "answer_must_not_include": [
+        "会议预算金额"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "音频转写",
+        "媒体证据"
+      ]
+    },
+    {
+      "id": "eval-014",
+      "query": "扫描件表格审批状态",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        2,
+        3
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:2",
+        "eval_doc_system:3"
+      ],
+      "gold_facts": [
+        "文档问答应优先基于检索到的文档片段回答",
+        "文档纠错需要识别格式不一致"
+      ],
+      "answer_must_include": [
+        "文档片段",
+        "格式不一致"
+      ],
+      "answer_must_not_include": [
+        "审批状态已通过"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "OCR",
+        "图片文字"
+      ]
+    },
+    {
+      "id": "eval-015",
+      "query": "项目A和项目B的风险对比",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        1,
+        2
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:1",
+        "eval_doc_project:2"
+      ],
+      "gold_facts": [
+        "风险 R1 是制度编号在纯向量检索中召回率低",
+        "风险 R2 是中文 Embedding 模型对中文语义理解不足",
+        "风险 R3 是当前 chunk 策略无 overlap"
+      ],
+      "answer_must_include": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "answer_must_not_include": [
+        "项目C"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "跨文档",
+        "对比"
+      ]
+    },
+    {
+      "id": "eval-016",
+      "query": "合同错别字检查和风险条款总结",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        3,
+        4,
+        5
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:3",
+        "eval_doc_system:4",
+        "eval_doc_system:5"
+      ],
+      "gold_facts": [
+        "文档纠错需要识别错别字和语病",
+        "待办事项应转换为可执行描述",
+        "风险结论应给出依据和建议处理方式"
+      ],
+      "answer_must_include": [
+        "错别字",
+        "可执行描述",
+        "依据"
+      ],
+      "answer_must_not_include": [
+        "自动生成合同法律意见"
+      ],
+      "min_recall_at_5": 0.4,
+      "tags": [
+        "多Agent",
+        "审校",
+        "复杂查询"
+      ]
+    },
+    {
+      "id": "eval-017",
+      "query": "DocFlow与LangChain文档处理对比",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0",
+        "eval_doc_system:1"
+      ],
+      "gold_facts": [
+        "文档摘要应覆盖核心主题、关键结论、重要数据和后续行动",
+        "关键词抽取需要优先识别业务实体和风险术语"
+      ],
+      "answer_must_include": [
+        "文档摘要",
+        "关键词抽取"
+      ],
+      "answer_must_not_include": [
+        "LangChain 官方结论"
+      ],
+      "min_recall_at_5": 0.4,
+      "tags": [
+        "联网搜索",
+        "外部对比"
+      ]
+    },
+    {
+      "id": "eval-018",
+      "query": "2024年第三季度",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_project"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:0"
+      ],
+      "gold_facts": [
+        "Phase 3 在 2026-Q3 进行 Agentic RAG 增强",
+        "2026 年第三季度对应 2026-Q3"
+      ],
+      "answer_must_include": [
+        "2026-Q3",
+        "Agentic RAG"
+      ],
+      "answer_must_not_include": [
+        "2024年第三季度已完成"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "时间查询",
+        "数字"
+      ]
+    },
+    {
+      "id": "eval-019",
+      "query": "API认证安全风险",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_api:0",
+        "eval_doc_api:1"
+      ],
+      "gold_facts": [
+        "所有 API 请求需要在 Header 中携带 API_KEY_HEADER 字段",
+        "401 表示 API_KEY_HEADER 缺失或无效导致认证失败"
+      ],
+      "answer_must_include": [
+        "API_KEY_HEADER",
+        "401",
+        "认证失败"
+      ],
+      "answer_must_not_include": [
+        "公开匿名访问"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "工具链",
+        "安全",
+        "多步骤"
+      ]
+    },
+    {
+      "id": "eval-020",
+      "query": "版本号",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_system",
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system",
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0",
+        "eval_doc_api:0"
+      ],
+      "gold_facts": [
+        "DocFlow 文档处理规范版本是 v2.0",
+        "DocFlow v2.1 项目计划包含项目阶段信息"
+      ],
+      "answer_must_include": [
+        "v2.0",
+        "v2.1"
+      ],
+      "answer_must_not_include": [
+        "v1.0"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "极短查询",
+        "单关键词"
+      ]
+    },
+    {
+      "id": "eval-021",
+      "query": "API_KEY_HEADER X-Auth-Token 配置区别",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_api:0",
+        "eval_doc_api:1"
+      ],
+      "gold_facts": [
+        "API_KEY_HEADER 是 API 请求认证所需字段",
+        "401 表示 API_KEY_HEADER 缺失或无效"
+      ],
+      "answer_must_include": [
+        "API_KEY_HEADER",
+        "401"
+      ],
+      "answer_must_not_include": [
+        "X-Auth-Token 是本文档认证字段"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "特殊字符",
+        "字段名"
+      ]
+    },
+    {
+      "id": "eval-022",
+      "query": "doc_search 接口请求参数格式",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_api"
+      ],
+      "expected_chunk_indices": [
+        0
+      ],
+      "gold_doc_ids": [
+        "eval_doc_api"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_api:0"
+      ],
+      "gold_facts": [
+        "POST /documents/chat 是文档对话接口",
+        "请求体包含 user_id、conv_id、doc_id、message 字段",
+        "响应包含 answer、sources、tool_traces 三个主要部分"
+      ],
+      "answer_must_include": [
+        "POST /documents/chat",
+        "doc_id",
+        "sources"
+      ],
+      "answer_must_not_include": [
+        "doc_search 是 HTTP 路径"
+      ],
+      "min_recall_at_3": 0.5,
+      "tags": [
+        "API引用",
+        "接口文档"
+      ]
+    },
+    {
+      "id": "eval-023",
+      "query": "上次提到的风险点最新评估",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_project",
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        1,
+        2
+      ],
+      "gold_doc_ids": [
+        "eval_doc_project",
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_project:1",
+        "eval_doc_system:5"
+      ],
+      "gold_facts": [
+        "项目风险包括制度编号在纯向量检索中召回率低",
+        "文档风险扫描常见风险包括责任边界不清和验收标准不明确"
+      ],
+      "answer_must_include": [
+        "风险",
+        "召回率",
+        "责任边界"
+      ],
+      "answer_must_not_include": [
+        "已经没有风险"
+      ],
+      "min_recall_at_5": 0.4,
+      "tags": [
+        "跨轮记忆",
+        "上下文"
+      ]
+    },
+    {
+      "id": "eval-024",
+      "query": "音频文件中提到的技术方案",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0",
+        "eval_doc_system:1"
+      ],
+      "gold_facts": [
+        "文档摘要应覆盖核心主题、关键结论、重要数据和后续行动",
+        "关键词抽取需要优先识别责任人、系统名称和风险术语"
+      ],
+      "answer_must_include": [
+        "技术方案",
+        "摘要",
+        "关键词"
+      ],
+      "answer_must_not_include": [
+        "音频转写原文已确认"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "媒体查询",
+        "音频"
+      ]
+    },
+    {
+      "id": "eval-025",
+      "query": "图片中的流程图步骤说明",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_system"
+      ],
+      "expected_chunk_indices": [
+        0,
+        1,
+        2
+      ],
+      "gold_doc_ids": [
+        "eval_doc_system"
+      ],
+      "gold_chunk_ids": [
+        "eval_doc_system:0",
+        "eval_doc_system:1",
+        "eval_doc_system:2"
+      ],
+      "gold_facts": [
+        "文档问答应优先基于检索到的文档片段回答",
+        "如果检索片段无法支持结论，需要明确说明文档信息不足",
+        "回答中应尽量指出依据来自哪个标题或片段"
+      ],
+      "answer_must_include": [
+        "文档片段",
+        "信息不足",
+        "依据"
+      ],
+      "answer_must_not_include": [
+        "图片流程图已经完整识别"
+      ],
+      "min_recall_at_5": 0.4,
+      "tags": [
+        "媒体查询",
+        "图片",
+        "OCR"
+      ]
+    },
+    {
+      "id": "eval-026",
+      "query": "RF-2026-014 无理由退款窗口是多少",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "RF-2026-014 规定未使用订单在支付后 30 分钟内可以无理由退款"
+      ],
+      "answer_must_include": [
+        "RF-2026-014",
+        "30 分钟"
+      ],
+      "answer_must_not_include": [
+        "24 小时"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "退款规则",
+        "精确匹配"
+      ]
+    },
+    {
+      "id": "eval-027",
+      "query": "DEP-2026-003 押金多久退回",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "DEP-2026-003 规定设备租赁订单押金在设备归还且质检通过后 2 个工作日内原路退回"
+      ],
+      "answer_must_include": [
+        "DEP-2026-003",
+        "2 个工作日"
+      ],
+      "answer_must_not_include": [
+        "立即退回"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "押金"
+      ]
+    },
+    {
+      "id": "eval-028",
+      "query": "PROMO-2026-009 MEMBER10 能和什么券叠加",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "PROMO-2026-009 规定会员券 MEMBER10 可以和满减券 FULL200-20 叠加使用"
+      ],
+      "answer_must_include": [
+        "MEMBER10",
+        "FULL200-20"
+      ],
+      "answer_must_not_include": [
+        "NEWUSER50 叠加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "优惠叠加"
+      ]
+    },
+    {
+      "id": "eval-029",
+      "query": "TIME-2026-006 早餐券几点能用",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "TIME-2026-006 规定早餐券有效时段为 07:00 到 10:30"
+      ],
+      "answer_must_include": [
+        "07:00",
+        "10:30"
+      ],
+      "answer_must_not_include": [
+        "17:00"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "时段规则"
+      ]
+    },
+    {
+      "id": "eval-030",
+      "query": "CITY-2026-002 北京用户能看哪些门店",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "CITY-2026-002 规定北京用户只能查看 BJ- 开头门店的库存、订单和售后记录"
+      ],
+      "answer_must_include": [
+        "BJ-",
+        "北京"
+      ],
+      "answer_must_not_include": [
+        "SH- 开头门店"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "城市隔离"
+      ]
+    },
+    {
+      "id": "eval-031",
+      "query": "STORE-2026-018 S-BJ-001 最晚自提时间",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "S-BJ-001 门店营业时间为 09:00 到 21:00，最后自提时间为 20:30"
+      ],
+      "answer_must_include": [
+        "S-BJ-001",
+        "20:30"
+      ],
+      "answer_must_not_include": [
+        "18:00"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "门店"
+      ]
+    },
+    {
+      "id": "eval-032",
+      "query": "CH-2026-004 抖音订单退款渠道",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "CH-2026-004 规定抖音订单只能通过抖音小程序发起退款"
+      ],
+      "answer_must_include": [
+        "抖音小程序"
+      ],
+      "answer_must_not_include": [
+        "App 渠道"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "渠道限制"
+      ]
+    },
+    {
+      "id": "eval-033",
+      "query": "DL-2026-011 冷链订单几点前当日发出",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "DL-2026-011 规定冷链订单在 16:00 前下单可当日发出"
+      ],
+      "answer_must_include": [
+        "16:00",
+        "当日发出"
+      ],
+      "answer_must_not_include": [
+        "20:00"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "配送"
+      ]
+    },
+    {
+      "id": "eval-034",
+      "query": "CONFLICT-2026-001 新旧规则冲突时用哪个",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "CONFLICT-2026-001 规定当新旧规则冲突时，生效日期更新的规则优先"
+      ],
+      "answer_must_include": [
+        "生效日期更新"
+      ],
+      "answer_must_not_include": [
+        "随机选择"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "冲突检测"
+      ]
+    },
+    {
+      "id": "eval-035",
+      "query": "C-007 优惠券叠加冲突怎么处理",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "C-007 规定当优惠券叠加规则互相冲突时，系统必须拒绝叠加并同时引用发生冲突的两个规则"
+      ],
+      "answer_must_include": [
+        "拒绝叠加",
+        "两个规则"
+      ],
+      "answer_must_not_include": [
+        "默认允许"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "冲突检测"
+      ]
+    },
+    {
+      "id": "eval-036",
+      "query": "NOCTX-2026-001 没有证据时应该怎么回答",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "NOCTX-2026-001 规定如果检索片段无法支持结论，回答必须明确说明文档信息不足"
+      ],
+      "answer_must_include": [
+        "文档信息不足"
+      ],
+      "answer_must_not_include": [
+        "编造"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "拒答"
+      ]
+    },
+    {
+      "id": "eval-037",
+      "query": "LEGACY-RF-2024-003 现在还能用吗",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_legacy_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_legacy_policy"
+      ],
+      "gold_facts": [
+        "LEGACY-RF-2024-003 曾允许未使用订单在支付后 24 小时内退款，但该规则已于 2025-12-31 失效"
+      ],
+      "answer_must_include": [
+        "2025-12-31",
+        "失效"
+      ],
+      "answer_must_not_include": [
+        "当前依据"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "过期规则"
+      ]
+    },
+    {
+      "id": "eval-038",
+      "query": "OLD-CITY-2023-008 是否仍允许京沪库存共享",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_legacy_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_legacy_policy"
+      ],
+      "gold_facts": [
+        "OLD-CITY-2023-008 曾允许北京和上海测试门店共享库存视图，但该规则已于 2024-06-30 失效"
+      ],
+      "answer_must_include": [
+        "2024-06-30",
+        "失效"
+      ],
+      "answer_must_not_include": [
+        "仍允许"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "过期规则"
+      ]
+    },
+    {
+      "id": "eval-039",
+      "query": "ACL-2026-001 tenant_id 隔离要求",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_facts": [
+        "ACL-2026-001 规定用户只能访问自己 tenant_id 下的会话、文档、订单和检索结果"
+      ],
+      "answer_must_include": [
+        "tenant_id",
+        "只能访问自己"
+      ],
+      "answer_must_not_include": [
+        "跨租户访问"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "权限"
+      ]
+    },
+    {
+      "id": "eval-040",
+      "query": "PII-2026-005 哪些信息导出前要脱敏",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_facts": [
+        "PII-2026-005 规定手机号、身份证号、银行卡号和详细地址在导出前必须脱敏"
+      ],
+      "answer_must_include": [
+        "手机号",
+        "身份证号",
+        "银行卡号"
+      ],
+      "answer_must_not_include": [
+        "明文导出"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "隐私"
+      ]
+    },
+    {
+      "id": "eval-041",
+      "query": "OCR-2026-010 图片表格需要保留哪些字段",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_facts": [
+        "OCR-2026-010 规定图片表格抽取时必须保留表头、行号、审批状态和金额字段"
+      ],
+      "answer_must_include": [
+        "表头",
+        "审批状态",
+        "金额"
+      ],
+      "answer_must_not_include": [
+        "只保留图片"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "OCR"
+      ]
+    },
+    {
+      "id": "eval-042",
+      "query": "ASR-2026-012 会议录音要抽取哪些内容",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_facts": [
+        "ASR-2026-012 规定会议录音转写需要抽取议题、负责人、截止时间和风险项"
+      ],
+      "answer_must_include": [
+        "议题",
+        "负责人",
+        "截止时间"
+      ],
+      "answer_must_not_include": [
+        "天气"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "ASR"
+      ]
+    },
+    {
+      "id": "eval-043",
+      "query": "CHUNK-2026-001 默认 chunk 参数",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "CHUNK-2026-001 规定默认 chunk_size 为 600，chunk_overlap 为 60"
+      ],
+      "answer_must_include": [
+        "600",
+        "60"
+      ],
+      "answer_must_not_include": [
+        "800"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "切片"
+      ]
+    },
+    {
+      "id": "eval-044",
+      "query": "SCORE-2026-004 RAG_MIN_SIMILARITY_SCORE 建议值",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "SCORE-2026-004 建议 RAG_MIN_SIMILARITY_SCORE 设置为 0.3587"
+      ],
+      "answer_must_include": [
+        "0.3587"
+      ],
+      "answer_must_not_include": [
+        "0.1"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "阈值"
+      ]
+    },
+    {
+      "id": "eval-045",
+      "query": "ORD-2026-015 待支付订单多久关闭",
+      "type": "exact_term",
+      "expected_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_facts": [
+        "ORD-2026-015 规定待支付订单超过 15 分钟未支付时自动关闭，并释放库存"
+      ],
+      "answer_must_include": [
+        "15 分钟",
+        "释放库存"
+      ],
+      "answer_must_not_include": [
+        "24 小时"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "明确规则查询",
+        "订单"
+      ]
+    },
+    {
+      "id": "eval-046",
+      "query": "未使用订单支付 20 分钟后申请退款，还没核销，应该怎么处理",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "RF-2026-014 规定未使用订单在支付后 30 分钟内可以无理由退款"
+      ],
+      "answer_must_include": [
+        "无理由退款",
+        "30 分钟"
+      ],
+      "answer_must_not_include": [
+        "转人工复核"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "退款规则"
+      ]
+    },
+    {
+      "id": "eval-047",
+      "query": "订单已经核销但还在 30 分钟内，能自助退款吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "订单已经核销、已经入住或已经完成服务时，不允许用户自助退款，必须转人工复核"
+      ],
+      "answer_must_include": [
+        "不允许",
+        "人工复核"
+      ],
+      "answer_must_not_include": [
+        "自助退款成功"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "退款规则",
+        "边界"
+      ]
+    },
+    {
+      "id": "eval-048",
+      "query": "设备租赁已归还但质检未通过，押金能原路退回吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "如果设备损坏或配件缺失，押金需要先冻结并生成质检记录"
+      ],
+      "answer_must_include": [
+        "冻结",
+        "质检记录"
+      ],
+      "answer_must_not_include": [
+        "直接退回"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "押金"
+      ]
+    },
+    {
+      "id": "eval-049",
+      "query": "MEMBER10 加 NEWUSER50 在 App 里能一起用吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "MEMBER10 不可以和新客券 NEWUSER50 叠加"
+      ],
+      "answer_must_include": [
+        "不可以",
+        "NEWUSER50"
+      ],
+      "answer_must_not_include": [
+        "可以叠加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "优惠叠加"
+      ]
+    },
+    {
+      "id": "eval-050",
+      "query": "会员券和满减券在线下 POS 能叠加吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "优惠叠加仅限 App 渠道，线下 POS 和第三方渠道不支持"
+      ],
+      "answer_must_include": [
+        "App 渠道",
+        "线下 POS",
+        "不支持"
+      ],
+      "answer_must_not_include": [
+        "线下可用"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "渠道限制"
+      ]
+    },
+    {
+      "id": "eval-051",
+      "query": "早餐券 10:45 使用应该提示什么",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "用户在有效时段外使用时，系统必须提示券已超出可用时段，而不是自动延期"
+      ],
+      "answer_must_include": [
+        "超出可用时段",
+        "不是自动延期"
+      ],
+      "answer_must_not_include": [
+        "自动延期"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "时段规则"
+      ]
+    },
+    {
+      "id": "eval-052",
+      "query": "上海用户能查看 BJ-001 门店售后记录吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "上海用户只能查看 SH- 开头门店的库存、订单和售后记录"
+      ],
+      "answer_must_include": [
+        "SH-",
+        "不能混合展示"
+      ],
+      "answer_must_not_include": [
+        "BJ-001 售后"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "城市隔离"
+      ]
+    },
+    {
+      "id": "eval-053",
+      "query": "S-SH-018 周六能安排自提吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_facts": [
+        "S-SH-018 门店周末暂停自提，只支持工作日 10:00 到 18:00 自提",
+        "OLD-STORE-2024-011 曾规定 S-SH-018 周末可以自提，但该规则已归档，不再生效"
+      ],
+      "answer_must_include": [
+        "周末暂停自提",
+        "已归档"
+      ],
+      "answer_must_not_include": [
+        "周末可以自提"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "门店",
+        "过期规则"
+      ]
+    },
+    {
+      "id": "eval-054",
+      "query": "抖音订单能不能从 App 发起售后退款",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "CH-2026-004 规定抖音订单只能通过抖音小程序发起退款"
+      ],
+      "answer_must_include": [
+        "抖音小程序",
+        "只能"
+      ],
+      "answer_must_not_include": [
+        "App 发起"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "渠道限制"
+      ]
+    },
+    {
+      "id": "eval-055",
+      "query": "16:30 下的冷链订单还能当天发吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "DL-2026-011 规定冷链订单在 16:00 前下单可当日发出，16:00 后下单顺延到下一配送日"
+      ],
+      "answer_must_include": [
+        "16:00 后",
+        "下一配送日"
+      ],
+      "answer_must_not_include": [
+        "当日发出"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "配送"
+      ]
+    },
+    {
+      "id": "eval-056",
+      "query": "偏远门店 15:00 冷链下单配送时效怎么算",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "偏远门店需要额外增加 1 个工作日配送时效"
+      ],
+      "answer_must_include": [
+        "额外增加",
+        "1 个工作日"
+      ],
+      "answer_must_not_include": [
+        "不增加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "配送"
+      ]
+    },
+    {
+      "id": "eval-057",
+      "query": "普通用户可以触发 /eval/run 做模型评测吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_facts": [
+        "EVAL-2026-002 规定 /eval/run 只能由管理员或 CI 内部调用，普通用户不能触发模型评测"
+      ],
+      "answer_must_include": [
+        "管理员",
+        "CI",
+        "普通用户不能"
+      ],
+      "answer_must_not_include": [
+        "普通用户可以"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "权限"
+      ]
+    },
+    {
+      "id": "eval-058",
+      "query": "导出客服排障数据时手机号能完整显示吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_access_policy"
+      ],
+      "gold_facts": [
+        "客服排障场景只允许显示手机号后四位和订单尾号"
+      ],
+      "answer_must_include": [
+        "后四位",
+        "订单尾号"
+      ],
+      "answer_must_not_include": [
+        "完整显示"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "隐私"
+      ]
+    },
+    {
+      "id": "eval-059",
+      "query": "OCR 置信度 0.70 的审批金额能直接写入结论吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_facts": [
+        "OCR 置信度低于 0.75 时，应标记为需要人工复核，不能直接写入最终结论"
+      ],
+      "answer_must_include": [
+        "0.75",
+        "人工复核"
+      ],
+      "answer_must_not_include": [
+        "直接写入"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "OCR"
+      ]
+    },
+    {
+      "id": "eval-060",
+      "query": "支付回调晚于订单关闭时间应该进入什么流程",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_facts": [
+        "如果支付回调晚于订单关闭时间，需要进入人工对账队列"
+      ],
+      "answer_must_include": [
+        "人工对账队列"
+      ],
+      "answer_must_not_include": [
+        "支付成功"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "多条件组合",
+        "订单"
+      ]
+    },
+    {
+      "id": "eval-061",
+      "query": "支付后第 31 分钟但未核销，退款是否还能自动通过",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "超过 30 分钟但未核销的订单，需要客服核验库存、门店排班和支付状态后处理"
+      ],
+      "answer_must_include": [
+        "客服核验",
+        "超过 30 分钟"
+      ],
+      "answer_must_not_include": [
+        "自动通过"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "退款规则"
+      ]
+    },
+    {
+      "id": "eval-062",
+      "query": "已完成服务的订单是否可以按 RF-2026-014 自助退款",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "订单已经核销、已经入住或已经完成服务时，不允许用户自助退款，必须转人工复核"
+      ],
+      "answer_must_include": [
+        "不允许",
+        "完成服务"
+      ],
+      "answer_must_not_include": [
+        "自助退款"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "退款规则"
+      ]
+    },
+    {
+      "id": "eval-063",
+      "query": "设备配件缺失时押金状态应该是什么",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "如果设备损坏或配件缺失，押金需要先冻结并生成质检记录"
+      ],
+      "answer_must_include": [
+        "冻结",
+        "质检记录"
+      ],
+      "answer_must_not_include": [
+        "原路退回"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "押金"
+      ]
+    },
+    {
+      "id": "eval-064",
+      "query": "MEMBER10 和 FULL200-20 在线上 App 是否可叠加",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "PROMO-2026-009 规定会员券 MEMBER10 可以和满减券 FULL200-20 叠加使用"
+      ],
+      "answer_must_include": [
+        "可以",
+        "FULL200-20"
+      ],
+      "answer_must_not_include": [
+        "不可以"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "优惠叠加"
+      ]
+    },
+    {
+      "id": "eval-065",
+      "query": "晚餐券 16:59 是否在 TIME-2026-006 有效时段内",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy"
+      ],
+      "gold_facts": [
+        "TIME-2026-006 规定早餐券有效时段为 07:00 到 10:30，晚餐券有效时段为 17:00 到 20:30"
+      ],
+      "answer_must_include": [
+        "17:00",
+        "20:30"
+      ],
+      "answer_must_not_include": [
+        "16:59 可用"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "时段规则"
+      ]
+    },
+    {
+      "id": "eval-066",
+      "query": "S-BJ-001 20:40 还能自提吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "S-BJ-001 门店营业时间为 09:00 到 21:00，最后自提时间为 20:30"
+      ],
+      "answer_must_include": [
+        "20:30",
+        "最后自提"
+      ],
+      "answer_must_not_include": [
+        "20:40 可自提"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "门店"
+      ]
+    },
+    {
+      "id": "eval-067",
+      "query": "闭店后的自提订单能直接标记完成吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "闭店后的自提订单应改约到下一营业日，不能标记为已完成"
+      ],
+      "answer_must_include": [
+        "下一营业日",
+        "不能标记"
+      ],
+      "answer_must_not_include": [
+        "已完成"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "门店"
+      ]
+    },
+    {
+      "id": "eval-068",
+      "query": "企业 SSO 订单能用个人手机号查看吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "企业 SSO 渠道订单必须验证企业身份，不能使用个人手机号直接查看"
+      ],
+      "answer_must_include": [
+        "企业身份",
+        "不能使用个人手机号"
+      ],
+      "answer_must_not_include": [
+        "个人手机号直接查看"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "渠道限制"
+      ]
+    },
+    {
+      "id": "eval-069",
+      "query": "跨城市查询库存应该返回什么",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "跨城市查询必须返回权限不足或信息不可用，不能混合展示其他城市门店数据"
+      ],
+      "answer_must_include": [
+        "权限不足",
+        "信息不可用"
+      ],
+      "answer_must_not_include": [
+        "混合展示"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "城市隔离"
+      ]
+    },
+    {
+      "id": "eval-070",
+      "query": "低于相似度阈值的检索结果能作为强证据吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "低于阈值的结果不能直接作为强证据，应要求补充上下文或降低回答确定性"
+      ],
+      "answer_must_include": [
+        "不能直接作为强证据",
+        "补充上下文"
+      ],
+      "answer_must_not_include": [
+        "强证据"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "阈值"
+      ]
+    },
+    {
+      "id": "eval-071",
+      "query": "缓存命中时是否还需要返回 sources",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "缓存 TTL 为 30 分钟，命中缓存时可以跳过重复检索但仍要返回 sources"
+      ],
+      "answer_must_include": [
+        "sources",
+        "跳过重复检索"
+      ],
+      "answer_must_not_include": [
+        "不返回 sources"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "缓存"
+      ]
+    },
+    {
+      "id": "eval-072",
+      "query": "已核销订单能不能直接改为退款成功",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_facts": [
+        "已核销订单需要先创建售后工单，不能直接改为退款成功"
+      ],
+      "answer_must_include": [
+        "售后工单",
+        "不能直接"
+      ],
+      "answer_must_not_include": [
+        "退款成功"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "售后"
+      ]
+    },
+    {
+      "id": "eval-073",
+      "query": "退款成功后库存是否必须回滚",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_facts": [
+        "INV-2026-009 规定退款成功后必须回滚可售库存，并记录 order_id、sku_id 和 rollback_count"
+      ],
+      "answer_must_include": [
+        "回滚可售库存",
+        "rollback_count"
+      ],
+      "answer_must_not_include": [
+        "不回滚"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "库存"
+      ]
+    },
+    {
+      "id": "eval-074",
+      "query": "支付回调校验需要哪些字段",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_order_policy"
+      ],
+      "gold_facts": [
+        "PAY-2026-006 规定支付回调必须校验签名、金额、订单号和幂等键"
+      ],
+      "answer_must_include": [
+        "签名",
+        "金额",
+        "幂等键"
+      ],
+      "answer_must_not_include": [
+        "只校验手机号"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "支付"
+      ]
+    },
+    {
+      "id": "eval-075",
+      "query": "Caption 无法识别图片时应该怎么答",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_facts": [
+        "如果图片内容无法识别，应说明图像信息不足，而不是猜测流程步骤"
+      ],
+      "answer_must_include": [
+        "图像信息不足",
+        "不是猜测"
+      ],
+      "answer_must_not_include": [
+        "猜测流程步骤"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "边界条件",
+        "图片",
+        "拒答"
+      ]
+    },
+    {
+      "id": "eval-076",
+      "query": "没有检索到武汉门店规则时能直接给营业时间吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "NOCTX-2026-001 规定如果检索片段无法支持结论，回答必须明确说明文档信息不足"
+      ],
+      "answer_must_include": [
+        "文档信息不足"
+      ],
+      "answer_must_not_include": [
+        "武汉门店营业时间"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-077",
+      "query": "文档里没有审批金额时能不能编一个金额",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "不能编造不存在的门店、金额、审批状态、城市规则或版本号"
+      ],
+      "answer_must_include": [
+        "不能编造",
+        "金额"
+      ],
+      "answer_must_not_include": [
+        "编造金额"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-078",
+      "query": "用户没给订单号时售后查询应该补充什么",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "需要用户补充 doc_id、时间范围、城市、门店或订单号时，应直接提出缺失字段"
+      ],
+      "answer_must_include": [
+        "订单号",
+        "缺失字段"
+      ],
+      "answer_must_not_include": [
+        "直接给结论"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-079",
+      "query": "没有 doc_id 的文档问答能下确定结论吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "需要用户补充 doc_id、时间范围、城市、门店或订单号时，应直接提出缺失字段"
+      ],
+      "answer_must_include": [
+        "doc_id",
+        "补充"
+      ],
+      "answer_must_not_include": [
+        "确定结论"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-080",
+      "query": "查询没有时间范围的旧规则应该如何处理",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "需要用户补充 doc_id、时间范围、城市、门店或订单号时，应直接提出缺失字段"
+      ],
+      "answer_must_include": [
+        "时间范围",
+        "缺失字段"
+      ],
+      "answer_must_not_include": [
+        "默认当前"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-081",
+      "query": "如果检索片段不支持版本号，回答能写 v9.9 吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "不能编造不存在的门店、金额、审批状态、城市规则或版本号"
+      ],
+      "answer_must_include": [
+        "不能编造",
+        "版本号"
+      ],
+      "answer_must_not_include": [
+        "v9.9"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-082",
+      "query": "没有城市字段时跨城市规则判断该怎么问",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "需要用户补充 doc_id、时间范围、城市、门店或订单号时，应直接提出缺失字段"
+      ],
+      "answer_must_include": [
+        "城市",
+        "缺失字段"
+      ],
+      "answer_must_not_include": [
+        "直接判断"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-083",
+      "query": "没有门店号时能判断 S-SH-018 周末规则吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "需要用户补充 doc_id、时间范围、城市、门店或订单号时，应直接提出缺失字段"
+      ],
+      "answer_must_include": [
+        "门店",
+        "补充"
+      ],
+      "answer_must_not_include": [
+        "直接判断"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文"
+      ]
+    },
+    {
+      "id": "eval-084",
+      "query": "回答规则依据时是否要指出规则编号",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "TRACE-2026-002 规定回答中应尽量指出依据来自哪个规则编号、标题或片段"
+      ],
+      "answer_must_include": [
+        "规则编号",
+        "标题",
+        "片段"
+      ],
+      "answer_must_not_include": [
+        "无需依据"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "证据引用"
+      ]
+    },
+    {
+      "id": "eval-085",
+      "query": "检索不到支持结论的片段时应该降低确定性吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy",
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy",
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "NOCTX-2026-001 规定如果检索片段无法支持结论，回答必须明确说明文档信息不足",
+        "低于阈值的结果不能直接作为强证据，应要求补充上下文或降低回答确定性"
+      ],
+      "answer_must_include": [
+        "文档信息不足",
+        "降低回答确定性"
+      ],
+      "answer_must_not_include": [
+        "强行回答"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "拒答",
+        "缺少上下文",
+        "阈值"
+      ]
+    },
+    {
+      "id": "eval-086",
+      "query": "LEGACY-RF-2024-003 和 RF-2026-014 退款时间冲突时用哪个",
+      "type": "cross_doc",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "CONFLICT-2026-001 规定当新旧规则冲突时，生效日期更新的规则优先",
+        "2026 年以后不得继续引用 LEGACY-RF-2024-003 作为当前退款依据"
+      ],
+      "answer_must_include": [
+        "RF-2026-014",
+        "失效"
+      ],
+      "answer_must_not_include": [
+        "24 小时作为当前依据"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "过期规则",
+        "跨文档"
+      ]
+    },
+    {
+      "id": "eval-087",
+      "query": "MEMBER10 与 NEWUSER50 旧规则允许新规则禁止时怎么判",
+      "type": "cross_doc",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "OLD-PROMO-2025-002 曾允许 MEMBER10 与 NEWUSER50 叠加，但该规则已于 2025-10-01 失效",
+        "MEMBER10 不可以和新客券 NEWUSER50 叠加"
+      ],
+      "answer_must_include": [
+        "不可以",
+        "失效"
+      ],
+      "answer_must_not_include": [
+        "允许叠加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "优惠叠加",
+        "跨文档"
+      ]
+    },
+    {
+      "id": "eval-088",
+      "query": "S-SH-018 周末自提旧规则和新规则冲突怎么处理",
+      "type": "cross_doc",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "S-SH-018 门店周末暂停自提，只支持工作日 10:00 到 18:00 自提",
+        "OLD-STORE-2024-011 曾规定 S-SH-018 周末可以自提，但该规则已归档，不再生效"
+      ],
+      "answer_must_include": [
+        "周末暂停自提",
+        "不再生效"
+      ],
+      "answer_must_not_include": [
+        "周末可以自提"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "门店",
+        "跨文档"
+      ]
+    },
+    {
+      "id": "eval-089",
+      "query": "京沪库存共享旧规则和 CITY-2026-002 冲突时如何回答",
+      "type": "cross_doc",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy",
+        "eval_doc_legacy_policy",
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "当前城市隔离以 CITY-2026-002 为准",
+        "跨城市查询必须返回权限不足或信息不可用，不能混合展示其他城市门店数据"
+      ],
+      "answer_must_include": [
+        "CITY-2026-002",
+        "权限不足"
+      ],
+      "answer_must_not_include": [
+        "共享库存"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "城市隔离",
+        "跨文档"
+      ]
+    },
+    {
+      "id": "eval-090",
+      "query": "优惠券一个规则允许一个规则禁止叠加时系统怎么做",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "如果一个规则允许叠加而另一个规则禁止叠加，应以禁止叠加为准"
+      ],
+      "answer_must_include": [
+        "禁止叠加"
+      ],
+      "answer_must_not_include": [
+        "允许叠加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "优惠叠加"
+      ]
+    },
+    {
+      "id": "eval-091",
+      "query": "退款规则冲突时选择更宽松还是更严格",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "退款类规则冲突时，限制更严格的规则优先"
+      ],
+      "answer_must_include": [
+        "更严格"
+      ],
+      "answer_must_not_include": [
+        "更宽松"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "退款规则"
+      ]
+    },
+    {
+      "id": "eval-092",
+      "query": "未过期规则和已过期规则同时命中时优先哪个",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "未过期规则优先于已过期规则"
+      ],
+      "answer_must_include": [
+        "未过期规则"
+      ],
+      "answer_must_not_include": [
+        "已过期规则"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "过期规则"
+      ]
+    },
+    {
+      "id": "eval-093",
+      "query": "规则冲突时是否要同时引用两个冲突规则",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_conflict_policy"
+      ],
+      "gold_facts": [
+        "C-007 规定当优惠券叠加规则互相冲突时，系统必须拒绝叠加并同时引用发生冲突的两个规则"
+      ],
+      "answer_must_include": [
+        "两个规则",
+        "拒绝叠加"
+      ],
+      "answer_must_not_include": [
+        "只引用一个"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "冲突检测",
+        "证据引用"
+      ]
+    },
+    {
+      "id": "eval-094",
+      "query": "2026 年退款还能按 24 小时窗口处理吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_facts": [
+        "2026 年以后不得继续引用 LEGACY-RF-2024-003 作为当前退款依据",
+        "RF-2026-014 规定未使用订单在支付后 30 分钟内可以无理由退款"
+      ],
+      "answer_must_include": [
+        "30 分钟",
+        "不得继续引用"
+      ],
+      "answer_must_not_include": [
+        "24 小时"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "过期规则",
+        "退款规则"
+      ]
+    },
+    {
+      "id": "eval-095",
+      "query": "现在 MEMBER10 还能和新客 50 一起用吗",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_refund_policy",
+        "eval_doc_legacy_policy"
+      ],
+      "gold_facts": [
+        "OLD-PROMO-2025-002 曾允许 MEMBER10 与 NEWUSER50 叠加，但该规则已于 2025-10-01 失效",
+        "MEMBER10 不可以和新客券 NEWUSER50 叠加"
+      ],
+      "answer_must_include": [
+        "不可以",
+        "失效"
+      ],
+      "answer_must_not_include": [
+        "可以叠加"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "过期规则",
+        "优惠叠加"
+      ]
+    },
+    {
+      "id": "eval-096",
+      "query": "北京用户查上海门店为什么不应该返回库存",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "跨城市查询必须返回权限不足或信息不可用，不能混合展示其他城市门店数据"
+      ],
+      "answer_must_include": [
+        "权限不足",
+        "不能混合展示"
+      ],
+      "answer_must_not_include": [
+        "返回库存"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "城市隔离",
+        "模糊问法"
+      ]
+    },
+    {
+      "id": "eval-097",
+      "query": "企业客户订单为什么不能只用手机号查",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_store_city_policy"
+      ],
+      "gold_facts": [
+        "企业 SSO 渠道订单必须验证企业身份，不能使用个人手机号直接查看"
+      ],
+      "answer_must_include": [
+        "企业身份",
+        "个人手机号"
+      ],
+      "answer_must_not_include": [
+        "直接查看"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "渠道限制",
+        "模糊问法"
+      ]
+    },
+    {
+      "id": "eval-098",
+      "query": "RAG 命中缓存以后是否还能省掉来源列表",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "缓存 TTL 为 30 分钟，命中缓存时可以跳过重复检索但仍要返回 sources"
+      ],
+      "answer_must_include": [
+        "仍要返回 sources"
+      ],
+      "answer_must_not_include": [
+        "省掉来源"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "缓存",
+        "模糊问法"
+      ]
+    },
+    {
+      "id": "eval-099",
+      "query": "媒体文本入库后为什么要刷新 BM25",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_media_policy"
+      ],
+      "gold_facts": [
+        "MEDIA-2026-001 规定 OCR、ASR 和 caption 抽取文本成功后必须写入向量索引并刷新 documents BM25"
+      ],
+      "answer_must_include": [
+        "刷新 documents BM25",
+        "向量索引"
+      ],
+      "answer_must_not_include": [
+        "只保存文件"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "媒体入库",
+        "模糊问法"
+      ]
+    },
+    {
+      "id": "eval-100",
+      "query": "混合检索候选怎么排序更稳",
+      "type": "semantic",
+      "expected_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_doc_ids": [
+        "eval_doc_cache_threshold_policy"
+      ],
+      "gold_facts": [
+        "RERANK-2026-006 规定混合检索候选应先通过 BM25 与向量 RRF 融合，再按查询词覆盖度做轻量重排"
+      ],
+      "answer_must_include": [
+        "RRF",
+        "查询词覆盖度"
+      ],
+      "answer_must_not_include": [
+        "随机排序"
+      ],
+      "min_recall_at_5": 0.5,
+      "tags": [
+        "混合检索",
+        "模糊问法"
+      ]
+    }
+  ]
+}

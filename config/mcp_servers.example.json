@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "mock": {
+      "transport": "stdio",
+      "command": "python",
+      "args": ["tests/fixtures/mock_mcp_server.py"],
+      "env": [],
+      "allowed_agents": ["general", "technical", "review"],
+      "trusted": true,
+      "tool_policy": {
+        "echo": {
+          "read_write": "read",
+          "risk_level": "low",
+          "requires_approval": false
+        }
+      }
+    }
+  }
+}

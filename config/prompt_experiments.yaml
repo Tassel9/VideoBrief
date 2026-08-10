@@ -1,0 +1,23 @@
+# config/prompt_experiments.yaml — Prompt A/B 实验配置
+# Phase 3: 实验状态、版本、流量比例、样本量、指标定义。
+# 首期默认所有实验为 draft，不生效。
+
+experiments:
+  # ── 首个建议实验：CriticAgent prompt A/B ──
+  critic_prompt_ab_20260625:
+    status: "draft"               # draft | running | paused | stopped | promoted
+    agent: "critic"
+    control_version: "v1.0"
+    treatment_version: "v1.0"     # 默认同 control，修改后启动实验
+    traffic:
+      control: 90
+      treatment: 10
+    unit: "user_id"
+    start_at: ""
+    min_samples_per_variant: 1000
+    primary_metric: "critic_pass_rate"
+    guardrail_metrics:
+      - "latency_ms"
+      - "avg_tokens"
+      - "json_parse_failure_rate"
+      - "user_negative_feedback_rate"

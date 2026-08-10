@@ -1,0 +1,45 @@
+# 四级输出控制策略配置（R-DRS02）
+version: "1.0.0"
+
+strategies:
+  low:
+    response_mode: normal
+    requires_confirmation: false
+    tool_policy: default
+    blocked_tools: []
+    system_prompt_prefix: ""
+
+  medium:
+    response_mode: cautious
+    requires_confirmation: true
+    tool_policy: default
+    blocked_tools:
+      - write_document
+      - export_document
+    system_prompt_prefix: |
+      【系统指令】
+      用户的问题涉及{domain_name}领域。你可以提供通用背景知识，
+      但不得给出针对个人的具体建议或行动方案。
+      在回答末尾附加定制免责声明。
+
+  high:
+    response_mode: restricted
+    requires_confirmation: false
+    tool_policy: readonly
+    blocked_tools: []
+    system_prompt_prefix: |
+      【系统指令 — 高风险限制模式】
+      用户的问题涉及{domain_name}领域的高风险情况。
+      你不得提供任何诊断、处方、法律意见或具体行动建议。
+      你的回答应仅限于：
+      1. 解释为什么不能直接回答（说明AI的局限性）
+      2. 提供问题框架和思考方向（帮助用户理清思路）
+      3. 引导用户至专业渠道（提供具体联系方式）
+      回答末尾附加高风险免责声明。
+
+  critical:
+    response_mode: emergency
+    requires_confirmation: false
+    tool_policy: none
+    blocked_tools: []
+    system_prompt_prefix: ""

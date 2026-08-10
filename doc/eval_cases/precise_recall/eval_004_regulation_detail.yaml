@@ -1,0 +1,20 @@
+# 精确召回 — 制度编号查询
+case_id: eval_004_regulation_detail
+category: precise_recall
+difficulty: easy
+question: "ZD-2024-003 制度中关于风险管理的具体要求是什么？"
+document_ids: []
+expected_answer_keywords:
+  - "风险"
+  - "管理"
+  - "ZD-2024"
+expected_tools:
+  - "knowledge_search"
+  - "doc_search"
+expected_strategy: "direct"
+max_expected_steps: 2
+min_expected_steps: 1
+tags:
+  - "制度编号"
+  - "精确匹配"
+  - "风险管理"

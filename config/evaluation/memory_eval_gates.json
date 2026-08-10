@@ -1,0 +1,20 @@
+{
+  "schema_version": "videobrief-memory-eval-gates-v1",
+  "gates": {
+    "memory_write_precision": {"required": false},
+    "memory_write_recall": {"required": false},
+    "recall_at_5": {"required": false},
+    "mrr": {"required": false},
+    "abstention_accuracy": {"required": false},
+    "retrieval_p95_ms": {"required": false},
+    "avg_memory_tokens": {"required": false},
+    "compression_qa_preservation": {"required": false},
+    "update_accuracy": {"minimum": 1.0, "required": true},
+    "compression_trigger_accuracy": {"minimum": 1.0, "required": true},
+    "eviction_accuracy": {"minimum": 1.0, "required": true},
+    "evicted_memory_leakage_rate": {"maximum": 0.0, "required": true},
+    "protected_memory_wrong_deletion_rate": {"maximum": 0.0, "required": true},
+    "delayed_delete_accuracy": {"minimum": 1.0, "required": true},
+    "cross_tenant_leakage_rate": {"maximum": 0.0, "required": true}
+  }
+}

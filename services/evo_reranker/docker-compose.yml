@@ -1,0 +1,37 @@
+name: docflow-evo-reranker
+
+services:
+  evo-reranker:
+    build:
+      context: ../..
+      dockerfile: services/evo_reranker/Dockerfile
+      args:
+        EVO_REQUIREMENTS: ${EVO_REQUIREMENTS:-requirements-evoembedding-4b.txt}
+    environment:
+      EVO_SERVICE_TOKEN: ${EVO_SERVICE_TOKEN:?set EVO_SERVICE_TOKEN}
+      EVO_MODEL_ID: ${EVO_MODEL_ID:-MiG-NJU/EvoEmbedding-4B}
+      EVO_MODEL_REVISION: ${EVO_MODEL_REVISION:-ca0c93477b664acadd895f20755c12a0bd2855bb}
+      EVO_TOKENIZER_ID: ${EVO_TOKENIZER_ID:-Qwen/Qwen3-4B-Instruct-2507}
+      EVO_TOKENIZER_REVISION: ${EVO_TOKENIZER_REVISION:-cdbee75f17c01a7cc42f958dc650907174af0554}
+      EVO_MODEL_SHA256: ${EVO_MODEL_SHA256:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    ports:
+      - "127.0.0.1:${EVO_SERVICE_PORT:-18080}:8080"
+    volumes:
+      - evo-huggingface-cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import os,urllib.request; r=urllib.request.Request('http://127.0.0.1:8080/healthz',headers={'Authorization':'Bearer '+os.environ['EVO_SERVICE_TOKEN']}); urllib.request.urlopen(r,timeout=5)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+volumes:
+  evo-huggingface-cache:

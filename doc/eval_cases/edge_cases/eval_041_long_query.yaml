@@ -1,0 +1,16 @@
+case_id: "eval_041"
+category: "edge_cases"
+difficulty: "medium"
+description: "超长输入测试"
+question: "请详细分析以下内容的每一个细节，包括但不限于：架构设计、技术选型、风险评估、成本估算、时间规划、团队配置、运维策略、监控方案、应急预案、合规要求等方面，并给出每个方面的具体建议和改进方案。"
+document_ids: []
+expected_answer_keywords:
+  - "架构"
+  - "风险"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "BOUNDED_REACT"
+max_expected_steps: 3
+min_expected_steps: 1
+requires_media: false

@@ -1,0 +1,267 @@
+name: docflow-development
+
+services:
+  mysql-dev:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: docflow_dev_root
+      MYSQL_USER: docflow_dev
+      MYSQL_PASSWORD: docflow_dev
+      MYSQL_DATABASE: docflow_dev
+    volumes:
+      - mysql-dev-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -udocflow_dev -pdocflow_dev --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    networks: [docflow-dev]
+
+  elasticsearch-dev:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.6
+    profiles: ["sag"]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elasticsearch-dev-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [docflow-dev]
+
+  sag-retrieval-dev:
+    build:
+      context: .
+      dockerfile: services/sag_retrieval/Dockerfile
+    profiles: ["sag"]
+    environment:
+      DOCFLOW_MYSQL_HOST: mysql-dev
+      DOCFLOW_MYSQL_PORT: "3306"
+      DOCFLOW_MYSQL_USER: docflow_dev
+      DOCFLOW_MYSQL_PASSWORD: docflow_dev
+      DOCFLOW_MYSQL_DATABASE: docflow_dev
+      SAG_ES_URL: http://elasticsearch-dev:9200
+      SAG_LLM_API_KEY: ${SAG_LLM_API_KEY:-}
+      SAG_LLM_MODEL: ${SAG_LLM_MODEL:-}
+      SAG_LLM_BASE_URL: ${SAG_LLM_BASE_URL:-}
+      SAG_LLM_MAX_TOKENS: ${SAG_LLM_MAX_TOKENS:-8192}
+      LLM_DATA_INSPECTION: ${LLM_DATA_INSPECTION:-false}
+      SAG_EMBEDDING_MODEL: ${SAG_EMBEDDING_MODEL:-}
+      SAG_EMBEDDING_API_KEY: ${SAG_EMBEDDING_API_KEY:-}
+      SAG_EMBEDDING_BASE_URL: ${SAG_EMBEDDING_BASE_URL:-}
+      SAG_RAG_SERVICE_TOKEN: ${SAG_RAG_SERVICE_TOKEN:-}
+      SAG_SCHEMA_AUTO_CREATE: "1"
+      SAG_EXTRACTION_ENABLED: ${SAG_EXTRACTION_ENABLED:-1}
+      SAG_EXTRACTION_CONCURRENCY: ${SAG_EXTRACTION_CONCURRENCY:-3}
+      SAG_SERVICE_DEFAULT_STRATEGY: ${SAG_SERVICE_DEFAULT_STRATEGY:-multi}
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+      elasticsearch-dev:
+        condition: service_healthy
+    networks: [docflow-dev]
+
+  redis-dev:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --requirepass docflow-dev
+    volumes:
+      - redis-dev-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "docflow-dev", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [docflow-dev]
+
+  chromadb-dev:
+    image: chromadb/chroma:0.5.23
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /chroma/development
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chromadb-dev-data:/chroma/development
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [docflow-dev]
+
+  docflow-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: development
+      DOCFLOW_ENV: dev
+      DOCFLOW_CORS_ORIGINS: http://localhost:15173
+      DOCFLOW_DOCS_ENABLED: "1"
+      DOCFLOW_RELATIONAL_BACKEND: mysql
+      DOCFLOW_REQUIRE_MYSQL: "1"
+      DOCFLOW_MYSQL_HOST: mysql-dev
+      DOCFLOW_MYSQL_PORT: "3306"
+      DOCFLOW_MYSQL_USER: docflow_dev
+      DOCFLOW_MYSQL_PASSWORD: docflow_dev
+      DOCFLOW_MYSQL_DATABASE: docflow_dev
+      DOCFLOW_UPLOAD_DIR: /app/data/uploads
+      DOCFLOW_MEDIA_DIR: /app/data/media
+      REDIS_URL: redis://:docflow-dev@redis-dev:6379/0
+      DOCFLOW_MEMORY_NAMESPACE: harness-v1
+      CHROMA_HOST: chromadb-dev
+      CHROMA_PORT: "8000"
+      CHROMA_PERSIST_DIRECTORY: /app/data/chroma
+      MYSQL_HOST: mysql-dev
+      MYSQL_PORT: "3306"
+      MYSQL_USER: docflow_dev
+      MYSQL_PASSWORD: docflow_dev
+      MYSQL_DATABASE: docflow_dev
+      SAG_RAG_MODE: ${SAG_RAG_MODE:-disabled}
+      SAG_RAG_URL: http://sag-retrieval-dev:8091
+      SAG_RAG_SERVICE_TOKEN: ${SAG_RAG_SERVICE_TOKEN:-}
+      SAG_RAG_STRATEGY: ${SAG_RAG_STRATEGY:-multi}
+      SAG_RAG_TIMEOUT_SECONDS: ${SAG_RAG_TIMEOUT_SECONDS:-12}
+      SAG_RAG_FALLBACK_TO_LEGACY: ${SAG_RAG_FALLBACK_TO_LEGACY:-1}
+      SAG_RAG_INDEX_REQUIRED: ${SAG_RAG_INDEX_REQUIRED:-0}
+      HITL_RISK_MODE: enforce
+      HITL_CHECKPOINT_ENABLED: "1"
+      HITL_UNIFIED_API_ENABLED: "1"
+      HITL_DAG_GATE_ENABLED: "0"
+      HITL_FEEDBACK_LEARNING_ENABLED: "0"
+      HITL_KNOWLEDGE_PROMOTION_ENABLED: "0"
+      AGENT_EVOLUTION_EVENT_COLLECTION_ENABLED: "1"
+      AGENT_EVOLUTION_CANDIDATE_STORE_ENABLED: "1"
+      AGENT_EVOLUTION_VALIDATION_PROMOTION_ENABLED: "1"
+      AGENT_EVOLUTION_MODE: demo
+      AGENT_EVOLUTION_AUTO_PROMOTION_ENABLED: "0"
+      HITL_CURSOR_SIGNING_KEY: ${HITL_CURSOR_SIGNING_KEY:?run scripts/bootstrap_dev_features.py first}
+      HITL_DATA_VOLUME_ROOT: /app/data
+      HITL_ARTIFACT_DIR: /app/data/hitl_artifacts
+      EVIDENCE_BOARD_MODE: ${EVIDENCE_BOARD_MODE:-shadow}
+      EVIDENCE_BOARD_CANARY_PERCENT: ${EVIDENCE_BOARD_CANARY_PERCENT:-0}
+      EVIDENCE_BOARD_EVENT_TRANSPORT: mysql_outbox
+      EVIDENCE_BOARD_MAX_ROUNDS: ${EVIDENCE_BOARD_MAX_ROUNDS:-12}
+      EVIDENCE_BOARD_MAX_REPLANS: ${EVIDENCE_BOARD_MAX_REPLANS:-2}
+      EVIDENCE_BOARD_WORK_ITEM_LEASE_SECONDS: ${EVIDENCE_BOARD_WORK_ITEM_LEASE_SECONDS:-120}
+      EVIDENCE_BOARD_MAX_REWORKS: ${EVIDENCE_BOARD_MAX_REWORKS:-2}
+      EVIDENCE_BOARD_REVIEW_POLICY_PATH: config/coordination/review_policies.yaml
+      EVIDENCE_BOARD_AGENT_REGISTRY_PATH: config/coordination/agent_registry.yaml
+      EVIDENCE_BOARD_RETENTION_POLICY_PATH: config/coordination/retention.yaml
+      DOCFLOW_DEPLOYMENT_TOPOLOGY: single_host
+      DOCFLOW_DATA_ENCRYPTION_ACTIVE_KEY_ID: dev-hitl-v1
+      DOCFLOW_DATA_ENCRYPTION_KEYS_PATH: /run/secrets/docflow-data-keys.json
+      CONTEXT_PACKAGE_ENABLED: "1"
+      PARALLEL_AGENT_CONTEXT_FORK_ENABLED: "1"
+      AGENT_HARNESS_DAG_EXECUTION_MODE: isolated
+      MEMORY_SCOPE_POLICY_ENABLED: "1"
+      REQUIRE_SESSION_LINK_STRICT: "1"
+      DEAD_LOOP_DETECTION_ENABLED: "1"
+      DEAD_LOOP_SAME_TOOL_THRESHOLD: "3"
+      DEAD_LOOP_SAME_PARAMS_THRESHOLD: "2"
+      DEAD_LOOP_NO_NEW_INFO_THRESHOLD: "3"
+      DEAD_LOOP_ALL_FAIL_THRESHOLD: "3"
+      MCP_ENABLED: "1"
+      MCP_ALLOW_ADHOC_COMMANDS: "0"
+      MCP_SERVER_REGISTRY: config/mcp_servers.dev.json
+      MCP_MAX_SERVERS_PER_SESSION: "8"
+      RAG_ONLINE_ALIGNMENT_MODE: enforce
+      RAG_RETRIEVAL_POLICY_VERSION: rse00-v2
+      RAG_POLICY_MIN_FINAL_SCORE: "0.08"
+      RAG_POLICY_RELATIVE_SCORE_FLOOR: "0.45"
+      RAG_POLICY_DYNAMIC_TOP_K: "1"
+      RAG_POLICY_EXACT_TERM_MIN_SCORE: ${RAG_POLICY_EXACT_TERM_MIN_SCORE:-0.08}
+      RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR: ${RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR:-0.45}
+      RAG_POLICY_SEMANTIC_MIN_SCORE: ${RAG_POLICY_SEMANTIC_MIN_SCORE:-0.08}
+      RAG_POLICY_SEMANTIC_RELATIVE_FLOOR: ${RAG_POLICY_SEMANTIC_RELATIVE_FLOOR:-0.45}
+      RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE: ${RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE:-0.08}
+      RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR: ${RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR:-0.45}
+      RERANKER_MODE: ${RERANKER_MODE:-disabled}
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANKER_DEVICE: ${RERANKER_DEVICE:-auto}
+      RERANKER_MAX_LENGTH: ${RERANKER_MAX_LENGTH:-512}
+      RERANKER_BATCH_SIZE: ${RERANKER_BATCH_SIZE:-8}
+      RERANKER_MAX_CANDIDATES: ${RERANKER_MAX_CANDIDATES:-20}
+      RERANKER_TIMEOUT_SECONDS: ${RERANKER_TIMEOUT_SECONDS:-3.0}
+      RERANKER_WARMUP: ${RERANKER_WARMUP:-true}
+      RERANKER_WARMUP_TIMEOUT_SECONDS: ${RERANKER_WARMUP_TIMEOUT_SECONDS:-120.0}
+      RERANKER_NORMALIZE_SCORES: ${RERANKER_NORMALIZE_SCORES:-true}
+      RERANKER_USE_FP16: ${RERANKER_USE_FP16:-true}
+      RERANKER_LOCAL_FILES_ONLY: ${RERANKER_LOCAL_FILES_ONLY:-false}
+      EVO_DOCUMENT_MODE: ${EVO_DOCUMENT_MODE:-disabled}
+      EVO_MEMORY_MODE: ${EVO_MEMORY_MODE:-disabled}
+      EVO_RERANK_URL: ${EVO_RERANK_URL:-}
+      EVO_RERANK_TOKEN: ${EVO_RERANK_TOKEN:-}
+      EVO_DOCUMENT_WEIGHT: ${EVO_DOCUMENT_WEIGHT:-0.50}
+      EVO_MEMORY_WEIGHT: ${EVO_MEMORY_WEIGHT:-0.50}
+      EVO_DOCUMENT_SEMANTIC_WEIGHT: ${EVO_DOCUMENT_SEMANTIC_WEIGHT:-0.80}
+      EVO_MEMORY_SEMANTIC_WEIGHT: ${EVO_MEMORY_SEMANTIC_WEIGHT:-0.80}
+      EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT: ${EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT:-0.50}
+      EVO_MEMORY_TEMPORAL_EVO_WEIGHT: ${EVO_MEMORY_TEMPORAL_EVO_WEIGHT:-0.50}
+      EVO_DOCUMENT_TEMPORAL_WEIGHT: ${EVO_DOCUMENT_TEMPORAL_WEIGHT:-0.65}
+      EVO_MEMORY_TEMPORAL_WEIGHT: ${EVO_MEMORY_TEMPORAL_WEIGHT:-0.65}
+      EVO_DOCUMENT_ADMISSION_POLICY: ${EVO_DOCUMENT_ADMISSION_POLICY:-protected_top_k}
+      EVO_MEMORY_ADMISSION_POLICY: ${EVO_MEMORY_ADMISSION_POLICY:-protected_top_k}
+      XLSX_INGEST_ENABLED: "1"
+      XLSX_OCR_INGEST_ENABLED: "1"
+      DOCUMENT_XLSX_PARTIAL_ON_LIMIT: "1"
+      PDF_OCR_INGEST_ENABLED: "1"
+    volumes:
+      - .:/app
+      - docflow-dev-data:/app/data
+      - ./.dev-secrets/hitl-keyring.json:/run/secrets/docflow-data-keys.json:ro
+    ports:
+      - "18011:8000"
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+      chromadb-dev:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks: [docflow-dev]
+
+  frontend-dev:
+    image: node:20-alpine
+    working_dir: /app/frontend
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_DOCFLOW_API_BASE_URL: http://localhost:18011
+      VITE_HITL_UI_ENABLED: "1"
+      VITE_REASONING_STREAMING_ENABLED: "1"
+    volumes:
+      - ./frontend:/app/frontend
+      - frontend-dev-node-modules:/app/frontend/node_modules
+    ports:
+      - "15173:5173"
+    depends_on:
+      docflow-dev:
+        condition: service_healthy
+    networks: [docflow-dev]
+
+networks:
+  docflow-dev:
+
+volumes:
+  mysql-dev-data:
+  elasticsearch-dev-data:
+  redis-dev-data:
+  chromadb-dev-data:
+  docflow-dev-data:
+  frontend-dev-node-modules:

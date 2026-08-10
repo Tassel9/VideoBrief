@@ -1,0 +1,14 @@
+case_id: "eval_020"
+category: "simple_direct"
+difficulty: "easy"
+description: "简单问候应直达不调工具"
+question: "你好"
+document_ids: []
+expected_answer_keywords:
+  - "你好"
+expected_tools: []
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 1
+min_expected_steps: 1
+requires_media: false

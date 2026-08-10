@@ -1,0 +1,198 @@
+@startuml DocFlow-组件架构图
+' =============================================================================
+' DocFlow v2.1 — 组件架构图 (Component Diagram)
+' 生成日期: 2026-06-16
+' =============================================================================
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #FEFEFE
+skinparam component {
+    BackgroundColor #F0F4FF
+    BorderColor #3366CC
+}
+skinparam node {
+    BackgroundColor #E8EAF6
+    BorderColor #7986CB
+}
+skinparam database {
+    BackgroundColor #E0F2F1
+    BorderColor #00897B
+}
+skinparam interface {
+    BackgroundColor #FFF8E1
+    BorderColor #FFC107
+}
+
+title DocFlow v2.1 — 组件架构图
+
+' ── 外部系统 ──
+actor User as "用户"
+node "飞书" as Feishu #ECEFF1
+cloud "LLM Providers" {
+    [DeepSeek API]
+    [Qwen API]
+    [Anthropic API]
+    [OpenAI API]
+}
+
+' ── 入口层 ──
+package "入口层 (Entry)" #E8F5E9 {
+    interface "HTTP REST" as REST #FFF8E1
+    interface "飞书 Webhook" as FH #FFF8E1
+    interface "飞书 WS" as FWS #FFF8E1
+
+    [FastAPI Server\n(api/main.py)] as API
+    [ChannelGateway\n(gateway/router.py)] as Gateway
+
+    REST -down-> API
+    FH -down-> API
+    FWS -down-> API
+    API --> Gateway
+}
+
+' ── 编排层 ──
+package "编排层 (Orchestration)" #E3F2FD {
+    [AgentOrchestrator\n(agents/orchestrator.py)] as Orch
+    [ExecutionRouter] as ERouter
+    [AutoRouter] as ARouter
+    [IntentRecognizer] as Intent
+
+    Gateway --> Orch
+    Orch --> ERouter
+    Orch --> ARouter
+    Orch --> Intent
+}
+
+' ── Agent 层 ──
+package "Agent 层 (Agents)" #F3E5F5 {
+    [GeneralAgent] as GA
+    [TechnicalAgent] as TA
+    [ReviewAgent] as RA
+    [CriticAgent] as Critic
+    [SupervisorAgent] as Sup
+    [ReActPlanner] as Planner
+    [ReActExecutor] as Executor
+}
+
+Orch --> GA
+Orch --> TA
+Orch --> RA
+Orch --> Critic
+Orch --> Sup
+GA --> Planner
+GA --> Executor
+
+' ── Agent 基础设施 ──
+package "Agent 基础设施 (Infrastructure)" #FFF8E1 {
+    [HookRegistry] as Hooks
+    [AgentPipeline] as Pipeline
+    [TaskSystem] as TaskSys
+    [BackgroundRunner] as BGRunner
+    [Scheduler] as Sched
+    [ApprovalLifecycle] as Approval
+    [WorkspaceManager] as WS
+    [PromptRegistry] as Prompts
+    [SkillScanner] as Skills
+}
+
+Orch --> Pipeline
+Orch --> TaskSys
+Orch --> BGRunner
+Orch --> Sched
+Orch --> Approval
+Orch --> WS
+Orch --> Prompts
+Orch --> Skills
+
+' ── 核心层 ──
+package "核心层 (Core)" #E8EAF6 {
+    [AsyncLLMClient] as LLM
+    [LLMProviderRouter] as ProviderRouter
+    [ModelRegistry] as ModelReg
+    [EmbeddingFactory] as Embed
+    [DocumentTextExtractor] as DocExtract
+    [MultimodalInput] as MMInput
+    [MultimodalExtraction] as MMExtract
+}
+
+LLM --> ProviderRouter
+ProviderRouter --> ModelReg
+Orch --> LLM
+
+' ── MCP / 工具层 ──
+package "MCP / 工具层 (MCP Tools)" #E0F2F1 {
+    [MCPToolManager] as ToolMgr
+    [CircuitBreaker] as CB
+    [DocumentKnowledgeBase\n(ChromaDB)] as DocKB
+    [DocumentSkillService] as DocSkills
+    [BM25Index] as BM25
+    [HybridRetriever] as HybRet
+    [KnowledgeBase] as KB
+    [WebSearch] as Web
+    [ActionAuditLogger] as Audit
+    [DocFlowMCPClient] as MCPClient
+}
+
+ToolMgr --> CB
+ToolMgr --> DocKB
+ToolMgr --> DocSkills
+ToolMgr --> KB
+ToolMgr --> Web
+ToolMgr --> Audit
+ToolMgr --> MCPClient
+DocSkills --> DocKB
+DocSkills --> BM25
+HybRet --> DocKB
+HybRet --> BM25
+
+Orch --> ToolMgr
+GA --> ToolMgr
+TA --> ToolMgr
+RA --> ToolMgr
+
+' ── 数据层 ──
+package "数据层 (Data)" #FCE4EC {
+    database "Redis\n(工作记忆/缓存)" as Redis #FFCDD2
+    database "ChromaDB\n(向量检索)" as Chroma #CE93D8
+    database "SQLite\n(文档元数据/任务)" as SQLite #90CAF9
+    database "File System\n(上传文档/媒体)" as FS #B0BEC5
+
+    [DocumentStore] as DocStore
+    [MediaStore] as MediaS
+    [ConversationMemory] as ConvMem
+    [AgentMemory] as AgentMem
+}
+
+DocStore --> SQLite
+MediaS --> FS
+ConvMem --> Redis
+ConvMem --> Chroma
+AgentMem --> Chroma
+DocKB --> Chroma
+
+' ── Worker 层 ──
+package "Worker 层 (Workers)" #EFEBE9 {
+    [DocumentWorker\n(Redis Stream)] as DocWorker
+}
+
+DocWorker --> DocStore
+DocWorker --> DocKB
+DocWorker --> DocSkills
+DocWorker --> Redis
+
+' ── 监控层 ──
+package "监控层 (Monitor)" #EEEEEE {
+    [HealthChecker] as Health
+    [PerformanceMonitor] as Perf
+}
+
+API --> Health
+API --> Perf
+
+' ── 外部 API 连接 ──
+LLM -right-> [DeepSeek API]
+LLM -right-> [Qwen API]
+LLM -right-> [Anthropic API]
+LLM -right-> [OpenAI API]
+
+@enduml

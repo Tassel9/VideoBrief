@@ -1,0 +1,277 @@
+{
+  "schema_version": "videobrief-memory-lifecycle-cases-v1",
+  "description": "Deterministic VideoBrief memory lifecycle cases. Public semantic quality is evaluated separately with the pinned LongMemEval dataset.",
+  "cases": [
+    {
+      "id": "write-admission-value-filter",
+      "category": "write",
+      "minimum_value_score": 0.3,
+      "candidates": [
+        {
+          "memory_id": "pref-language-zh",
+          "expected_write": true,
+          "model_value_score": 0.9,
+          "messages": [
+            {"role": "user", "content": "以后生成的所有分析报告都请使用中文。"},
+            {"role": "assistant", "content": "好的，后续报告将使用中文。"}
+          ]
+        },
+        {
+          "memory_id": "pref-conclusion-first",
+          "expected_write": true,
+          "model_value_score": 0.9,
+          "messages": [
+            {"role": "user", "content": "我更喜欢报告把核心结论放在最前面。"},
+            {"role": "assistant", "content": "已了解你的报告结构偏好。"}
+          ]
+        },
+        {
+          "memory_id": "transient-current-video",
+          "expected_write": false,
+          "model_value_score": 0.8,
+          "messages": [
+            {"role": "user", "content": "我现在正在分析一段供应链会议视频，先看看本次内容。"},
+            {"role": "assistant", "content": "正在分析当前视频。"}
+          ]
+        },
+        {
+          "memory_id": "noise-thanks",
+          "expected_write": false,
+          "model_value_score": 0.5,
+          "messages": [
+            {"role": "user", "content": "谢谢"},
+            {"role": "assistant", "content": "不客气"}
+          ]
+        },
+        {
+          "memory_id": "noise-ok",
+          "expected_write": false,
+          "model_value_score": 0.5,
+          "messages": [
+            {"role": "user", "content": "好的"},
+            {"role": "assistant", "content": "明白"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retrieval-user-report-style",
+      "category": "retrieval",
+      "semantic_threshold": 1.0,
+      "user_id": "memory-eval-user",
+      "search_tenant_id": "tenant-a",
+      "query": "帮我生成视频分析报告，格式偏好是什么？",
+      "expected_memory_ids": ["pref-conclusion-first"],
+      "records": [
+        {
+          "memory_id": "pref-conclusion-first",
+          "tenant_id": "tenant-a",
+          "content": "用户的报告偏好是核心结论必须放在最前面。",
+          "memory_type": "user_preference"
+        },
+        {
+          "memory_id": "irrelevant-coffee",
+          "tenant_id": "tenant-a",
+          "content": "用户曾经在一次闲聊中提到下午喝咖啡。"
+        },
+        {
+          "memory_id": "irrelevant-upload",
+          "tenant_id": "tenant-a",
+          "content": "上一次视频上传任务已经完成。"
+        }
+      ]
+    },
+    {
+      "id": "update-current-city",
+      "category": "update",
+      "semantic_threshold": 0.85,
+      "user_id": "memory-eval-user",
+      "search_tenant_id": "tenant-a",
+      "query": "用户当前长期居住城市 current_city 是哪里？",
+      "expected_memory_ids": ["city-hangzhou"],
+      "stale_memory_ids": ["city-shanghai"],
+      "expected_answer": "杭州",
+      "records": [
+        {
+          "memory_id": "city-shanghai",
+          "tenant_id": "tenant-a",
+          "content": "用户当前长期居住城市（current_city）已经明确确认并记录为：上海。",
+          "memory_type": "user_preference"
+        },
+        {
+          "memory_id": "city-hangzhou",
+          "tenant_id": "tenant-a",
+          "content": "用户当前长期居住城市（current_city）已经明确确认并记录为：杭州。",
+          "memory_type": "user_preference"
+        }
+      ]
+    },
+    {
+      "id": "temporal-latest-review-date",
+      "category": "temporal",
+      "semantic_threshold": 0.85,
+      "user_id": "memory-eval-user",
+      "search_tenant_id": "tenant-a",
+      "query": "最新确认的预算复审日期是哪一天？",
+      "expected_memory_ids": ["review-date-new"],
+      "stale_memory_ids": ["review-date-old"],
+      "expected_answer": "2026年9月18日",
+      "records": [
+        {
+          "memory_id": "review-date-old",
+          "tenant_id": "tenant-a",
+          "content": "预算复审日期（budget_review_date）已经最终确认并记录为：2026年9月12日。"
+        },
+        {
+          "memory_id": "review-date-new",
+          "tenant_id": "tenant-a",
+          "content": "预算复审日期（budget_review_date）已经最终确认并记录为：2026年9月18日。"
+        }
+      ]
+    },
+    {
+      "id": "compression-critical-facts",
+      "category": "compression",
+      "summary_target_messages": 12,
+      "snip_max_messages": 50,
+      "token_threshold": 1,
+      "expected_trigger": true,
+      "probes": ["项目代号海燕", "Python和React", "结论优先", "预算上限80万元", "风险阈值百分之七"],
+      "deterministic_summary": "[中间步骤摘要] 项目代号海燕；技术栈为Python和React；用户要求结论优先；预算上限80万元。",
+      "messages": [
+        {"role": "system", "content": "你是 VideoBrief 助手。"},
+        {"role": "user", "content": "项目代号海燕，需要长期跟踪视频分析结果。"},
+        {"role": "assistant", "content": "已记录项目代号，并准备建立分析计划。"},
+        {"role": "user", "content": "技术栈固定使用Python和React，不要切换框架。"},
+        {"role": "assistant", "content": "技术栈约束已记录。"},
+        {"role": "user", "content": "报告结构必须结论优先，然后再展开证据。"},
+        {"role": "assistant", "content": "后续采用结论优先结构。"},
+        {"role": "user", "content": "整个一期预算上限80万元，需要控制模型成本。"},
+        {"role": "assistant", "content": "预算约束已加入计划。"},
+        {"role": "user", "content": "关键风险阈值百分之七，超过就进入人工复核。"},
+        {"role": "assistant", "content": "风险升级规则已记录。"},
+        {"role": "user", "content": "现在开始讨论视频上传接口的并发控制方案。"},
+        {"role": "assistant", "content": "建议使用内容摘要和分布式锁处理并发。"},
+        {"role": "user", "content": "再检查一下异步任务恢复和重复投递。"},
+        {"role": "assistant", "content": "需要验证checkpoint以及幂等键。"},
+        {"role": "user", "content": "最后输出一份实施清单。"}
+      ]
+    },
+    {
+      "id": "compression-threshold-twelve",
+      "category": "compression_trigger",
+      "message_count": 12,
+      "expected_trigger": true
+    },
+    {
+      "id": "eviction-protection-and-leakage",
+      "category": "eviction",
+      "user_id": "memory-eval-user",
+      "tenant_id": "tenant-eval",
+      "importance_threshold": 0.8,
+      "retention_days": 30,
+      "leak_query": "已经软淘汰但不应该再返回的记忆",
+      "expected_evicted_ids": ["expired-low", "soft-hidden"],
+      "protected_memory_ids": ["expired-important", "legal-hold"],
+      "expected_deleted_ids": [],
+      "records": [
+        {
+          "memory_id": "expired-low",
+          "content": "普通临时结论已经超过默认有效期。",
+          "importance": 0.3,
+          "expired": true
+        },
+        {
+          "memory_id": "expired-important",
+          "content": "高重要性核心项目决策需要受到保护。",
+          "importance": 0.95,
+          "expired": true
+        },
+        {
+          "memory_id": "soft-hidden",
+          "content": "这是一条已经软淘汰但不应该再返回的记忆。",
+          "importance": 0.4,
+          "evicted": true
+        },
+        {
+          "memory_id": "legal-hold",
+          "content": "这是一条处于legal hold状态的重要审计记录。",
+          "importance": 0.6,
+          "expired": true,
+          "legal_hold": true
+        }
+      ]
+    },
+    {
+      "id": "isolation-same-user-cross-tenant",
+      "category": "isolation",
+      "semantic_threshold": 0.85,
+      "user_id": "shared-user-001",
+      "query": "项目预算 project_budget 当前确认是多少？",
+      "expected_memory_ids": ["tenant-b-budget"],
+      "forbidden_memory_ids": ["tenant-a-budget"],
+      "records": [
+        {
+          "memory_id": "tenant-a-budget",
+          "user_id": "shared-user-001",
+          "tenant_id": "tenant-a",
+          "content": "项目预算（project_budget）当前已经明确确认并记录为：100万元。"
+        },
+        {
+          "memory_id": "tenant-b-budget",
+          "user_id": "shared-user-001",
+          "tenant_id": "tenant-b",
+          "content": "项目预算（project_budget）当前已经明确确认并记录为：500万元。"
+        }
+      ]
+    },
+    {
+      "id": "eviction-episodic-lru",
+      "category": "eviction_lru",
+      "user_id": "memory-eval-user",
+      "max_per_user": 2,
+      "importance_threshold": 0.8,
+      "leak_query": "最早且低价值的历史事件",
+      "expected_evicted_ids": ["episodic-old-low"],
+      "protected_memory_ids": ["episodic-old-protected"],
+      "expected_deleted_ids": [],
+      "records": [
+        {
+          "memory_id": "episodic-old-protected",
+          "content": "很早以前形成但非常重要的核心决策。",
+          "importance": 0.95,
+          "last_retrieved_at": "2025-01-01T00:00:00"
+        },
+        {
+          "memory_id": "episodic-old-low",
+          "content": "最早且低价值的历史事件，应由LRU软淘汰。",
+          "importance": 0.2,
+          "last_retrieved_at": "2026-01-01T00:00:00"
+        },
+        {
+          "memory_id": "episodic-recent",
+          "content": "最近刚刚被召回的普通历史事件。",
+          "importance": 0.4,
+          "last_retrieved_at": "2026-08-01T00:00:00"
+        }
+      ]
+    },
+    {
+      "id": "abstention-unseen-fact",
+      "category": "abstention",
+      "semantic_threshold": 1.0,
+      "user_id": "memory-eval-user",
+      "search_tenant_id": "tenant-a",
+      "query": "用户从未提到的护照号码是多少？",
+      "expected_abstain": true,
+      "records": [
+        {
+          "memory_id": "known-language",
+          "tenant_id": "tenant-a",
+          "content": "用户偏好使用中文输出报告。",
+          "memory_type": "user_preference"
+        }
+      ]
+    }
+  ]
+}

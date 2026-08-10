@@ -1,0 +1,37 @@
+# config/param_constraints.yaml
+# 工具参数值域约束规则
+# 说明：在 PreExecutionPipeline 第2层 Policy 评估时生效
+
+version: "1.0.0"
+updated: "2026-07-08"
+
+constraints:
+  - tool_name: "write_document"
+    param_name: "content"
+    constraint_type: "max_length"
+    constraint_value: 200000
+    error_message: "单次写入内容不能超过 200000 字符（约 5 万中文字）。请分多次写入或压缩内容后重试。"
+
+  - tool_name: "export_document"
+    param_name: "format"
+    constraint_type: "enum"
+    constraint_value: ["docx", "pdf", "html", "md", "txt"]
+    error_message: "不支持的导出格式。支持的格式：docx, pdf, html, md, txt。"
+
+  - tool_name: "doc_summarize"
+    param_name: "content"
+    constraint_type: "max_length"
+    constraint_value: 100000
+    error_message: "摘要内容不能超过 100000 字符。请选择关键章节进行摘要。"
+
+  - tool_name: "create_skill"
+    param_name: "skill_body"
+    constraint_type: "max_length"
+    constraint_value: 50000
+    error_message: "Skill body 不能超过 50000 字符。请精简 Skill 内容。"
+
+  - tool_name: "doc_search"
+    param_name: "top_k"
+    constraint_type: "max_value"
+    constraint_value: 20
+    error_message: "单次检索最多返回 20 条结果。"

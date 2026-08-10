@@ -1,0 +1,49 @@
+# DocFlow 依赖清单
+
+# ── Web 框架 ──────────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pydantic==2.10.3
+python-multipart==0.0.12    # FastAPI 文件上传支持
+
+# ── 数据存储 ──────────────────────────────────────────────────────────────────
+redis==5.2.1
+PyMySQL==1.1.1
+chromadb==0.5.23           # 向量数据库（长期记忆）
+posthog>=2.4,<5            # Chroma 0.5.x 仍调用旧版 positional capture API
+aio-pika==9.5.7            # 视频任务 RabbitMQ 持久队列
+minio==7.2.15              # 视频原文件与关键帧对象存储
+
+# ── 监控 ──────────────────────────────────────────────────────────────────────
+prometheus-client==0.21.1
+
+# ── HTTP 客户端 ───────────────────────────────────────────────────────────────
+httpx==0.28.1              # monitor/performance_monitor.py webhook 告警
+
+# ── 工具 ──────────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+pyyaml==6.0.2               # YAML 解析（eval_loader 评测用例加载）
+pypdf==6.12.2               # PDF 文本抽取
+openpyxl==3.1.5             # XLSX structured extraction
+pypdfium2==4.30.0           # selective scanned-PDF rendering for OCR
+Pillow>=10.4.0,<12          # evaluation image generation and PDF page rendering
+python-docx==1.2.0          # Word DOCX 文本抽取 + 导出
+reportlab>=4.0             # PDF 导出引擎
+python-pptx==1.0.2          # PowerPoint PPTX 文本抽取
+pycryptodome==3.21.0        # AES 加解密（飞书事件加密策略）
+cryptography>=42.0          # AES-GCM 数据/检查点加密（core/encryption.py）
+PyJWT[crypto]>=2.8.0        # 生产 OIDC/JWT 签名、issuer、audience 校验
+
+# ── RAG 检索增强（Phase 3 混合检索 + Phase 2 中文 Embedding）───────────────
+rank-bm25==0.2.2           # BM25 关键词检索
+jieba==0.42.1              # 中文分词
+sentence-transformers>=2.7.0  # R-RAG03 中文 Embedding（bge-large-zh-v1.5 等）
+transformers>=4.46,<5         # BGE CrossEncoder 直接推理（兼容 Chroma 的 tokenizers 上限）
+torch>=2.2                    # BGE CrossEncoder 后端；GPU 部署请使用 CUDA wheel/image
+
+# ── 飞书（Lark）集成 ──────────────────────────────────────────────────────────
+lark-oapi>=1.6.0           # 飞书服务端 SDK（长连接 WS + 事件处理 + API 调用）
+pycryptodome==3.21.0       # AES 加解密（飞书事件加密策略）
+
+# ── Web 搜索 ──────────────────────────────────────────────────────────────────
+# DuckDuckGo Lite/HTML 零依赖方案（仅需 httpx，已安装）

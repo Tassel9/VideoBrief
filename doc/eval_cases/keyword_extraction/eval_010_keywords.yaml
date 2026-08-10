@@ -1,0 +1,15 @@
+case_id: "eval_010"
+category: "keyword_extraction"
+difficulty: "easy"
+description: "提取文档关键词"
+question: "提取这份文档的五个关键词"
+document_ids: []
+expected_answer_keywords:
+  - "关键词"
+expected_tools:
+  - "doc_keywords"
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

@@ -1,0 +1,18 @@
+# Local code-sync image for an already built DocFlow production base.
+# CI and release builds must continue to use Dockerfile target=production.
+ARG DOCFLOW_BASE_IMAGE=docflow-docflow:latest
+FROM ${DOCFLOW_BASE_IMAGE} AS local-sync
+
+USER root
+WORKDIR /app
+
+# Remove the previous application tree so retired files cannot survive a COPY
+# overlay. Persistent Docker volumes are not mounted while an image is built.
+RUN find /app -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+
+COPY --chown=docflow:docflow . .
+RUN python scripts/verify_harness_retirement.py && \
+    mkdir -p /app/data/chroma /app/data/docflow /app/data/uploads /app/logs /app/config && \
+    chown -R docflow:docflow /app
+
+USER docflow

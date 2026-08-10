@@ -1,0 +1,77 @@
+{
+  "schema_version": "docflow-evo-release-metrics-v1",
+  "status": "engineering_complete_external_generalization_gate_failed",
+  "real_query_freeze_status": "blocked_missing_frozen_real_queries",
+  "control": {
+    "metrics": {
+      "recall_at_5": 0.99,
+      "precision_at_5": 0.242,
+      "context_precision_at_5": 0.298,
+      "precision_at_returned": null,
+      "context_precision_at_returned": null,
+      "refusal_accuracy": 0.625,
+      "paired_macro_delta": 0.0078,
+      "paired_bootstrap_ci_low": 0.0034,
+      "memory_precision_at_3": null,
+      "latest_state_accuracy": null,
+      "stale_memory_suppression": null,
+      "order_gain": null,
+      "longmemeval_relative_gain": null,
+      "evo_service_p95_ms": null,
+      "e2e_p95_growth": null,
+      "cost_growth": null,
+      "top5_jaccard": null,
+      "scope_partition_leakage": 0
+    }
+  },
+  "candidates": {
+    "0.8B": {
+      "status": "v3_synthetic_validation_passed_longmemeval_v3_failed",
+      "release_score_eligible": false,
+      "metrics": {
+        "evo_service_p95_ms": 2156.0
+      }
+    },
+    "4B": {
+      "status": "not_run",
+      "metrics": {}
+    }
+  },
+  "development_evidence": {
+    "validation_report": "doc/analysis/EVO_LOCAL_08B_EVAL_V3_VALIDATION.json",
+    "validation_ledger": "doc/analysis/EVO_LOCAL_08B_EVAL_V3_VALIDATION_LEDGER.json",
+    "synthetic_only": true,
+    "metrics": {
+      "quality_macro": 0.898188,
+      "recall_at_5": 0.895833,
+      "hit_at_1": 0.98125,
+      "mrr": 0.990625,
+      "precision_at_returned": 0.6875,
+      "latest_state_accuracy": 1.0,
+      "stale_memory_suppression": 1.0,
+      "historical_accuracy": 1.0,
+      "order_gain": 0.4,
+      "top5_jaccard": 1.0,
+      "scope_partition_leakage": 0
+    }
+  },
+  "external_benchmark": {
+    "report": "doc/analysis/EVO_LOCAL_08B_LONGMEMEVAL_RETRIEVAL_V3.json",
+    "retrieval_case_count": 470,
+    "session_candidate_recall_at_20": 0.992553,
+    "turn_candidate_recall_at_32": 0.775284,
+    "evidence_payload_coverage": 0.858437,
+    "protected_pool_member_consistency": 0.983722,
+    "full_vs_control_recall_at_5": -0.010355,
+    "full_vs_control_hit_at_1": -0.076596,
+    "full_vs_control_mrr_at_5": -0.043227,
+    "full_vs_policy_macro_delta": -0.017045,
+    "full_vs_policy_bootstrap_ci_low": -0.031501,
+    "gate_passed": false
+  },
+  "release_signatures": {
+    "independent_judge": false,
+    "human_review": false,
+    "release_ledger": false
+  }
+}

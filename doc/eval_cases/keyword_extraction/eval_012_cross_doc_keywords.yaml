@@ -1,0 +1,21 @@
+# 关键词抽取 — 跨文档关键词对比
+case_id: eval_012_cross_doc_keywords
+category: keyword_extraction
+difficulty: medium
+question: "对比项目A和项目B的关键风险点，列出共同关注的领域"
+document_ids: []
+expected_answer_keywords:
+  - "风险"
+  - "项目A"
+  - "项目B"
+  - "对比"
+expected_tools:
+  - "knowledge_search"
+  - "doc_search"
+expected_strategy: "planSolve"
+max_expected_steps: 4
+min_expected_steps: 2
+tags:
+  - "跨文档"
+  - "对比"
+  - "风险"

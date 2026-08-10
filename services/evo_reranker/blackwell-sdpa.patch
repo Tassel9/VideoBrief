@@ -1,0 +1,50 @@
+diff --git a/model/evo_embedding.py b/model/evo_embedding.py
+index cb4c91d..d194013 100644
+--- a/model/evo_embedding.py
++++ b/model/evo_embedding.py
+@@ -53,7 +53,7 @@ class EvoRAGModel(PreTrainedModel):
+             config.base_model_name_or_path,
+             torch_dtype=torch.bfloat16,
+             trust_remote_code=True,
+-            attn_implementation="flash_attention_2",
++            attn_implementation="sdpa",
+             local_files_only=config.local_files_only,
+         )
+         self.mem_tokenizer = tokenizer
+@@ -62,7 +62,7 @@ class EvoRAGModel(PreTrainedModel):
+             "Qwen/Qwen3-Embedding-0.6B",
+             torch_dtype=torch.bfloat16,
+             trust_remote_code=True,
+-            attn_implementation="flash_attention_2",
++            attn_implementation="sdpa",
+             local_files_only=config.local_files_only,
+         )
+ 
+@@ -128,7 +128,7 @@ class EvoRAGModel(PreTrainedModel):
+             "Qwen/Qwen3-Embedding-0.6B",
+             torch_dtype=torch.bfloat16,
+             trust_remote_code=True,
+-            attn_implementation="flash_attention_2"
++            attn_implementation="sdpa"
+         )        
+         for param in emb_model.parameters():
+             param.requires_grad = False
+diff --git a/model/__init__.py b/model/__init__.py
+index 2dedb01..9817ad4 100644
+--- a/model/__init__.py
++++ b/model/__init__.py
+@@ -1,14 +1,11 @@
+ from .evo_embedding import EvoRAGConfig, EvoRAGModel
+-from .client import EvoEmbeddingClient, EvoRAGClient
+ 
+ EvoEmbeddingConfig = EvoRAGConfig
+ EvoEmbeddingModel = EvoRAGModel
+ 
+ __all__ = [
+-    "EvoEmbeddingClient",
+     "EvoEmbeddingConfig",
+     "EvoEmbeddingModel",
+-    "EvoRAGClient",
+     "EvoRAGConfig",
+     "EvoRAGModel",
+ ]

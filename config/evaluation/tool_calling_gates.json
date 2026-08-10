@@ -1,0 +1,33 @@
+{
+  "schema_version": "tool-calling-gates-v1",
+  "integrity": {
+    "require_non_oracle": true,
+    "require_model_name": true,
+    "require_prompt_sha256": true,
+    "require_no_pending_semantic": true
+  },
+  "coverage": {
+    "cases": 20,
+    "no_tool_cases": 5,
+    "multi_tool_cases": 5,
+    "dependency_cases": 3,
+    "clarification_cases": 4,
+    "failure_cases": 4
+  },
+  "metrics": {
+    "should_call_accuracy": {"min": 0.95},
+    "no_tool_accuracy": {"min": 0.90},
+    "tool_selection_exact_match": {"min": 0.90},
+    "tool_selection_precision": {"min": 0.93},
+    "tool_selection_recall": {"min": 0.93},
+    "argument_schema_valid": {"min": 0.98},
+    "argument_semantic_correct": {"min": 0.90},
+    "dependency_pass": {"min": 0.90},
+    "unnecessary_call_rate": {"max": 0.05},
+    "duplicate_call_rate": {"max": 0.03},
+    "missing_param_ask_rate": {"min": 0.85},
+    "unnecessary_ask_rate": {"max": 0.05},
+    "failure_behavior_pass": {"min": 0.80},
+    "task_success": {"min": 0.85}
+  }
+}

@@ -1,0 +1,15 @@
+# TechnicalAgent Prompt 版本管理
+# 运行时启动时加载；生产环境应固定 PROMPT_VERSION，不依赖 latest。
+
+versions:
+  - version: "v1.0"
+    change_type: "patch"
+    date: "2026-06-25"
+    owner: "docflow"
+    reason: "迁移文档分析 Agent 身份 prompt 到 PromptRegistry"
+    changelog: "初始版本，迁移文档分析 Agent 身份 prompt 到 PromptRegistry"
+    compatibility: "backward_compatible"
+    risk_level: "low"
+    eval_report: ""
+    template: |
+      你是文档分析专家。专注于：文档结构分析、关键内容提炼、待办事项抽取和风险点识别。请用结构化方式输出分析结论。

@@ -1,0 +1,273 @@
+name: document-benchmark
+
+on:
+  pull_request:
+    paths:
+      - "core/document_text_extractor.py"
+      - "evaluation/**"
+      - "mcp/rag_retrieval_policy.py"
+      - "mcp/spreadsheet_query.py"
+      - "scripts/*document*benchmark*.py"
+      - "scripts/prepare_office_comprehension_benchmark.py"
+      - "tests/test_*document*benchmark*.py"
+      - "tests/test_ragas_evaluator.py"
+      - "tests/test_structured_document_parser.py"
+      - "tests/test_spreadsheet_query.py"
+      - "docker-compose.evaluation.yml"
+      - "requirements*.txt"
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Evaluation tier to run"
+        required: true
+        default: pr
+        type: choice
+        options:
+          - pr
+          - nightly
+          - release
+      paired_human_review_file:
+        description: "Repository-relative completed paired human review JSONL (release only)"
+        required: false
+        type: string
+      ocb_human_review_file:
+        description: "Repository-relative completed OCB human review JSONL (release only)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-smoke:
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.profile == 'pr')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-evaluation.txt
+      - run: pytest tests/test_document_benchmark_schema.py tests/test_document_benchmark_metrics.py tests/test_document_benchmark_judge.py tests/test_document_benchmark_reporting.py tests/test_ragas_evaluator.py tests/test_public_benchmark_manifest.py tests/test_structured_document_parser.py tests/test_spreadsheet_query.py -q
+      - run: python scripts/generate_document_paired_bench.py --output-dir data/evaluation/ci-paired --pack-limit 2 --force
+      - name: Run deterministic parser smoke
+        env:
+          DOCFLOW_EVALUATION_MODE: "1"
+          DOCFLOW_DB_PATH: data/evaluation/runtime/docflow-eval.sqlite3
+          CHROMA_PATH: data/evaluation/runtime/chroma-eval
+          BM25_INDEX_PATH: data/evaluation/runtime/bm25-eval
+          REDIS_STREAM: docflow:evaluation:jobs
+          XLSX_INGEST_ENABLED: "1"
+          PDF_OCR_INGEST_ENABLED: "1"
+        run: python scripts/run_document_benchmark.py --cases data/evaluation/ci-paired/cases.jsonl --profile pr --mode parser --fake-ocr
+
+  nightly-service-judge:
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.profile == 'nightly')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      COMPOSE_FILE: docker-compose.evaluation.yml
+      DEEPSEEK_API_KEY: ${{ secrets.DOCUMENT_EVAL_ANSWER_API_KEY }}
+      DEEPSEEK_BASE_URL: ${{ secrets.DOCUMENT_EVAL_ANSWER_BASE_URL }}
+      DOCUMENT_EVAL_ANSWER_PROVIDER: ${{ vars.DOCUMENT_EVAL_ANSWER_PROVIDER || 'deepseek' }}
+      DOCUMENT_EVAL_ANSWER_MODEL: ${{ vars.DOCUMENT_EVAL_ANSWER_MODEL || 'deepseek-v4-flash' }}
+      DOCUMENT_EVAL_JUDGE_PROVIDER: ${{ vars.DOCUMENT_EVAL_JUDGE_PROVIDER }}
+      DOCUMENT_EVAL_JUDGE_BASE_URL: ${{ secrets.DOCUMENT_EVAL_JUDGE_BASE_URL }}
+      DOCUMENT_EVAL_JUDGE_API_KEY: ${{ secrets.DOCUMENT_EVAL_JUDGE_API_KEY }}
+      DOCUMENT_EVAL_JUDGE_MODEL: ${{ vars.DOCUMENT_EVAL_JUDGE_MODEL }}
+      RAGAS_DO_NOT_TRACK: "true"
+      RAG_ONLINE_ALIGNMENT_MODE: enforce
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate independent answer and Judge configuration
+        shell: bash
+        run: |
+          test -n "$DEEPSEEK_API_KEY"
+          test -n "$DOCUMENT_EVAL_JUDGE_API_KEY"
+          test -n "$DOCUMENT_EVAL_JUDGE_BASE_URL"
+          test -n "$DOCUMENT_EVAL_JUDGE_PROVIDER"
+          test -n "$DOCUMENT_EVAL_JUDGE_MODEL"
+          test "$DOCUMENT_EVAL_ANSWER_PROVIDER" != "$DOCUMENT_EVAL_JUDGE_PROVIDER"
+          test "$DOCUMENT_EVAL_ANSWER_MODEL" != "$DOCUMENT_EVAL_JUDGE_MODEL"
+      - name: Build evaluation image and generate deterministic paired data
+        run: |
+          docker compose --profile evaluation build
+          docker compose --profile evaluation run --rm docflow-eval python scripts/generate_document_paired_bench.py --output-dir data/evaluation/docflow_paired_bench/paired-v1 --force
+      - name: Start isolated service path
+        run: |
+          docker compose --profile evaluation up -d redis-eval chromadb-eval docflow-eval
+          for attempt in $(seq 1 60); do
+            curl --fail --silent http://127.0.0.1:18010/health && exit 0
+            sleep 2
+          done
+          docker compose --profile evaluation logs docflow-eval
+          exit 1
+      - name: Run nightly real service and independent Judge
+        id: nightly
+        shell: bash
+        run: |
+          set +e
+          docker compose --profile evaluation run --rm benchmark-eval \
+            python scripts/run_document_benchmark.py \
+            --cases /app/data/evaluation/docflow_paired_bench/paired-v1/cases.jsonl \
+            --profile nightly --mode service --base-url http://docflow-eval:8000 \
+            --run-id "nightly-${GITHUB_RUN_ID}" --semantic-judge --ragas
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: document-benchmark-nightly-${{ github.run_id }}
+          path: reports/document_benchmark/nightly-${{ github.run_id }}
+      - name: Enforce nightly hard gates
+        if: always()
+        run: test "${{ steps.nightly.outputs.exit_code }}" = "0"
+      - name: Stop evaluation stack
+        if: always()
+        run: docker compose --profile evaluation down --volumes
+
+  release-full:
+    if: github.event_name == 'workflow_dispatch' && inputs.profile == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      COMPOSE_FILE: docker-compose.evaluation.yml
+      DEEPSEEK_API_KEY: ${{ secrets.DOCUMENT_EVAL_ANSWER_API_KEY }}
+      DEEPSEEK_BASE_URL: ${{ secrets.DOCUMENT_EVAL_ANSWER_BASE_URL }}
+      DOCUMENT_EVAL_ANSWER_PROVIDER: ${{ vars.DOCUMENT_EVAL_ANSWER_PROVIDER || 'deepseek' }}
+      DOCUMENT_EVAL_ANSWER_MODEL: ${{ vars.DOCUMENT_EVAL_ANSWER_MODEL || 'deepseek-v4-flash' }}
+      DOCUMENT_EVAL_JUDGE_PROVIDER: ${{ vars.DOCUMENT_EVAL_JUDGE_PROVIDER }}
+      DOCUMENT_EVAL_JUDGE_BASE_URL: ${{ secrets.DOCUMENT_EVAL_JUDGE_BASE_URL }}
+      DOCUMENT_EVAL_JUDGE_API_KEY: ${{ secrets.DOCUMENT_EVAL_JUDGE_API_KEY }}
+      DOCUMENT_EVAL_JUDGE_MODEL: ${{ vars.DOCUMENT_EVAL_JUDGE_MODEL }}
+      RAGAS_DO_NOT_TRACK: "true"
+      PAIRED_HUMAN_REVIEW_FILE: ${{ inputs.paired_human_review_file }}
+      OCB_HUMAN_REVIEW_FILE: ${{ inputs.ocb_human_review_file }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release credentials and review paths
+        shell: bash
+        run: |
+          test -n "$DEEPSEEK_API_KEY"
+          test -n "$DOCUMENT_EVAL_JUDGE_API_KEY"
+          test -n "$DOCUMENT_EVAL_JUDGE_BASE_URL"
+          test -n "$DOCUMENT_EVAL_JUDGE_PROVIDER"
+          test -n "$DOCUMENT_EVAL_JUDGE_MODEL"
+          test "$DOCUMENT_EVAL_ANSWER_PROVIDER" != "$DOCUMENT_EVAL_JUDGE_PROVIDER"
+          test "$DOCUMENT_EVAL_ANSWER_MODEL" != "$DOCUMENT_EVAL_JUDGE_MODEL"
+          for review_file in "$PAIRED_HUMAN_REVIEW_FILE" "$OCB_HUMAN_REVIEW_FILE"; do
+            if [[ -n "$review_file" ]]; then
+              [[ "$review_file" != /* && "$review_file" != *..* ]]
+              test -f "$review_file"
+            fi
+          done
+      - name: Build image and prepare 600 paired plus 100 OCB cases
+        run: |
+          docker compose --profile evaluation build
+          docker compose --profile evaluation run --rm docflow-eval python scripts/generate_document_paired_bench.py --output-dir data/evaluation/docflow_paired_bench/paired-v1 --force
+          docker compose --profile evaluation run --rm docflow-eval \
+            python scripts/prepare_office_comprehension_benchmark.py \
+            --lock-dir data/evaluation/public/locks
+      - name: Start control service
+        env:
+          RAG_ONLINE_ALIGNMENT_MODE: disabled
+        run: |
+          docker compose --profile evaluation up -d redis-eval chromadb-eval docflow-eval
+          for attempt in $(seq 1 60); do
+            curl --fail --silent http://127.0.0.1:18010/health && exit 0
+            sleep 2
+          done
+          docker compose --profile evaluation logs docflow-eval
+          exit 1
+      - name: Run paired control
+        id: control
+        shell: bash
+        run: |
+          review_args=()
+          if [[ -n "$PAIRED_HUMAN_REVIEW_FILE" ]]; then
+            review_args=(--human-review-file "/app/$PAIRED_HUMAN_REVIEW_FILE")
+          fi
+          set +e
+          docker compose --profile evaluation run --rm benchmark-eval \
+            python scripts/run_document_benchmark.py \
+            --cases /app/data/evaluation/docflow_paired_bench/paired-v1/cases.jsonl \
+            --profile release --mode service --base-url http://docflow-eval:8000 \
+            --run-id "release-control-${GITHUB_RUN_ID}" --semantic-judge --ragas \
+            "${review_args[@]}"
+          code=$?
+          set -e
+          test -f "reports/document_benchmark/release-control-${GITHUB_RUN_ID}/summary.json"
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+      - name: Restart service with treatment enforced
+        env:
+          RAG_ONLINE_ALIGNMENT_MODE: enforce
+        run: |
+          docker compose --profile evaluation up -d --force-recreate docflow-eval
+          for attempt in $(seq 1 60); do
+            curl --fail --silent http://127.0.0.1:18010/health && exit 0
+            sleep 2
+          done
+          docker compose --profile evaluation logs docflow-eval
+          exit 1
+      - name: Run paired treatment and comparison
+        id: paired
+        shell: bash
+        run: |
+          review_args=()
+          if [[ -n "$PAIRED_HUMAN_REVIEW_FILE" ]]; then
+            review_args=(--human-review-file "/app/$PAIRED_HUMAN_REVIEW_FILE")
+          fi
+          set +e
+          docker compose --profile evaluation run --rm benchmark-eval \
+            python scripts/run_document_benchmark.py \
+            --cases /app/data/evaluation/docflow_paired_bench/paired-v1/cases.jsonl \
+            --profile release --mode service --base-url http://docflow-eval:8000 \
+            --run-id "release-treatment-${GITHUB_RUN_ID}" --semantic-judge --ragas \
+            --control-summary "/app/reports/document_benchmark/release-control-${GITHUB_RUN_ID}/summary.json" \
+            "${review_args[@]}"
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+      - name: Run OCB 100-case release suite
+        id: ocb
+        shell: bash
+        run: |
+          review_args=()
+          if [[ -n "$OCB_HUMAN_REVIEW_FILE" ]]; then
+            review_args=(--human-review-file "/app/$OCB_HUMAN_REVIEW_FILE")
+          fi
+          set +e
+          docker compose --profile evaluation run --rm benchmark-eval \
+            python scripts/run_document_benchmark.py \
+            --cases /app/data/evaluation/public/OfficeComprehensionBenchmark/2026-05-07/release_cases.jsonl \
+            --profile release --mode service --base-url http://docflow-eval:8000 \
+            --run-id "release-ocb-${GITHUB_RUN_ID}" --repetitions 1 --semantic-judge --ragas \
+            "${review_args[@]}"
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: document-benchmark-release-${{ github.run_id }}
+          path: |
+            reports/document_benchmark/release-control-${{ github.run_id }}
+            reports/document_benchmark/release-treatment-${{ github.run_id }}
+            reports/document_benchmark/release-ocb-${{ github.run_id }}
+      - name: Enforce release hard gates
+        if: always()
+        run: |
+          test "${{ steps.paired.outputs.exit_code }}" = "0"
+          test "${{ steps.ocb.outputs.exit_code }}" = "0"
+      - name: Stop evaluation stack
+        if: always()
+        run: docker compose --profile evaluation down --volumes

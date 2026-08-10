@@ -1,0 +1,251 @@
+name: docflow-evaluation
+
+services:
+  mysql-eval:
+    image: mysql:8.4
+    profiles: ["evaluation"]
+    environment:
+      MYSQL_ROOT_PASSWORD: docflow_eval_root
+      MYSQL_USER: docflow_eval
+      MYSQL_PASSWORD: docflow_eval
+      MYSQL_DATABASE: docflow_eval
+    volumes:
+      - mysql-eval-data:/var/lib/mysql
+    networks: [docflow-evaluation]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -udocflow_eval -pdocflow_eval --silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  redis-eval:
+    image: redis:7-alpine
+    profiles: ["evaluation"]
+    command: redis-server --appendonly no
+    networks: [docflow-evaluation]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  chromadb-eval:
+    image: chromadb/chroma:0.5.23
+    profiles: ["evaluation"]
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /chroma/evaluation
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - ./data/evaluation/runtime/chroma-server-eval:/chroma/evaluation
+    networks: [docflow-evaluation]
+
+  docflow-eval:
+    image: docflow-evaluation:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: evaluation
+    profiles: ["evaluation"]
+    # Release service mode needs the same provider/model credentials as the
+    # application.  Keep the file optional so parser-only CI and config
+    # validation do not require local secrets; explicit values below still
+    # override any production paths/namespaces inherited from .env.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DOCFLOW_EVALUATION_MODE: "1"
+      EVIDENCE_BOARD_MODE: disabled
+      EVIDENCE_BOARD_EVENT_TRANSPORT: mysql_outbox
+      DOCFLOW_DEPLOYMENT_TOPOLOGY: single_host
+      DOCFLOW_RELATIONAL_BACKEND: mysql
+      DOCFLOW_REQUIRE_MYSQL: "1"
+      DOCFLOW_MYSQL_HOST: mysql-eval
+      DOCFLOW_MYSQL_PORT: "3306"
+      DOCFLOW_MYSQL_USER: docflow_eval
+      DOCFLOW_MYSQL_PASSWORD: docflow_eval
+      DOCFLOW_MYSQL_DATABASE: docflow_eval
+      DOCFLOW_UPLOAD_DIR: /app/data/evaluation/runtime/uploads-eval
+      DOCFLOW_MEDIA_DIR: /app/data/evaluation/runtime/media-eval
+      CHROMA_HOST: chromadb-eval
+      CHROMA_PORT: "8000"
+      CHROMA_PATH: /app/data/evaluation/runtime/chroma-eval
+      DOCUMENT_BM25_INDEX_PATH: /app/data/evaluation/runtime/bm25-eval
+      BM25_INDEX_PATH: /app/data/evaluation/runtime/bm25-eval
+      REDIS_URL: redis://redis-eval:6379/0
+      DOCFLOW_MEMORY_NAMESPACE: harness-eval-v1
+      REDIS_STREAM: docflow:evaluation:jobs
+      XLSX_INGEST_ENABLED: "1"
+      XLSX_OCR_INGEST_ENABLED: "1"
+      XLSX_RENDER_WORKSHEETS: "1"
+      DOCUMENT_XLSX_PARTIAL_ON_LIMIT: "1"
+      DOCUMENT_XLSX_MAX_CELLS: "500000"
+      DOCUMENT_XLSX_MAX_BLOCKS: "10000"
+      DOCUMENT_XLSX_MAX_TEXT_CHARS: "1000000"
+      DOCUMENT_XLSX_MAX_WORKSHEET_XML_BYTES: "8000000"
+      PDF_OCR_INGEST_ENABLED: "1"
+      PDF_OCR_MIN_TEXT_CHARS_PER_PAGE: "40"
+      PDF_OCR_DPI: "200"
+      OCR_PROVIDER: rapidocr
+      OCR_MODEL: rapidocr-v3
+      ARCHIVE_QUEUE_ENABLED: "0"
+      FEISHU_APP_ID: ""
+      FEISHU_APP_SECRET: ""
+      DOMAIN_RISK_CLASSIFIER_ENABLED: "0"
+      RAG_ONLINE_ALIGNMENT_MODE: ${RAG_ONLINE_ALIGNMENT_MODE:-disabled}
+      RAG_RETRIEVAL_POLICY_VERSION: rse00-v2
+      RAG_POLICY_MIN_FINAL_SCORE: "0.08"
+      RAG_POLICY_RELATIVE_SCORE_FLOOR: "0.45"
+      RAG_POLICY_DYNAMIC_TOP_K: "1"
+      RAG_POLICY_EXACT_TERM_MIN_SCORE: ${RAG_POLICY_EXACT_TERM_MIN_SCORE:-0.08}
+      RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR: ${RAG_POLICY_EXACT_TERM_RELATIVE_FLOOR:-0.45}
+      RAG_POLICY_SEMANTIC_MIN_SCORE: ${RAG_POLICY_SEMANTIC_MIN_SCORE:-0.08}
+      RAG_POLICY_SEMANTIC_RELATIVE_FLOOR: ${RAG_POLICY_SEMANTIC_RELATIVE_FLOOR:-0.45}
+      RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE: ${RAG_POLICY_CROSS_DOCUMENT_MIN_SCORE:-0.08}
+      RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR: ${RAG_POLICY_CROSS_DOCUMENT_RELATIVE_FLOOR:-0.45}
+      RERANKER_MODE: ${RERANKER_MODE:-disabled}
+      RERANKER_MODEL: ${RERANKER_MODEL:-BAAI/bge-reranker-v2-m3}
+      RERANKER_DEVICE: ${RERANKER_DEVICE:-auto}
+      RERANKER_MAX_LENGTH: ${RERANKER_MAX_LENGTH:-512}
+      RERANKER_BATCH_SIZE: ${RERANKER_BATCH_SIZE:-8}
+      RERANKER_MAX_CANDIDATES: ${RERANKER_MAX_CANDIDATES:-20}
+      RERANKER_TIMEOUT_SECONDS: ${RERANKER_TIMEOUT_SECONDS:-3.0}
+      RERANKER_WARMUP: ${RERANKER_WARMUP:-true}
+      RERANKER_WARMUP_TIMEOUT_SECONDS: ${RERANKER_WARMUP_TIMEOUT_SECONDS:-120.0}
+      RERANKER_NORMALIZE_SCORES: ${RERANKER_NORMALIZE_SCORES:-true}
+      RERANKER_USE_FP16: ${RERANKER_USE_FP16:-true}
+      RERANKER_LOCAL_FILES_ONLY: ${RERANKER_LOCAL_FILES_ONLY:-false}
+      EVO_DOCUMENT_MODE: ${EVO_DOCUMENT_MODE:-disabled}
+      EVO_MEMORY_MODE: ${EVO_MEMORY_MODE:-disabled}
+      EVO_RERANK_URL: ${EVO_RERANK_URL:-}
+      EVO_RERANK_TOKEN: ${EVO_RERANK_TOKEN:-}
+      EVO_DOCUMENT_TIMEOUT_SECONDS: ${EVO_DOCUMENT_TIMEOUT_SECONDS:-3.0}
+      EVO_MEMORY_TIMEOUT_SECONDS: ${EVO_MEMORY_TIMEOUT_SECONDS:-3.0}
+      EVO_DOCUMENT_WEIGHT: ${EVO_DOCUMENT_WEIGHT:-0.50}
+      EVO_MEMORY_WEIGHT: ${EVO_MEMORY_WEIGHT:-0.50}
+      EVO_DOCUMENT_SEMANTIC_WEIGHT: ${EVO_DOCUMENT_SEMANTIC_WEIGHT:-0.80}
+      EVO_MEMORY_SEMANTIC_WEIGHT: ${EVO_MEMORY_SEMANTIC_WEIGHT:-0.80}
+      EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT: ${EVO_DOCUMENT_TEMPORAL_EVO_WEIGHT:-0.50}
+      EVO_MEMORY_TEMPORAL_EVO_WEIGHT: ${EVO_MEMORY_TEMPORAL_EVO_WEIGHT:-0.50}
+      EVO_DOCUMENT_TEMPORAL_WEIGHT: ${EVO_DOCUMENT_TEMPORAL_WEIGHT:-0.65}
+      EVO_MEMORY_TEMPORAL_WEIGHT: ${EVO_MEMORY_TEMPORAL_WEIGHT:-0.65}
+      EVO_DOCUMENT_ADMISSION_POLICY: ${EVO_DOCUMENT_ADMISSION_POLICY:-protected_top_k}
+      EVO_MEMORY_ADMISSION_POLICY: ${EVO_MEMORY_ADMISSION_POLICY:-protected_top_k}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DOCUMENT_EVAL_ANSWER_MODEL:-deepseek-v4-flash}
+      DOCUMENT_EVAL_ANSWER_PROVIDER: ${DOCUMENT_EVAL_ANSWER_PROVIDER:-deepseek}
+      DOCUMENT_EVAL_ANSWER_MODEL: ${DOCUMENT_EVAL_ANSWER_MODEL:-deepseek-v4-flash}
+      DOCUMENT_EVAL_JUDGE_MAX_TOKENS: ${DOCUMENT_EVAL_JUDGE_MAX_TOKENS:-4096}
+      DOCUMENT_EVAL_JUDGE_THINKING: ${DOCUMENT_EVAL_JUDGE_THINKING:-}
+    volumes:
+      - .:/app
+      - ./data/evaluation:/app/data/evaluation
+      - ./reports/document_benchmark:/app/reports/document_benchmark
+      - ./config:/app/config:ro
+    ports:
+      - "${DOCFLOW_EVAL_PORT:-18010}:8000"
+    depends_on:
+      mysql-eval:
+        condition: service_healthy
+      redis-eval:
+        condition: service_healthy
+      chromadb-eval:
+        condition: service_started
+    networks: [docflow-evaluation]
+    command: ["python", "-m", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  benchmark-eval:
+    image: docflow-evaluation:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: evaluation
+    profiles: ["evaluation"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DOCFLOW_EVALUATION_MODE: "1"
+      EVIDENCE_BOARD_MODE: disabled
+      EVIDENCE_BOARD_EVENT_TRANSPORT: mysql_outbox
+      DOCFLOW_DEPLOYMENT_TOPOLOGY: single_host
+      DOCFLOW_RELATIONAL_BACKEND: mysql
+      DOCFLOW_REQUIRE_MYSQL: "1"
+      DOCFLOW_MYSQL_HOST: mysql-eval
+      DOCFLOW_MYSQL_PORT: "3306"
+      DOCFLOW_MYSQL_USER: docflow_eval
+      DOCFLOW_MYSQL_PASSWORD: docflow_eval
+      DOCFLOW_MYSQL_DATABASE: docflow_eval
+      CHROMA_PATH: /app/data/evaluation/runtime/chroma-runner-eval
+      BM25_INDEX_PATH: /app/data/evaluation/runtime/bm25-runner-eval
+      REDIS_STREAM: docflow:evaluation:runner
+      DOCFLOW_EVAL_BEARER_TOKEN: ${DOCFLOW_EVAL_BEARER_TOKEN:-}
+      DOCUMENT_EVAL_JUDGE_BASE_URL: ${DOCUMENT_EVAL_JUDGE_BASE_URL:-}
+      DOCUMENT_EVAL_JUDGE_API_KEY: ${DOCUMENT_EVAL_JUDGE_API_KEY:-}
+      DOCUMENT_EVAL_JUDGE_MODEL: ${DOCUMENT_EVAL_JUDGE_MODEL:-}
+      DOCUMENT_EVAL_JUDGE_PROVIDER: ${DOCUMENT_EVAL_JUDGE_PROVIDER:-}
+      DOCUMENT_EVAL_JUDGE_RETRY_BASE_URL: ${DOCUMENT_EVAL_JUDGE_RETRY_BASE_URL:-}
+      DOCUMENT_EVAL_JUDGE_RETRY_API_KEY: ${DOCUMENT_EVAL_JUDGE_RETRY_API_KEY:-}
+      DOCUMENT_EVAL_JUDGE_RETRY_MODEL: ${DOCUMENT_EVAL_JUDGE_RETRY_MODEL:-}
+      DOCUMENT_EVAL_JUDGE_RETRY_PROVIDER: ${DOCUMENT_EVAL_JUDGE_RETRY_PROVIDER:-}
+      DOCUMENT_EVAL_RAGAS_BASE_URL: ${DOCUMENT_EVAL_RAGAS_BASE_URL:-}
+      DOCUMENT_EVAL_RAGAS_API_KEY: ${DOCUMENT_EVAL_RAGAS_API_KEY:-}
+      DOCUMENT_EVAL_RAGAS_MODEL: ${DOCUMENT_EVAL_RAGAS_MODEL:-}
+      DOCUMENT_EVAL_RAGAS_PROVIDER: ${DOCUMENT_EVAL_RAGAS_PROVIDER:-}
+      DOCUMENT_EVAL_RAGAS_LLM_PROVIDER: ${DOCUMENT_EVAL_RAGAS_LLM_PROVIDER:-openai}
+      DOCUMENT_EVAL_RAGAS_METRICS: ${DOCUMENT_EVAL_RAGAS_METRICS:-faithfulness,context_precision,context_recall,factual_correctness}
+      DOCUMENT_EVAL_RAGAS_CONCURRENCY: ${DOCUMENT_EVAL_RAGAS_CONCURRENCY:-2}
+      DOCUMENT_EVAL_RAGAS_TIMEOUT_SECONDS: ${DOCUMENT_EVAL_RAGAS_TIMEOUT_SECONDS:-90}
+      DOCUMENT_EVAL_RAGAS_MAX_RETRIES: ${DOCUMENT_EVAL_RAGAS_MAX_RETRIES:-2}
+      DOCUMENT_EVAL_RAGAS_MAX_TOKENS: ${DOCUMENT_EVAL_RAGAS_MAX_TOKENS:-4096}
+      DOCUMENT_EVAL_RAGAS_THINKING: ${DOCUMENT_EVAL_RAGAS_THINKING:-}
+      RAGAS_DO_NOT_TRACK: ${RAGAS_DO_NOT_TRACK:-true}
+      DOCUMENT_EVAL_ANSWER_PROVIDER: ${DOCUMENT_EVAL_ANSWER_PROVIDER:-deepseek}
+      DOCUMENT_EVAL_ANSWER_PROMPT_VERSION: ${DOCUMENT_EVAL_ANSWER_PROMPT_VERSION:-}
+      DOCUMENT_EVAL_IMAGE_DIGEST: ${DOCUMENT_EVAL_IMAGE_DIGEST:-}
+      DOCUMENT_INDEX_HASH: ${DOCUMENT_INDEX_HASH:-}
+      OCR_PROVIDER: rapidocr
+      OCR_MODEL: rapidocr-v3
+      XLSX_OCR_INGEST_ENABLED: "1"
+      XLSX_RENDER_WORKSHEETS: "1"
+      DOCUMENT_XLSX_PARTIAL_ON_LIMIT: "1"
+      RAG_RETRIEVAL_POLICY_VERSION: rse00-v2
+      DOCUMENT_XLSX_MAX_CELLS: "500000"
+      DOCUMENT_XLSX_MAX_BLOCKS: "10000"
+      DOCUMENT_XLSX_MAX_TEXT_CHARS: "1000000"
+      DOCUMENT_XLSX_MAX_WORKSHEET_XML_BYTES: "8000000"
+      DOCUMENT_EVAL_ANSWER_MODEL: ${DOCUMENT_EVAL_ANSWER_MODEL:-deepseek-v4-flash}
+      DOCUMENT_EVAL_JUDGE_MAX_TOKENS: ${DOCUMENT_EVAL_JUDGE_MAX_TOKENS:-4096}
+      DOCUMENT_EVAL_JUDGE_THINKING: ${DOCUMENT_EVAL_JUDGE_THINKING:-}
+      DOCUMENT_EVAL_QUERY_CONCURRENCY: "8"
+      DOCUMENT_EVAL_JUDGE_CONCURRENCY: "8"
+    volumes:
+      - .:/app
+      - ./data/evaluation:/app/data/evaluation:ro
+      - ./reports/document_benchmark:/app/reports/document_benchmark
+    depends_on:
+      - docflow-eval
+    networks: [docflow-evaluation]
+    command:
+      - python
+      - scripts/run_document_benchmark.py
+      - --cases
+      - /app/data/evaluation/docflow_paired_bench/paired-v1/cases.jsonl
+      - --profile
+      - ${DOCUMENT_BENCHMARK_PROFILE:-release}
+      - --mode
+      - service
+      - --base-url
+      - http://docflow-eval:8000
+      - --semantic-judge
+      - --ragas
+
+networks:
+  docflow-evaluation:
+    name: docflow-evaluation
+
+volumes:
+  mysql-eval-data:

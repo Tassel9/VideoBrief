@@ -1,0 +1,16 @@
+case_id: "eval_003"
+category: "precise_recall"
+difficulty: "medium"
+description: "跨段落信息检索"
+question: "请列出文档中所有涉及时间节点的内容"
+document_ids: []
+expected_answer_keywords:
+  - "时间"
+  - "日期"
+expected_tools:
+  - "doc_search"
+forbidden_tools: []
+expected_strategy: "DIRECT_TOOL"
+max_expected_steps: 2
+min_expected_steps: 1
+requires_media: false

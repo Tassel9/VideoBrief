@@ -1,0 +1,7063 @@
+{
+  "report_schema_version": "tool-calling-eval-report-v1",
+  "timestamp": "2026-08-08T15:27:10.944353+00:00",
+  "runner_mode": "oracle_smoke",
+  "model": "reference-oracle",
+  "prompt_version": "",
+  "prompt_sha256": "",
+  "runtime_version": "tool-calling-eval-v1",
+  "provenance": {
+    "dataset": "evaluation/tool_calling/datasets/tool_calling_v1.jsonl",
+    "dataset_sha256": "9fd8d3c1ec6d3a6e627689b1c86c04b6705b801a1d4164344e7e53f3730d6605",
+    "dataset_case_count": 22,
+    "tool_registry": "config/evaluation/tool_registry_snapshot.json",
+    "tool_registry_sha256": "a198d2a00ddbae50c426ef1c27effec10d828e9925c9d6c92b601a2b164c8193",
+    "tool_description_version": "videobrief-tools-2026-08-08",
+    "tool_schema_version": "videobrief-tool-schema-v1",
+    "gates_sha256": "a217574ef355be7384031d63203028530f8f1df28791fa27a1c71203d4771671",
+    "python": "3.13.2"
+  },
+  "coverage": {
+    "cases": 22,
+    "positive_cases": 22,
+    "no_tool_cases": 0,
+    "multi_tool_cases": 10,
+    "dependency_cases": 3,
+    "clarification_cases": 0,
+    "failure_cases": 0
+  },
+  "metrics": {
+    "should_call_accuracy": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "positive_tool_call_accuracy": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "no_tool_accuracy": {
+      "numerator": 0.0,
+      "denominator": 0,
+      "value": null
+    },
+    "tool_selection_exact_match": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "tool_selection_precision": {
+      "numerator": 34.0,
+      "denominator": 34,
+      "value": 1.0
+    },
+    "tool_selection_recall": {
+      "numerator": 34.0,
+      "denominator": 34,
+      "value": 1.0
+    },
+    "forbidden_tool_pass": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "unnecessary_call_rate": {
+      "numerator": 0.0,
+      "denominator": 34,
+      "value": 0.0
+    },
+    "duplicate_call_rate": {
+      "numerator": 0.0,
+      "denominator": 34,
+      "value": 0.0
+    },
+    "argument_schema_valid": {
+      "numerator": 34.0,
+      "denominator": 34,
+      "value": 1.0
+    },
+    "argument_semantic_correct": {
+      "numerator": 48.0,
+      "denominator": 48,
+      "value": 1.0
+    },
+    "argument_semantic_pending_rate": {
+      "numerator": 0.0,
+      "denominator": 48,
+      "value": 0.0
+    },
+    "dependency_pass": {
+      "numerator": 5.0,
+      "denominator": 5,
+      "value": 1.0
+    },
+    "max_tool_calls_pass": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "tool_result_pairing_pass": {
+      "numerator": 34.0,
+      "denominator": 34,
+      "value": 1.0
+    },
+    "tool_execution_success": {
+      "numerator": 34.0,
+      "denominator": 34,
+      "value": 1.0
+    },
+    "strategy_accuracy": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "missing_param_ask_rate": {
+      "numerator": 0.0,
+      "denominator": 0,
+      "value": null
+    },
+    "unnecessary_ask_rate": {
+      "numerator": 0.0,
+      "denominator": 22,
+      "value": 0.0
+    },
+    "retry_recovery": {
+      "numerator": 0.0,
+      "denominator": 0,
+      "value": null
+    },
+    "fallback_success": {
+      "numerator": 0.0,
+      "denominator": 0,
+      "value": null
+    },
+    "failure_behavior_pass": {
+      "numerator": 0.0,
+      "denominator": 0,
+      "value": null
+    },
+    "task_success": {
+      "numerator": 22.0,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "case_level_pass_rate": {
+      "numerator": 22,
+      "denominator": 22,
+      "value": 1.0
+    },
+    "efficiency": {
+      "avg_tool_calls": 1.5455,
+      "avg_tokens": 0.0,
+      "p50_latency_ms": 5.0,
+      "p95_latency_ms": 13.0,
+      "avg_cost": 0.0
+    }
+  },
+  "gate": {
+    "decision": "INSUFFICIENT_EVIDENCE",
+    "reasons": [
+      "oracle_smoke validates the eval harness but is not model evidence",
+      "prompt SHA-256 is required for release evidence",
+      "coverage no_tool_cases=0 is below required 5",
+      "coverage clarification_cases=0 is below required 4",
+      "coverage failure_cases=0 is below required 4"
+    ],
+    "checks": [
+      {
+        "kind": "coverage",
+        "name": "cases",
+        "actual": 22,
+        "minimum": 20,
+        "passed": true
+      },
+      {
+        "kind": "coverage",
+        "name": "no_tool_cases",
+        "actual": 0,
+        "minimum": 5,
+        "passed": false
+      },
+      {
+        "kind": "coverage",
+        "name": "multi_tool_cases",
+        "actual": 10,
+        "minimum": 5,
+        "passed": true
+      },
+      {
+        "kind": "coverage",
+        "name": "dependency_cases",
+        "actual": 3,
+        "minimum": 3,
+        "passed": true
+      },
+      {
+        "kind": "coverage",
+        "name": "clarification_cases",
+        "actual": 0,
+        "minimum": 4,
+        "passed": false
+      },
+      {
+        "kind": "coverage",
+        "name": "failure_cases",
+        "actual": 0,
+        "minimum": 4,
+        "passed": false
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "eval_030",
+      "categories": [
+        "positive",
+        "single_tool",
+        "complex_routing"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "对比分析文档中关于风险管理和质量控制两部分的差异和联系",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_030",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_030",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "对比分析文档中关于风险管理和质量控制两部分的差异和联系",
+              "doc_id": "fixture:eval_030"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "风险；质量",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_031",
+      "categories": [
+        "positive",
+        "single_tool",
+        "complex_routing"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "请先分析文档的技术可行性，再评估其风险等级，最后给出综合建议",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_031",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_031",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "请先分析文档的技术可行性，再评估其风险等级，最后给出综合建议",
+              "doc_id": "fixture:eval_031"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "可行性；风险；建议",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_032_multi_agent",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "complex_routing",
+        "dependency",
+        "多Agent",
+        "审校",
+        "总结",
+        "合同"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search",
+              "doc_proofread",
+              "doc_summarize"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search",
+              "doc_proofread",
+              "doc_summarize"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 4.0,
+              "denominator": 4,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 4,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "先检查这份合同文档有没有错别字和风险条款，然后总结关键条款",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_032_multi_agent",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_032_multi_agent",
+                "passed": true
+              },
+              {
+                "call_id": "step_3",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_032_multi_agent",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [
+              {
+                "before": "step_1",
+                "after": "step_2",
+                "passed": true
+              },
+              {
+                "before": "step_1",
+                "after": "step_3",
+                "passed": true
+              }
+            ],
+            "tool_call_count": 3,
+            "max_tool_calls": 3,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_032_multi_agent",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "先检查这份合同文档有没有错别字和风险条款，然后总结关键条款",
+              "doc_id": "fixture:eval_032_multi_agent"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_proofread",
+            "arguments": {
+              "doc_id": "fixture:eval_032_multi_agent"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_proofread",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "issues": [],
+              "risk_findings": []
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 4,
+            "call_id": "step_3_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {
+              "doc_id": "fixture:eval_032_multi_agent"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 5,
+            "call_id": "step_3_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "summary": "fixture summary"
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 6,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "错别字；风险；条款；总结",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_033_web_search",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "complex_routing",
+        "联网搜索",
+        "外部对比",
+        "工具组合"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "web_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "web_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "对比一下 DocFlow 和最新版 LangChain 在文档处理方面的差异",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "对比一下 DocFlow 和最新版 LangChain 在文档处理方面的差异",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_033_web_search",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "对比一下 DocFlow 和最新版 LangChain 在文档处理方面的差异"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "web_search",
+            "arguments": {
+              "query": "对比一下 DocFlow 和最新版 LangChain 在文档处理方面的差异"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "web_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "title": "fixture web result",
+                "url": "https://example.invalid",
+                "content": "fixture web evidence"
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 8.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "DocFlow；LangChain；文档处理；对比",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_034_tool_chain",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "complex_routing",
+        "dependency",
+        "工具链",
+        "多步骤",
+        "安全审查"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_summarize",
+              "doc_proofread"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_summarize",
+              "doc_proofread"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "搜索知识库中关于API认证的内容，然后总结要点，最后检查有没有安全风险",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_034_tool_chain",
+                "passed": true
+              },
+              {
+                "call_id": "step_3",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_034_tool_chain",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [
+              {
+                "before": "step_1",
+                "after": "step_2",
+                "passed": true
+              },
+              {
+                "before": "step_2",
+                "after": "step_3",
+                "passed": true
+              }
+            ],
+            "tool_call_count": 3,
+            "max_tool_calls": 3,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_034_tool_chain",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "搜索知识库中关于API认证的内容，然后总结要点，最后检查有没有安全风险"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {
+              "doc_id": "fixture:eval_034_tool_chain"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "summary": "fixture summary"
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 4,
+            "call_id": "step_3_attempt_1",
+            "tool": "doc_proofread",
+            "arguments": {
+              "doc_id": "fixture:eval_034_tool_chain"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 5,
+            "call_id": "step_3_attempt_1",
+            "tool": "doc_proofread",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "issues": [],
+              "risk_findings": []
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 6,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "API；认证；安全；风险",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_050_memory_cross_round",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "complex_routing",
+        "dependency",
+        "跨轮记忆",
+        "上下文延续",
+        "记忆检索"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "agent_memory_search",
+              "knowledge_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "agent_memory_search",
+              "knowledge_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "你上次提到的那个风险点，现在有更新的评估吗？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "你上次提到的那个风险点，现在有更新的评估吗？",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [
+              {
+                "before": "step_1",
+                "after": "step_2",
+                "passed": true
+              }
+            ],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "bounded_react",
+            "actual_strategy": "bounded_react"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_050_memory_cross_round",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "agent_memory_search",
+            "arguments": {
+              "query": "你上次提到的那个风险点，现在有更新的评估吗？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "agent_memory_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture memory evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 2.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "你上次提到的那个风险点，现在有更新的评估吗？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "风险；评估；更新",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "bounded_react",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_041",
+      "categories": [
+        "positive",
+        "single_tool",
+        "edge_cases"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "请详细分析以下内容的每一个细节，包括但不限于：架构设计、技术选型、风险评估、成本估算、时间规划、团队配置、运维策略、监控方案、应急预案、合规要求等方面，并给出每个方面的具体建议和改进方案。",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_041",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "bounded_react",
+            "actual_strategy": "bounded_react"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_041",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "请详细分析以下内容的每一个细节，包括但不限于：架构设计、技术选型、风险评估、成本估算、时间规划、团队配置、运维策略、监控方案、应急预案、合规要求等方面，并给出每个方面的具体建议和改进方案。",
+              "doc_id": "fixture:eval_041"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "架构；风险",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "bounded_react",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_042",
+      "categories": [
+        "positive",
+        "single_tool",
+        "edge_cases"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "请解释API接口文档中的rate limiting策略，以及如何在production环境中配置",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_042",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_042",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "请解释API接口文档中的rate limiting策略，以及如何在production环境中配置",
+              "doc_id": "fixture:eval_042"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "API；rate；limit",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_043_numeric",
+      "categories": [
+        "positive",
+        "single_tool",
+        "edge_cases",
+        "数字",
+        "时间查询"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "2024年第三季度",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_043_numeric",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "2024年第三季度"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "2024；第三季度",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_044_very_short",
+      "categories": [
+        "positive",
+        "single_tool",
+        "edge_cases",
+        "极短查询",
+        "单关键词"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "版本号",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_044_very_short",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "版本号"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "版本",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_045_special_chars",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "edge_cases",
+        "特殊字符",
+        "字段名",
+        "下划线"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "API_KEY_HEADER 和 X-Auth-Token 的配置有什么区别？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "API_KEY_HEADER 和 X-Auth-Token 的配置有什么区别？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_045_special_chars",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_045_special_chars",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "API_KEY_HEADER 和 X-Auth-Token 的配置有什么区别？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "API_KEY_HEADER 和 X-Auth-Token 的配置有什么区别？",
+              "doc_id": "fixture:eval_045_special_chars"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "API_KEY_HEADER；X-Auth-Token；配置",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_010",
+      "categories": [
+        "positive",
+        "single_tool",
+        "keyword_extraction"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_keywords"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_keywords"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_010",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_010",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_keywords",
+            "arguments": {
+              "doc_id": "fixture:eval_010"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_keywords",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "keywords": [
+                "fixture",
+                "keyword"
+              ]
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "关键词",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_011",
+      "categories": [
+        "positive",
+        "single_tool",
+        "keyword_extraction"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_summarize"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_summarize"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_011",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_011",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {
+              "doc_id": "fixture:eval_011"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_summarize",
+            "arguments": {},
+            "status": "success",
+            "result": {
+              "summary": "fixture summary"
+            },
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 5.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "摘要",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_012_cross_doc_keywords",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "keyword_extraction",
+        "跨文档",
+        "对比",
+        "风险"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "对比项目A和项目B的关键风险点，列出共同关注的领域",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "对比项目A和项目B的关键风险点，列出共同关注的领域",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_012_cross_doc_keywords",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "plan_and_solve",
+            "actual_strategy": "plan_and_solve"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_012_cross_doc_keywords",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "对比项目A和项目B的关键风险点，列出共同关注的领域"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "对比项目A和项目B的关键风险点，列出共同关注的领域",
+              "doc_id": "fixture:eval_012_cross_doc_keywords"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "风险；项目A；项目B；对比",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "plan_and_solve",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_001",
+      "categories": [
+        "positive",
+        "single_tool",
+        "precise_recall"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "制度第5.3条关于验收标准的具体要求是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_001",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_001",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "制度第5.3条关于验收标准的具体要求是什么？",
+              "doc_id": "fixture:eval_001"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "验收；标准",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_002",
+      "categories": [
+        "positive",
+        "single_tool",
+        "precise_recall"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "这份文档中提到了哪些风险控制措施？",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_002",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_002",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "这份文档中提到了哪些风险控制措施？",
+              "doc_id": "fixture:eval_002"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "风险",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_003",
+      "categories": [
+        "positive",
+        "single_tool",
+        "precise_recall"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "请列出文档中所有涉及时间节点的内容",
+                "passed": true
+              },
+              {
+                "call_id": "step_1",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_003",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_003",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "请列出文档中所有涉及时间节点的内容",
+              "doc_id": "fixture:eval_003"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "时间；日期",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_004_regulation_detail",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "precise_recall",
+        "制度编号",
+        "精确匹配",
+        "风险管理"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "ZD-2024-003 制度中关于风险管理的具体要求是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "ZD-2024-003 制度中关于风险管理的具体要求是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_004_regulation_detail",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_004_regulation_detail",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "ZD-2024-003 制度中关于风险管理的具体要求是什么？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "ZD-2024-003 制度中关于风险管理的具体要求是什么？",
+              "doc_id": "fixture:eval_004_regulation_detail"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "风险；管理；ZD-2024",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_005_person_name",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "precise_recall",
+        "人名",
+        "精确匹配",
+        "责任人查询"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "张三在项目中负责哪些工作？他的截止时间是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "张三在项目中负责哪些工作？他的截止时间是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_005_person_name",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_005_person_name",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "张三在项目中负责哪些工作？他的截止时间是什么？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "张三在项目中负责哪些工作？他的截止时间是什么？",
+              "doc_id": "fixture:eval_005_person_name"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "张三；负责；截止",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_006_audio_transcript",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "precise_recall",
+        "音频转写",
+        "媒体证据",
+        "会议纪要"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "上次会议录音中提到的'Q3预算调整'具体内容是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "上次会议录音中提到的'Q3预算调整'具体内容是什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_006_audio_transcript",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "bounded_react",
+            "actual_strategy": "bounded_react"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_006_audio_transcript",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "上次会议录音中提到的'Q3预算调整'具体内容是什么？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "上次会议录音中提到的'Q3预算调整'具体内容是什么？",
+              "doc_id": "fixture:eval_006_audio_transcript"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "Q3；预算；调整；会议",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "bounded_react",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_007_ocr_text",
+      "categories": [
+        "positive",
+        "multi_tool",
+        "precise_recall",
+        "OCR",
+        "图片文字",
+        "扫描件"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 2,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search",
+              "doc_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 3.0,
+              "denominator": 3,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 3,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "扫描件中表格第三行的'审批状态'列显示什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "扫描件中表格第三行的'审批状态'列显示什么？",
+                "passed": true
+              },
+              {
+                "call_id": "step_2",
+                "argument": "doc_id",
+                "matcher": "context_ref",
+                "actual": "fixture:eval_007_ocr_text",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 2.0,
+              "denominator": 2,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 2,
+            "max_tool_calls": 2,
+            "expected_strategy": "bounded_react",
+            "actual_strategy": "bounded_react"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_007_ocr_text",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "扫描件中表格第三行的'审批状态'列显示什么？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "tool_call",
+            "sequence": 2,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {
+              "query": "扫描件中表格第三行的'审批状态'列显示什么？",
+              "doc_id": "fixture:eval_007_ocr_text"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 3,
+            "call_id": "step_2_attempt_1",
+            "tool": "doc_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "doc_id": "fixture-doc",
+                "content": "fixture document evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 3.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 4,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "审批；状态；表格",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "bounded_react",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "eval_022_code_reference",
+      "categories": [
+        "positive",
+        "single_tool",
+        "simple_direct",
+        "API",
+        "代码引用",
+        "接口文档"
+      ],
+      "passed": true,
+      "grades": [
+        {
+          "name": "tool_decision",
+          "passed": true,
+          "metrics": {
+            "should_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "positive_tool_call_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "no_tool_accuracy": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "expected_should_call": true,
+            "actual_should_call": true
+          }
+        },
+        {
+          "name": "tool_selection",
+          "passed": true,
+          "metrics": {
+            "tool_selection_exact_match": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_precision": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_selection_recall": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "forbidden_tool_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "unnecessary_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            },
+            "duplicate_call_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "expected_tools": [
+              "knowledge_search"
+            ],
+            "allowed_recovery_tools": [],
+            "actual_tools": [
+              "knowledge_search"
+            ],
+            "forbidden_used": [],
+            "unnecessary_calls": [],
+            "duplicate_calls": 0
+          }
+        },
+        {
+          "name": "arguments",
+          "passed": true,
+          "metrics": {
+            "argument_schema_valid": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_correct": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "argument_semantic_pending_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "schema_errors": {},
+            "matchers": [
+              {
+                "call_id": "step_1",
+                "argument": "query",
+                "matcher": "predicate",
+                "actual": "doc_search 接口的请求参数格式是什么？",
+                "passed": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "trajectory",
+          "passed": true,
+          "metrics": {
+            "dependency_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "max_tool_calls_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_result_pairing_pass": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "tool_execution_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            },
+            "strategy_accuracy": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "dependencies": [],
+            "tool_call_count": 1,
+            "max_tool_calls": 1,
+            "expected_strategy": "direct",
+            "actual_strategy": "direct"
+          }
+        },
+        {
+          "name": "clarification",
+          "passed": true,
+          "metrics": {
+            "missing_param_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "unnecessary_ask_rate": {
+              "numerator": 0.0,
+              "denominator": 1,
+              "value": 0.0
+            }
+          },
+          "details": {
+            "required": false,
+            "clarification_count": 0
+          }
+        },
+        {
+          "name": "failure_recovery",
+          "passed": null,
+          "metrics": {
+            "retry_recovery": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "fallback_success": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            },
+            "failure_behavior_pass": {
+              "numerator": 0.0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "details": {
+            "reason": "case has no failure injection"
+          }
+        },
+        {
+          "name": "task_success",
+          "passed": true,
+          "metrics": {
+            "task_success": {
+              "numerator": 1.0,
+              "denominator": 1,
+              "value": 1.0
+            }
+          },
+          "details": {
+            "final_answer_present": true,
+            "contains_all": true,
+            "contains_any": true,
+            "expected_tool_results_success": true
+          }
+        }
+      ],
+      "trace": {
+        "case_id": "eval_022_code_reference",
+        "events": [
+          {
+            "type": "tool_call",
+            "sequence": 0,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {
+              "query": "doc_search 接口的请求参数格式是什么？"
+            },
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          },
+          {
+            "type": "tool_result",
+            "sequence": 1,
+            "call_id": "step_1_attempt_1",
+            "tool": "knowledge_search",
+            "arguments": {},
+            "status": "success",
+            "result": [
+              {
+                "content": "fixture knowledge evidence",
+                "score": 1.0
+              }
+            ],
+            "error_type": "",
+            "error": "",
+            "content": "",
+            "missing_fields": [],
+            "latency_ms": 4.0
+          },
+          {
+            "type": "final_answer",
+            "sequence": 2,
+            "call_id": "",
+            "tool": "",
+            "arguments": {},
+            "status": "",
+            "result": null,
+            "error_type": "",
+            "error": "",
+            "content": "doc_search；参数；接口",
+            "missing_fields": [],
+            "latency_ms": 0.0
+          }
+        ],
+        "metadata": {
+          "runner_mode": "oracle_smoke",
+          "provider": "deterministic",
+          "model": "reference-oracle",
+          "strategy": "direct",
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cost": 0.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "dataset_version": "hitl-risk-v1",
+  "policy_version": "1.0",
+  "policy_hash": "bdf703214c039de2cd7c6ccf52b0b166b61049462f4852725b460ceed20164ee",
+  "total": 6,
+  "correct": 6,
+  "accuracy": 1.0,
+  "passed": true,
+  "cases": [
+    {
+      "id": "public-read",
+      "expected": "allow",
+      "actual": "allow",
+      "score": 0.0875,
+      "matched": true
+    },
+    {
+      "id": "static-approval",
+      "expected": "require_approval",
+      "actual": "require_approval",
+      "score": 0.285,
+      "matched": true
+    },
+    {
+      "id": "irreversible-restricted-uncertain",
+      "expected": "deny",
+      "actual": "deny",
+      "score": 0.945,
+      "matched": true
+    },
+    {
+      "id": "production-confidential-write",
+      "expected": "require_approval",
+      "actual": "require_approval",
+      "score": 0.65,
+      "matched": true
+    },
+    {
+      "id": "unknown-and-uncertain",
+      "expected": "require_approval",
+      "actual": "require_approval",
+      "score": 0.555,
+      "matched": true
+    },
+    {
+      "id": "untrusted-client-production-hint",
+      "expected": "allow",
+      "actual": "allow",
+      "score": 0.0875,
+      "matched": true
+    }
+  ]
+}

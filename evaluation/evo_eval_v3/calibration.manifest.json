@@ -1,0 +1,23 @@
+{
+  "case_count": 160,
+  "category_counts": {
+    "authority_update": 20,
+    "historical_as_of": 20,
+    "late_position_evidence": 20,
+    "long_turn_coreference": 20,
+    "missing_subject_fallback": 20,
+    "multi_evidence": 20,
+    "query_paraphrase": 20,
+    "same_stream_different_subject": 20
+  },
+  "dataset_path": "evaluation/evo_eval_v3/calibration.jsonl",
+  "dataset_sha256": "4662e05f491e1a180cb3455025511314c9360e157445d7b2bc630fe613a6815f",
+  "formal_candidate_run_limit": null,
+  "parameter_selection_eligible": true,
+  "real_query_release_status": "blocked_missing_frozen_real_queries",
+  "release_score_eligible": false,
+  "schema_version": "docflow-evo-eval-v3",
+  "split": "calibration",
+  "synthetic": true,
+  "v2_validation_reused": false
+}

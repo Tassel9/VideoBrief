@@ -1,0 +1,12 @@
+{
+  "schema_version": "tool-calling-eval-lock-v1",
+  "dataset": "evaluation/tool_calling/datasets/tool_calling_v1.jsonl",
+  "dataset_sha256": "9fd8d3c1ec6d3a6e627689b1c86c04b6705b801a1d4164344e7e53f3730d6605",
+  "case_count": 22,
+  "tool_registry": "config/evaluation/tool_registry_snapshot.json",
+  "tool_registry_sha256": "a198d2a00ddbae50c426ef1c27effec10d828e9925c9d6c92b601a2b164c8193",
+  "gates_sha256": "a217574ef355be7384031d63203028530f8f1df28791fa27a1c71203d4771671",
+  "migration_source": "doc/eval_cases/**/*.yaml",
+  "migration_rule": "only cases with non-empty expected_tools",
+  "created_at": "2026-08-08"
+}

@@ -1,0 +1,22 @@
+version: review-policy-v1
+profiles:
+  default:
+    mandatory: true
+    required_reviewers: [review]
+    max_abstentions: 1
+    min_evidence_coverage: 0.0
+    require_evidence_for_fact_artifacts: true
+    deterministic_rules:
+      require_non_empty_content: true
+      require_content_hash: true
+      require_owner_separation: true
+  shadow:
+    mandatory: false
+    required_reviewers: [review]
+    max_abstentions: 1
+    min_evidence_coverage: 0.0
+    require_evidence_for_fact_artifacts: false
+    deterministic_rules:
+      require_non_empty_content: true
+      require_content_hash: true
+      require_owner_separation: false

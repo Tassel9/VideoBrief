@@ -1,0 +1,39 @@
+# config/critic_profiles.yaml — Critic 评估方案配置（R-SR05）
+
+profiles:
+  doc_qa:
+    description: "文档问答（默认方案）"
+    dimensions: [grounding, accuracy, completeness, safety, logical_consistency]
+    grounding:
+      strict_mode: true
+      severity_on_hallucination: high
+    logical_consistency:
+      enabled: true
+      severity: medium
+    
+  code_review:
+    description: "代码审查"
+    dimensions: [accuracy, safety, logical_consistency]
+    grounding:
+      enabled: false
+    safety:
+      check_injection: true
+      check_secrets: true
+    
+  content_gen:
+    description: "内容生成"
+    dimensions: [format, safety, completeness]
+    grounding:
+      enabled: false
+    format:
+      check_markdown: true
+      check_structure: true
+
+  compliance:
+    description: "合规检查"
+    dimensions: [grounding, accuracy, completeness, safety, logical_consistency]
+    grounding:
+      strict_mode: true
+    safety:
+      check_sensitive_data: true
+      check_regulatory: true

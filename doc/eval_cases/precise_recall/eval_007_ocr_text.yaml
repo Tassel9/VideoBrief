@@ -1,0 +1,20 @@
+# 精确召回 — OCR 文字查询
+case_id: eval_007_ocr_text
+category: precise_recall
+difficulty: medium
+question: "扫描件中表格第三行的'审批状态'列显示什么？"
+document_ids: []
+expected_answer_keywords:
+  - "审批"
+  - "状态"
+  - "表格"
+expected_tools:
+  - "knowledge_search"
+  - "doc_search"
+expected_strategy: "boundedReAct"
+max_expected_steps: 3
+min_expected_steps: 2
+tags:
+  - "OCR"
+  - "图片文字"
+  - "扫描件"

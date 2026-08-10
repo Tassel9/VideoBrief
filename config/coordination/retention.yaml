@@ -1,0 +1,8 @@
+version: coordination-retention-v1
+event_days: 30
+delivery_days_after_processed: 30
+evidence_days: 90
+artifact_revision_days: 90
+physical_artifact_days: 90
+pin_non_terminal_runs: true
+pin_events_with_required_delivery: true

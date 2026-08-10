@@ -1,0 +1,21 @@
+# 精确召回 — 音频转写关键词
+case_id: eval_006_audio_transcript
+category: precise_recall
+difficulty: medium
+question: "上次会议录音中提到的'Q3预算调整'具体内容是什么？"
+document_ids: []
+expected_answer_keywords:
+  - "Q3"
+  - "预算"
+  - "调整"
+  - "会议"
+expected_tools:
+  - "knowledge_search"
+  - "doc_search"
+expected_strategy: "boundedReAct"
+max_expected_steps: 3
+min_expected_steps: 2
+tags:
+  - "音频转写"
+  - "媒体证据"
+  - "会议纪要"
