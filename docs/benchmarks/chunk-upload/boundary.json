@@ -1,0 +1,7 @@
+{
+  "limit": 2149580800,
+  "at_limit": "",
+  "above": "文件 2.0 GB，超过 2.0 GB 上限，请先压缩或分段",
+  "init_411_http": 400,
+  "part_limit_plus_one_http": 400
+}

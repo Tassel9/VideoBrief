@@ -1,34 +1,17 @@
-# Maven
-target/
-*.jar
-*.war
-
-# IDE
 .idea/
-*.iml
-.vscode/
-.settings/
-.project
-.classpath
-
-# Logs
-*.log
-
-# OS
 .DS_Store
-Thumbs.db
-
-# Temp
-temp/
-*.tmp
-
-# Local environment and secrets
+*.iml
 .env
 .env.*
 !.env.example
-
-# Web
-node_modules/
-dist/
-playwright-report/
-test-results/
+server/target/
+client/node_modules/
+client/dist/
+mysql/data/
+mysql/logs/
+redis/data/
+qdrant/data/
+minio/data/
+/server/application-local.properties
+__pycache__/
+*.py[cod]

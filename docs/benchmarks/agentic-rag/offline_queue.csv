@@ -1,0 +1,7 @@
+scenario,workers,batch_size,accepted,succeeded,long_tail_timeout_count,long_tail_timeout_rate,duplicate_409_blocked,capacity_429_blocked,duplicate_compute_count,batch_wall_s,throughput_qps,throughput_tasks_per_min,accept_p50_ms,accept_p95_ms,accept_p99_ms,backlog_p50_ms,backlog_p95_ms,backlog_max_ms,e2e_p95_ms,max_outstanding,duplicate_probes,overflow_probes,tasks,compensated_dispatches,total_deliveries,duplicate_factor,completed_tasks,recovery_rate,actual_compute_executions,duplicate_compute_executions,duplicate_compute_saved_rate,max_runs_per_task,in_flight_collisions,compensation_to_done_ms
+burst_queue,4,24,24,23,1,0.0417,0,0,0,3.9337,6.1011,366.067,119.7774,140.3212,141.6191,1167.4156,2364.4542,2364.5921,2692.0348,,,,,,,,,,,,,,,
+burst_queue,4,48,48,46,2,0.0417,0,0,0,6.1408,7.8166,468.9938,21.1872,38.493,40.6207,2178.3687,4578.2736,4781.1116,5105.6134,,,,,,,,,,,,,,,
+burst_queue,8,24,24,23,1,0.0417,0,0,0,1.8302,13.1135,786.8092,8.1998,13.3366,13.8149,321.5714,962.5055,977.816,1828.4781,,,,,,,,,,,,,,,
+burst_queue,8,48,48,46,2,0.0417,0,0,0,2.8371,16.9187,1015.1216,13.3806,26.1113,27.131,1182.7632,2494.0537,2508.0941,2819.6668,,,,,,,,,,,,,,,
+admission_control_409_429,,,48,,,,8,8,,,,,,,,,,,,48,8,8,,,,,,,,,,,,
+broker_compensation_cas_storm,,,,,,,,,,,,,,,,,,,,,,,24,24,120,5,24,1.0,24,0,0.8,1,17,158

@@ -1,9 +1,0 @@
-services:
-  api:
-    environment:
-      VIDEO_BRIEF_JWT_ACCESS_EXPIRE: 2h
-      LOGGING_LEVEL_COM_VIDEOBRIEF: info
-  worker:
-    environment:
-      VIDEO_BRIEF_MOCK_FAIL_UNTIL_MANUAL_RETRY: "false"
-      LOGGING_LEVEL_COM_VIDEOBRIEF: info

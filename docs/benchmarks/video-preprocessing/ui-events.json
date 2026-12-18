@@ -1,0 +1,26 @@
+[
+  {
+    "page": "login-register",
+    "start": 0,
+    "end": 75,
+    "label": "新用户注册"
+  },
+  {
+    "page": "video-library",
+    "start": 75,
+    "end": 149,
+    "label": "工作台"
+  },
+  {
+    "page": "agent-compose",
+    "start": 149,
+    "end": 225,
+    "label": "开始分析"
+  },
+  {
+    "page": "agent-result",
+    "start": 225,
+    "end": 296,
+    "label": "核心结论"
+  }
+]

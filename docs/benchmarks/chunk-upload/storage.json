@@ -1,0 +1,1125 @@
+[
+  {
+    "filename": "bench0f4ed677aaab-resume-00.mp4",
+    "media_ids": [
+      2
+    ],
+    "object_keys": [
+      "76767086-c6bc-4880-8bfc-e4c7a3106945.mp4"
+    ],
+    "completed_mappings": [
+      2
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-01.mp4",
+    "media_ids": [
+      3
+    ],
+    "object_keys": [
+      "d7e6cea9-6322-4ea6-b4f6-2a2e2c054c6b.mp4"
+    ],
+    "completed_mappings": [
+      3
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-02.mp4",
+    "media_ids": [
+      4
+    ],
+    "object_keys": [
+      "6b9a549c-272d-4e6e-bb3e-052d3b1285b4.mp4"
+    ],
+    "completed_mappings": [
+      4
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-03.mp4",
+    "media_ids": [
+      5
+    ],
+    "object_keys": [
+      "a704c6db-4116-40fb-88c3-1e2a2dc54ccf.mp4"
+    ],
+    "completed_mappings": [
+      5
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-04.mp4",
+    "media_ids": [
+      6
+    ],
+    "object_keys": [
+      "aec882de-0b10-4720-97ab-32b5e5de7177.mp4"
+    ],
+    "completed_mappings": [
+      6
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-05.mp4",
+    "media_ids": [
+      7
+    ],
+    "object_keys": [
+      "d0e5c5af-4a95-40db-a427-54165ec78363.mp4"
+    ],
+    "completed_mappings": [
+      7
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-06.mp4",
+    "media_ids": [
+      8
+    ],
+    "object_keys": [
+      "5c9917b0-20f4-4a89-b2ab-711af06229e1.mp4"
+    ],
+    "completed_mappings": [
+      8
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-07.mp4",
+    "media_ids": [
+      9
+    ],
+    "object_keys": [
+      "ff4986b1-ee91-422b-8de4-ac2ee02bdf83.mp4"
+    ],
+    "completed_mappings": [
+      9
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-08.mp4",
+    "media_ids": [
+      10
+    ],
+    "object_keys": [
+      "1ca45f9d-0d2c-4a06-a871-67cd691d4869.mp4"
+    ],
+    "completed_mappings": [
+      10
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-09.mp4",
+    "media_ids": [
+      11
+    ],
+    "object_keys": [
+      "8e1944b3-ade6-4252-8817-9ecd6511c362.mp4"
+    ],
+    "completed_mappings": [
+      11
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-10.mp4",
+    "media_ids": [
+      13
+    ],
+    "object_keys": [
+      "51d0d62b-c8ce-4c19-9896-f6d31591f8d1.mp4"
+    ],
+    "completed_mappings": [
+      13
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-11.mp4",
+    "media_ids": [
+      14
+    ],
+    "object_keys": [
+      "b7357bac-c38b-4698-b88c-c0e0c2011fbe.mp4"
+    ],
+    "completed_mappings": [
+      14
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-12.mp4",
+    "media_ids": [
+      16
+    ],
+    "object_keys": [
+      "d30f8694-e40d-4296-a33f-dc208767e2bc.mp4"
+    ],
+    "completed_mappings": [
+      16
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-13.mp4",
+    "media_ids": [
+      18
+    ],
+    "object_keys": [
+      "7eee2c0c-8c17-42c7-a27d-1c367f2c20bf.mp4"
+    ],
+    "completed_mappings": [
+      18
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-14.mp4",
+    "media_ids": [
+      20
+    ],
+    "object_keys": [
+      "afa2656e-9789-4525-b408-c1493156121e.mp4"
+    ],
+    "completed_mappings": [
+      20
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-15.mp4",
+    "media_ids": [
+      22
+    ],
+    "object_keys": [
+      "f7a4fcd2-b366-4310-940a-47f255baf4e9.mp4"
+    ],
+    "completed_mappings": [
+      22
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-16.mp4",
+    "media_ids": [
+      25
+    ],
+    "object_keys": [
+      "b9d94cea-69f1-4897-acaa-84696b155364.mp4"
+    ],
+    "completed_mappings": [
+      25
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-17.mp4",
+    "media_ids": [
+      27
+    ],
+    "object_keys": [
+      "a43696bf-2edb-4687-ac33-1a32fdc336e9.mp4"
+    ],
+    "completed_mappings": [
+      27
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-18.mp4",
+    "media_ids": [
+      28
+    ],
+    "object_keys": [
+      "811c1a7a-55d4-4d04-bc97-16d648dda10d.mp4"
+    ],
+    "completed_mappings": [
+      28
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-19.mp4",
+    "media_ids": [
+      29
+    ],
+    "object_keys": [
+      "9ad7685e-e169-4152-a4da-80af6d9edfda.mp4"
+    ],
+    "completed_mappings": [
+      29
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-20.mp4",
+    "media_ids": [
+      30
+    ],
+    "object_keys": [
+      "0638f595-78a1-43cd-bda2-52179866e004.mp4"
+    ],
+    "completed_mappings": [
+      30
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-21.mp4",
+    "media_ids": [
+      31
+    ],
+    "object_keys": [
+      "782b57e5-0064-456d-a94e-3be603724848.mp4"
+    ],
+    "completed_mappings": [
+      31
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-22.mp4",
+    "media_ids": [
+      32
+    ],
+    "object_keys": [
+      "ee13f96c-f273-4bca-94db-3607f35e6efd.mp4"
+    ],
+    "completed_mappings": [
+      32
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-23.mp4",
+    "media_ids": [
+      33
+    ],
+    "object_keys": [
+      "a0c4dad4-ad98-4d65-9a9c-8c47e71a85a8.mp4"
+    ],
+    "completed_mappings": [
+      33
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-24.mp4",
+    "media_ids": [
+      34
+    ],
+    "object_keys": [
+      "c9095bfb-fb4b-4090-a4cb-55c6ccbd35d1.mp4"
+    ],
+    "completed_mappings": [
+      34
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-25.mp4",
+    "media_ids": [
+      35
+    ],
+    "object_keys": [
+      "4e3909c5-32a9-4a2a-af2b-6c0a0072747e.mp4"
+    ],
+    "completed_mappings": [
+      35
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-26.mp4",
+    "media_ids": [
+      36
+    ],
+    "object_keys": [
+      "1f920790-2835-4d09-949f-7d4717bb0bbc.mp4"
+    ],
+    "completed_mappings": [
+      36
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-27.mp4",
+    "media_ids": [
+      37
+    ],
+    "object_keys": [
+      "68109a7d-3956-4dfc-b3a9-7de2eee823c1.mp4"
+    ],
+    "completed_mappings": [
+      37
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-28.mp4",
+    "media_ids": [
+      38
+    ],
+    "object_keys": [
+      "e5f45d83-d32d-403f-b451-8bed5dca8f4f.mp4"
+    ],
+    "completed_mappings": [
+      38
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-29.mp4",
+    "media_ids": [
+      39
+    ],
+    "object_keys": [
+      "78cd4ad5-6726-47b7-8b43-4669044c4324.mp4"
+    ],
+    "completed_mappings": [
+      39
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-30.mp4",
+    "media_ids": [
+      40
+    ],
+    "object_keys": [
+      "441c6019-7f8c-46fb-9d07-1d9055a75329.mp4"
+    ],
+    "completed_mappings": [
+      40
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-31.mp4",
+    "media_ids": [
+      41
+    ],
+    "object_keys": [
+      "350ec7ac-495a-4626-b416-b0628fe10065.mp4"
+    ],
+    "completed_mappings": [
+      41
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-32.mp4",
+    "media_ids": [
+      42
+    ],
+    "object_keys": [
+      "03deece8-874a-4919-a30b-7aa106ea338a.mp4"
+    ],
+    "completed_mappings": [
+      42
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-33.mp4",
+    "media_ids": [
+      43
+    ],
+    "object_keys": [
+      "cb515803-9ec8-4649-8f07-130884d72c44.mp4"
+    ],
+    "completed_mappings": [
+      43
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-34.mp4",
+    "media_ids": [
+      44
+    ],
+    "object_keys": [
+      "11d200ac-5060-47ce-a4a4-442bf5ff35bd.mp4"
+    ],
+    "completed_mappings": [
+      44
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-35.mp4",
+    "media_ids": [
+      45
+    ],
+    "object_keys": [
+      "47cb1553-ea20-4a72-9024-fbc731ebb372.mp4"
+    ],
+    "completed_mappings": [
+      45
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-36.mp4",
+    "media_ids": [
+      46
+    ],
+    "object_keys": [
+      "bebf8c57-fda0-4702-a2ec-a134ef2a1eae.mp4"
+    ],
+    "completed_mappings": [
+      46
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-37.mp4",
+    "media_ids": [
+      47
+    ],
+    "object_keys": [
+      "2aab63b1-6208-4d77-9465-6da51c89cc79.mp4"
+    ],
+    "completed_mappings": [
+      47
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-38.mp4",
+    "media_ids": [
+      48
+    ],
+    "object_keys": [
+      "9b0086d8-1404-4d95-992d-926b292a2840.mp4"
+    ],
+    "completed_mappings": [
+      48
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-39.mp4",
+    "media_ids": [
+      49
+    ],
+    "object_keys": [
+      "461907e7-776d-4c31-9fa7-ec583a49f67f.mp4"
+    ],
+    "completed_mappings": [
+      49
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-40.mp4",
+    "media_ids": [
+      50
+    ],
+    "object_keys": [
+      "b5631d5c-a84e-4d9d-ab3a-fe2fac1a7600.mp4"
+    ],
+    "completed_mappings": [
+      50
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-41.mp4",
+    "media_ids": [
+      51
+    ],
+    "object_keys": [
+      "8edabce2-0569-49e4-af43-1ec14707432d.mp4"
+    ],
+    "completed_mappings": [
+      51
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-42.mp4",
+    "media_ids": [
+      52
+    ],
+    "object_keys": [
+      "2d03dd8a-d5d8-4876-93e4-559c9464b221.mp4"
+    ],
+    "completed_mappings": [
+      52
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-43.mp4",
+    "media_ids": [
+      53
+    ],
+    "object_keys": [
+      "257cc017-9324-4d66-8191-6b76c3ea23cd.mp4"
+    ],
+    "completed_mappings": [
+      53
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-44.mp4",
+    "media_ids": [
+      54
+    ],
+    "object_keys": [
+      "984c775b-7387-4cf7-af21-0795e166f825.mp4"
+    ],
+    "completed_mappings": [
+      54
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-45.mp4",
+    "media_ids": [
+      55
+    ],
+    "object_keys": [
+      "bef821c3-85d2-4781-9a6c-2c33fbd78249.mp4"
+    ],
+    "completed_mappings": [
+      55
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-46.mp4",
+    "media_ids": [
+      56
+    ],
+    "object_keys": [
+      "af0b8748-dcaf-4d85-b2e6-f7cf1acc21e2.mp4"
+    ],
+    "completed_mappings": [
+      56
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-47.mp4",
+    "media_ids": [
+      57
+    ],
+    "object_keys": [
+      "c0fa1f7d-fc0e-4db6-9dd0-58302dcf1ada.mp4"
+    ],
+    "completed_mappings": [
+      57
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-48.mp4",
+    "media_ids": [
+      58
+    ],
+    "object_keys": [
+      "84a58bdd-b108-4d92-ac1c-b1f7a9d907fc.mp4"
+    ],
+    "completed_mappings": [
+      58
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-49.mp4",
+    "media_ids": [
+      59
+    ],
+    "object_keys": [
+      "7336dd97-6ab8-4435-b274-ea0f84f26efc.mp4"
+    ],
+    "completed_mappings": [
+      59
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-50.mp4",
+    "media_ids": [
+      60
+    ],
+    "object_keys": [
+      "ff92d373-de01-4155-add5-f3c455e2feac.mp4"
+    ],
+    "completed_mappings": [
+      60
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-51.mp4",
+    "media_ids": [
+      61
+    ],
+    "object_keys": [
+      "410079ef-7eb0-4272-9abb-c42c633c8959.mp4"
+    ],
+    "completed_mappings": [
+      61
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-52.mp4",
+    "media_ids": [
+      62
+    ],
+    "object_keys": [
+      "1ff55724-16ba-4e59-9def-b9dd51e7bf74.mp4"
+    ],
+    "completed_mappings": [
+      62
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-53.mp4",
+    "media_ids": [
+      63
+    ],
+    "object_keys": [
+      "4b451913-f5b3-4fe0-8ae0-c849c1305dea.mp4"
+    ],
+    "completed_mappings": [
+      63
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-54.mp4",
+    "media_ids": [
+      64
+    ],
+    "object_keys": [
+      "12c10516-f4ca-46b3-b118-a32314f208ab.mp4"
+    ],
+    "completed_mappings": [
+      64
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-55.mp4",
+    "media_ids": [
+      65
+    ],
+    "object_keys": [
+      "748d8592-3014-411e-88f2-f6e38e8d8eca.mp4"
+    ],
+    "completed_mappings": [
+      65
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-56.mp4",
+    "media_ids": [
+      66
+    ],
+    "object_keys": [
+      "8066a2fc-1af9-4ca7-bb16-325f68cb3d6c.mp4"
+    ],
+    "completed_mappings": [
+      66
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-57.mp4",
+    "media_ids": [
+      67
+    ],
+    "object_keys": [
+      "534c7e4e-30ff-41bc-a0a9-750f45d1115b.mp4"
+    ],
+    "completed_mappings": [
+      67
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-58.mp4",
+    "media_ids": [
+      69
+    ],
+    "object_keys": [
+      "ec1da246-de77-478b-ba61-4a0052836b44.mp4"
+    ],
+    "completed_mappings": [
+      69
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-resume-59.mp4",
+    "media_ids": [
+      71
+    ],
+    "object_keys": [
+      "44ab146a-59e2-4984-aa40-a151f5c5078a.mp4"
+    ],
+    "completed_mappings": [
+      71
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-00.mp4",
+    "media_ids": [
+      73,
+      75
+    ],
+    "object_keys": [
+      "57a4defc-ada9-4d9c-bb0b-a91291af1a2a.mp4",
+      "7fee44b2-3518-44b8-a96d-4a24b218de6c.mp4"
+    ],
+    "completed_mappings": [
+      73,
+      75
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-01.mp4",
+    "media_ids": [
+      77,
+      78
+    ],
+    "object_keys": [
+      "141c3775-a737-4ff2-8c09-809574abe107.mp4",
+      "47ea8531-528c-47c4-85b2-b5df8cc2ad74.mp4"
+    ],
+    "completed_mappings": [
+      77,
+      78
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-02.mp4",
+    "media_ids": [
+      80,
+      81
+    ],
+    "object_keys": [
+      "b074182c-ed3e-4ff5-9f51-2607455e52f7.mp4",
+      "d8a7bd2a-b86c-4f54-81d0-233cf8d16599.mp4"
+    ],
+    "completed_mappings": [
+      80,
+      81
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-03.mp4",
+    "media_ids": [
+      82,
+      83
+    ],
+    "object_keys": [
+      "22016737-fba2-4d0c-9af6-d481b329c15b.mp4",
+      "ccee6432-7fd2-4416-b889-6a214e350834.mp4"
+    ],
+    "completed_mappings": [
+      82,
+      83
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-04.mp4",
+    "media_ids": [
+      84,
+      85
+    ],
+    "object_keys": [
+      "25198596-0442-4708-b4ed-e43203d7bfdb.mp4",
+      "5e7435fb-e146-4d32-9e38-bdc345b9a690.mp4"
+    ],
+    "completed_mappings": [
+      84,
+      85
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-lost_ack-05.mp4",
+    "media_ids": [
+      86,
+      87
+    ],
+    "object_keys": [
+      "f200be31-8f99-41c3-9e8c-bc871d80532b.mp4",
+      "bd49ef3a-2e3e-49d0-9657-61ca7f08cb99.mp4"
+    ],
+    "completed_mappings": [
+      86,
+      87
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-00.mp4",
+    "media_ids": [
+      88
+    ],
+    "object_keys": [
+      "56f00feb-0955-43fc-a4c3-01a0e1aa8ce1.mp4"
+    ],
+    "completed_mappings": [
+      88
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-01.mp4",
+    "media_ids": [
+      89
+    ],
+    "object_keys": [
+      "60f10b6a-f4c3-4233-a416-165647f2dd86.mp4"
+    ],
+    "completed_mappings": [
+      89
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-02.mp4",
+    "media_ids": [
+      90
+    ],
+    "object_keys": [
+      "ee2e4c6c-8ab5-4b4b-827b-fcfdf0711200.mp4"
+    ],
+    "completed_mappings": [
+      90
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-03.mp4",
+    "media_ids": [
+      91
+    ],
+    "object_keys": [
+      "1737c5b1-d19c-4fb6-a13c-0a8a158a2a2c.mp4"
+    ],
+    "completed_mappings": [
+      91
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-04.mp4",
+    "media_ids": [
+      92
+    ],
+    "object_keys": [
+      "3390bcfb-795a-4ae3-a385-ddc97c8c900f.mp4"
+    ],
+    "completed_mappings": [
+      92
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench0f4ed677aaab-race-05.mp4",
+    "media_ids": [
+      93
+    ],
+    "object_keys": [
+      "6aba7295-a25d-407d-93f8-130b80d7488e.mp4"
+    ],
+    "completed_mappings": [
+      93
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-00.mp4",
+    "media_ids": [
+      15
+    ],
+    "object_keys": [
+      "2fa21a61-c991-454f-8a98-b4b7d241c1c0.mp4"
+    ],
+    "completed_mappings": [
+      15
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-01.mp4",
+    "media_ids": [
+      17
+    ],
+    "object_keys": [
+      "418fcdb0-409d-41f9-9a5e-32d2196ba17d.mp4"
+    ],
+    "completed_mappings": [
+      17
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-02.mp4",
+    "media_ids": [
+      19
+    ],
+    "object_keys": [
+      "663828c9-7cff-41e3-bdc3-9f51ccc25e35.mp4"
+    ],
+    "completed_mappings": [
+      19
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-03.mp4",
+    "media_ids": [
+      21
+    ],
+    "object_keys": [
+      "b928a3b1-3dee-4c60-8706-5c2981d06fc8.mp4"
+    ],
+    "completed_mappings": [
+      21
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-04.mp4",
+    "media_ids": [
+      24
+    ],
+    "object_keys": [
+      "157d9e2a-25ad-4e61-baff-043d00663fe5.mp4"
+    ],
+    "completed_mappings": [
+      24
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench3426358746f6-partial-05.mp4",
+    "media_ids": [
+      26
+    ],
+    "object_keys": [
+      "6dbfe0d0-fe6a-4d06-8f1a-78d6cde66d3c.mp4"
+    ],
+    "completed_mappings": [
+      26
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "benchec968edcdafe-capacity-00.mp4",
+    "media_ids": [
+      23
+    ],
+    "object_keys": [
+      "ca61bbe9-08a5-4bb1-893d-e6750e113567.mp4"
+    ],
+    "completed_mappings": [
+      23
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-00.mp4",
+    "media_ids": [
+      68
+    ],
+    "object_keys": [
+      "fb5396f9-e6b9-4cb5-ad99-fa92f63de4b8.mp4"
+    ],
+    "completed_mappings": [
+      68
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-01.mp4",
+    "media_ids": [
+      70
+    ],
+    "object_keys": [
+      "e923b4ec-7e82-4094-9611-1ffaad82c7aa.mp4"
+    ],
+    "completed_mappings": [
+      70
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-02.mp4",
+    "media_ids": [
+      72
+    ],
+    "object_keys": [
+      "5bd56d33-6d6f-4100-ae9f-30becfea70ec.mp4"
+    ],
+    "completed_mappings": [
+      72
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-03.mp4",
+    "media_ids": [
+      74
+    ],
+    "object_keys": [
+      "b2110326-9ff2-4b6b-a199-3024f619f56f.mp4"
+    ],
+    "completed_mappings": [
+      74
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-04.mp4",
+    "media_ids": [
+      76
+    ],
+    "object_keys": [
+      "8b6c3d9f-118c-4064-bc7a-a7e44123f079.mp4"
+    ],
+    "completed_mappings": [
+      76
+    ],
+    "remaining_chunk_objects": 0
+  },
+  {
+    "filename": "bench7a61c95bd147-race_dual-05.mp4",
+    "media_ids": [
+      79
+    ],
+    "object_keys": [
+      "cf7af27e-3178-49dd-90f6-1603d57d79fa.mp4"
+    ],
+    "completed_mappings": [
+      79
+    ],
+    "remaining_chunk_objects": 0
+  }
+]

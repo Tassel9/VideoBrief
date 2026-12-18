@@ -1,0 +1,5 @@
+config,n,chunk_recall_at_3,chunk_hit_all_rate,segment_mrr,ocr_only_recall_at_3,ocr_only_mrr,char_compression,token_compression
+vector_only,22,0.9545,0.9091,0.505,1.0,0.618,0.5997,0.5967
+no_intent_plan,22,0.9545,0.9091,0.6263,1.0,0.8056,0.5975,0.5963
+intent_no_ocr,22,0.9545,0.9091,0.7053,1.0,0.7917,0.5976,0.5961
+full_multipath,22,0.9545,0.9091,0.8636,1.0,1.0,0.5988,0.5969

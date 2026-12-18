@@ -1,0 +1,9 @@
+mode,page,label,ocr_calls,label_found,hit_seconds
+scene_serial,login-register,新用户注册,3,1,0.0 30.0 60.0
+scene_serial,video-library,工作台,2,1,90.0 120.0
+scene_serial,agent-compose,开始分析,3,0,
+scene_serial,agent-result,核心结论,2,1,240.0 270.0
+hash_parallel,login-register,新用户注册,1,1,0.0
+hash_parallel,video-library,工作台,1,1,90.0
+hash_parallel,agent-compose,开始分析,1,0,
+hash_parallel,agent-result,核心结论,1,1,240.0

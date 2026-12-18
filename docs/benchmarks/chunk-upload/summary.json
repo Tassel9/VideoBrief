@@ -1,0 +1,48 @@
+{
+  "resume": {
+    "trials": 60,
+    "content_ok": 60,
+    "exactly_once": 60,
+    "source_bytes": 2721055050,
+    "resumed_chunks": 280
+  },
+  "lost_ack": {
+    "trials": 6,
+    "content_ok": 6,
+    "exactly_once": 0,
+    "source_bytes": 158392341,
+    "resumed_chunks": 0
+  },
+  "race": {
+    "trials": 6,
+    "content_ok": 6,
+    "exactly_once": 6,
+    "source_bytes": 158392341,
+    "resumed_chunks": 0
+  },
+  "partial": {
+    "trials": 6,
+    "content_ok": 6,
+    "exactly_once": 6,
+    "source_bytes": 253065669,
+    "resumed_chunks": 24
+  },
+  "capacity": {
+    "trials": 1,
+    "content_ok": 1,
+    "exactly_once": 1,
+    "source_bytes": 2149580800,
+    "resumed_chunks": 205
+  },
+  "race_dual": {
+    "trials": 6,
+    "content_ok": 6,
+    "exactly_once": 6,
+    "source_bytes": 158392341,
+    "resumed_chunks": 0
+  },
+  "merge_statuses": {
+    "200": 12,
+    "409": 84
+  }
+}

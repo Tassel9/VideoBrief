@@ -1,0 +1,3 @@
+mode,n,ok_rate,avg_rounds,round1_pass_rate,final_pass_rate,r1_fail_count,r2_self_corrected_count,r2_self_correction_rate,evidence_refreshes_total,plan_revisions_total,r1_claim_support_mean,final_claim_support_mean,final_evidence_support_mean,final_timestamp_cov_mean,final_keyword_cov_mean,context_compression_mean,latency_p50_ms,latency_p95_ms
+full_agentic,22,0.9091,1.6,0.4,0.55,12,3,0.25,12,3,0.7708,0.8264,0.8283,1.0,0.9875,0.5515,8949.0,20151.0
+full_context_baseline,6,0.8333,1.6,0.0,0.4,0,0,0.0,0,0,0.0,0.725,0.725,0.0,1.0,0.0,7106.0,17558.0

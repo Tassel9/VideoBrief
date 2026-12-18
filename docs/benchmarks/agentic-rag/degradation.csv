@@ -1,0 +1,5 @@
+fault_mode,n,availability_rate,recall_at_3,mrr,top3_jaccard_vs_normal,latency_mean_ms,latency_p50_ms,latency_p95_ms,vector_fallbacks_total,embed_fallbacks_total
+normal,22,1.0,0.9394,0.8712,1.0,35.7,35.0,43.0,0,0
+qdrant_refused,22,1.0,0.9394,0.8712,1.0,34.3,34.0,40.0,22,0
+qdrant_blackhole,5,1.0,0.8667,0.9,1.0,10041.2,10039.0,10045.0,5,0
+qdrant_and_embed_down,22,1.0,0.9545,0.839,0.6318,7.0,1.0,15.0,0,22

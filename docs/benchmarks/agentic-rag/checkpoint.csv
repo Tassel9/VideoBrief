@@ -1,0 +1,8 @@
+scenario,video_chunks,preprocess_ran,llm_calls,embed_calls,total_model_calls,recovery_ms,rounds,structured_valid,claim_support,redis_down,stale_version_fencing_blocked,llm_call_reduction,total_model_call_reduction,recovery_time_reduction
+no_checkpoint_full_rerun,8,1,16,10,26,32142,2,True,0.8333333333333334,False,True,0.0,0.0,0.0
+after_context,8,0,15,10,25,36772,2,True,0.0,False,True,0.0625,0.0385,-0.144
+after_chunks,8,0,7,2,9,18905,2,True,1.0,False,True,0.5625,0.6538,0.4118
+after_plan,8,0,6,2,8,14033,2,True,0.0,False,True,0.625,0.6923,0.5634
+after_executor,8,0,4,1,5,8064,2,True,1.0,False,True,0.75,0.8077,0.7491
+after_critic_round1_retry,8,0,5,2,7,15894,2,True,0.0,False,True,0.6875,0.7308,0.5055
+redis_down_after_executor,8,0,4,1,5,8542,2,True,1.0,True,True,0.75,0.8077,0.7342

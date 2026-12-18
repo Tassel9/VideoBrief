@@ -1,0 +1,17 @@
+config,category,n,chunk_recall_at_3,chunk_hit_all_rate,segment_mrr
+vector_only,A1_SEMANTIC,6,1.0,1.0,0.4722
+vector_only,A2_KEYWORD,5,1.0,1.0,0.5333
+vector_only,A3_OCR_ONLY,6,1.0,1.0,0.618
+vector_only,A4_MULTI_CONFLICT,5,0.8,0.6,0.3805
+no_intent_plan,A1_SEMANTIC,6,1.0,1.0,0.4722
+no_intent_plan,A2_KEYWORD,5,1.0,1.0,0.7667
+no_intent_plan,A3_OCR_ONLY,6,1.0,1.0,0.8056
+no_intent_plan,A4_MULTI_CONFLICT,5,0.8,0.6,0.4556
+intent_no_ocr,A1_SEMANTIC,6,1.0,1.0,0.5278
+intent_no_ocr,A2_KEYWORD,5,1.0,1.0,0.8667
+intent_no_ocr,A3_OCR_ONLY,6,1.0,1.0,0.7917
+intent_no_ocr,A4_MULTI_CONFLICT,5,0.8,0.6,0.6533
+full_multipath,A1_SEMANTIC,6,1.0,1.0,0.8056
+full_multipath,A2_KEYWORD,5,1.0,1.0,0.8667
+full_multipath,A3_OCR_ONLY,6,1.0,1.0,1.0
+full_multipath,A4_MULTI_CONFLICT,5,0.8,0.6,0.7667

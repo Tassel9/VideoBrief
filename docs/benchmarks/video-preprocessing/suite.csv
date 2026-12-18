@@ -1,0 +1,5 @@
+mode,wall_s,asr_s,ocr_branch_s,overlap_s,ocr_cpu_s,ocr_calls,labels,expected,window_hits,window_expected,min_wall_s,max_wall_s
+fixed_serial,50.1975,29.5195,20.5431,0.0,21.7525,40,26,31,30,47,49.6415,50.7206
+scene_serial,54.4476,29.7877,24.5216,0.0,26.2625,48,31,31,40,47,53.8563,55.1512
+hash_serial,43.0825,29.9754,12.9725,0.0,12.3125,22,22,31,22,47,42.7836,43.4364
+hash_parallel,30.5654,30.3891,13.2046,13.1641,12.4875,22,22,31,22,47,30.0146,31.1474
