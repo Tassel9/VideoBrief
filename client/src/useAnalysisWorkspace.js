@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
-import { apiRequest } from './api'
-import { DEMO_EVALUATION, DEMO_ITEM, DEMO_PLAN, DEMO_RESULT, DEMO_TRACE } from './demoData'
-import { renderMarkdown } from './markdown'
+import { apiRequest } from './api.js'
+import { DEMO_EVALUATION, DEMO_PLAN, DEMO_TRACE, matchExamples } from './demoData.js'
+import { renderMarkdown } from './markdown.js'
 
 const DEFAULT_GOAL = '理解视频核心内容，提炼关键结论，并给出带时间戳的证据和可执行建议'
 
@@ -76,7 +76,7 @@ function createSidebarState() {
 }
 
 export function useAnalysisWorkspace({
-  demoMode,
+  demo,
   taskStreams,
   showMessage,
   refreshMediaList,
@@ -85,6 +85,17 @@ export function useAnalysisWorkspace({
 }) {
   const sidebar = ref(createSidebarState())
   let evidenceRequestVersion = 0
+  let reportVersion = 0
+
+  // 重新提交分析时清除上一份报告的状态。编辑目标、取消编辑不影响已生成的报告。
+  const beginReport = (plan = null) => {
+    reportVersion += 1
+    Object.assign(sidebar.value, {
+      content: '', error: '', plan, trace: null, evaluation: null,
+      feedback: null, feedbackLoading: false, followUp: '', followUpLoading: false,
+      editingPlan: false, planDraft: []
+    })
+  }
   const traceStages = computed(() => Object.entries(sidebar.value.trace?.stageDurationMs || {})
     .map(([stage, duration]) => [STAGE_LABELS[stage] || stage, formatDuration(duration)]))
   const renderedMarkdown = computed(() => renderMarkdown(sidebar.value.content))
@@ -106,7 +117,7 @@ export function useAnalysisWorkspace({
   }
 
   const closeSidebar = () => {
-    if (sidebar.value.type === 'ai' && sidebar.value.mediaId) {
+    if (!demo && sidebar.value.type === 'ai' && sidebar.value.mediaId) {
       // goal 与 mode 一起持久化:二者共同决定任务身份,重开时必须成对恢复,
       // 否则会用错模式去查状态,导致"上次的非通用分析结果查不到"。
       saveGoalDraft(sidebar.value.mediaId, sidebar.value.goal)
@@ -145,6 +156,7 @@ export function useAnalysisWorkspace({
     analysisMode = sidebar.value.analysisMode || 'GENERAL'
   ) => {
     const params = new URLSearchParams({ id: String(id), goal, mode: analysisMode })
+    const version = reportVersion
     const requests = [
       apiRequest(`/analysis/agent-plan?${params}`),
       apiRequest(`/analysis/agent-trace?${params}`)
@@ -152,8 +164,8 @@ export function useAnalysisWorkspace({
     if (includeEvaluation) requests.push(apiRequest(`/analysis/agent-evaluation?${params}`))
 
     const settled = await Promise.allSettled(requests)
-    if (!isCurrentWorkspace(id, 'ai', goal, analysisMode)) return
     const [plan, trace, evaluation] = await Promise.all(settled.map(readSettledJson))
+    if (version !== reportVersion || !isCurrentWorkspace(id, 'ai', goal, analysisMode)) return
     if (plan && !sidebar.value.editingPlan) sidebar.value.plan = plan
     if (trace) sidebar.value.trace = trace
     if (includeEvaluation && evaluation) sidebar.value.evaluation = evaluation
@@ -224,7 +236,8 @@ export function useAnalysisWorkspace({
         sidebar.value.streamOffline = false
         sidebar.value.streamRetry = 0
         sidebar.value.loading = false
-        sidebar.value.error = error?.message || '任务事件流已断开，请稍后重试'
+        if (type === 'ai') sidebar.value.mode = 'compose'
+        sidebar.value.error = error?.message || '任务事件流已断开，请返回视频库重新查看进度'
         return
       }
       console.warn('task event stream reconnecting', error)
@@ -236,9 +249,10 @@ export function useAnalysisWorkspace({
 
   const transcribe = async id => {
     const item = findMediaItem(id)
-    if (demoMode) {
-      openSidebar('text', 'ASR 转写结果')
-      sidebar.value.content = item?.transcriptText || DEMO_ITEM.transcriptText
+    if (demo) {
+      openSidebar('text', '示例转写 · ' + demo.filename)
+      sidebar.value.mediaId = id
+      sidebar.value.content = demo.notes.map(([time, , , text]) => '[' + time + '] ' + text).join('\n\n')
       sidebar.value.loading = false
       return
     }
@@ -334,9 +348,11 @@ export function useAnalysisWorkspace({
 
   const openAgent = async item => {
     evidenceRequestVersion += 1
-    const goal = loadGoalDraft(item.id)
+    reportVersion += 1
+    const version = reportVersion
+    const goal = demo?.goal ?? loadGoalDraft(item.id)
     // 恢复上次使用的模式,与 goal 一起构成任务身份;缺省为通用模式。
-    const analysisMode = loadModeDraft(item.id)
+    const analysisMode = demo ? 'LEARNING' : loadModeDraft(item.id)
     sidebar.value = {
       ...createSidebarState(),
       visible: true,
@@ -345,7 +361,7 @@ export function useAnalysisWorkspace({
       goal,
       analysisMode
     }
-    if (demoMode) return
+    if (demo) return
 
     loadPlayback(item.id)
     try {
@@ -356,7 +372,7 @@ export function useAnalysisWorkspace({
         throw new Error(detail || '历史分析状态加载失败')
       }
       const status = await response.json()
-      if (sidebar.value.mediaId !== item.id
+      if (version !== reportVersion || sidebar.value.mediaId !== item.id
         || sidebar.value.goal !== goal
         || sidebar.value.analysisMode !== analysisMode) return
 
@@ -376,7 +392,7 @@ export function useAnalysisWorkspace({
       }
     } catch (error) {
       console.warn('Previous analysis unavailable', error)
-      if (sidebar.value.mediaId === item.id
+      if (version === reportVersion && sidebar.value.mediaId === item.id
         && sidebar.value.goal === goal
         && sidebar.value.analysisMode === analysisMode) {
         sidebar.value.error = error.message || '历史分析状态加载失败，可以重新提交'
@@ -387,7 +403,7 @@ export function useAnalysisWorkspace({
   const showDemoResult = () => {
     sidebar.value.mode = 'result'
     sidebar.value.loading = false
-    sidebar.value.content = DEMO_RESULT
+    sidebar.value.content = demo.content
     if (!sidebar.value.plan) sidebar.value.plan = DEMO_PLAN
     sidebar.value.trace = DEMO_TRACE
     sidebar.value.evaluation = DEMO_EVALUATION
@@ -411,14 +427,15 @@ export function useAnalysisWorkspace({
     const mediaId = sidebar.value.mediaId
     // 后端、SSE scope 与异步回调必须使用同一份归一化目标，否则前后空格会让当前任务判定失配。
     sidebar.value.goal = goal
-    sidebar.value.error = ''
-    saveGoalDraft(mediaId, goal)
-    if (demoMode) {
+    beginReport()
+    if (!demo) saveGoalDraft(mediaId, goal)
+    if (demo) {
       sidebar.value.mode = 'result'
       sidebar.value.loading = true
       sidebar.value.plan = DEMO_PLAN
       sidebar.value.trace = DEMO_TRACE
-      setTimeout(showDemoResult, 450)
+      const pending = sidebar.value
+      setTimeout(() => { if (sidebar.value === pending) showDemoResult() }, 450)
       return
     }
     let mode = sidebar.value.analysisMode || 'GENERAL'
@@ -481,11 +498,11 @@ export function useAnalysisWorkspace({
       showMessage('计划需保留 1 至 5 个有效任务', true)
       return
     }
-    if (demoMode) {
-      sidebar.value.plan = { ...DEMO_PLAN, tasks }
-      cancelPlanEdit()
+    if (demo) {
+      beginReport({ ...DEMO_PLAN, tasks })
       sidebar.value.loading = true
-      setTimeout(showDemoResult, 450)
+      const pending = sidebar.value
+      setTimeout(() => { if (sidebar.value === pending) showDemoResult() }, 450)
       return
     }
 
@@ -508,9 +525,7 @@ export function useAnalysisWorkspace({
       const message = await response.text()
       if (!response.ok) throw new Error(message || '重新提交失败')
       if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
-        sidebar.value.plan = { ...sidebar.value.plan, tasks }
-        cancelPlanEdit()
-        sidebar.value.content = ''
+        beginReport({ ...sidebar.value.plan, tasks })
         sidebar.value.loading = true
         sidebar.value.statusMessage = '已按新计划重新提交，正在重新执行'
         sidebar.value.streamOffline = false
@@ -529,8 +544,11 @@ export function useAnalysisWorkspace({
   const submitFollowUp = async () => {
     const question = sidebar.value.followUp.trim()
     if (!question || sidebar.value.followUpLoading) return
-    if (demoMode) {
-      sidebar.value.content += `\n\n## 追问\n${question}\n\n根据 08:42 的讲解，迭代写法使用显式栈保存待访问节点，时间复杂度仍为 O(n)，额外空间复杂度为 O(h)。`
+    if (demo) {
+      const best = matchExamples(demo, question)[0]
+      const answer = best ? '[' + demo.notes[best.step - 1][0] + '] ' + best.snippet
+        : '示例中未找到相关片段，请尝试询问“' + demo.notes[0][2] + '”。'
+      sidebar.value.content += '\n\n## 追问\n\n' + question + '\n\n' + answer
       sidebar.value.followUp = ''
       onAnswerAppended()
       return
@@ -539,6 +557,7 @@ export function useAnalysisWorkspace({
     const mediaId = sidebar.value.mediaId
     const goal = sidebar.value.goal
     const analysisMode = sidebar.value.analysisMode || 'GENERAL'
+    const version = reportVersion
     sidebar.value.followUpLoading = true
     try {
       const params = new URLSearchParams({
@@ -550,18 +569,18 @@ export function useAnalysisWorkspace({
       const response = await apiRequest(`/analysis/follow-up?${params}`, { method: 'POST' })
       const answer = await response.text()
       if (!response.ok) throw new Error(answer || '追问失败')
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
         sidebar.value.content += `\n\n## 追问\n${question}\n\n${answer}`
         sidebar.value.followUp = ''
         // 答案追加在长文末尾，主动带用户滚过去，否则会以为“点了没反应”。
         onAnswerAppended()
       }
     } catch (error) {
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
         showMessage(`❌ ${error.message}`, true)
       }
     } finally {
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) sidebar.value.followUpLoading = false
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) sidebar.value.followUpLoading = false
     }
   }
 
@@ -574,15 +593,9 @@ export function useAnalysisWorkspace({
     sidebar.value.evidenceError = ''
     sidebar.value.evidenceResults = []
     try {
-      if (demoMode) {
-        const demoResults = [{
-          startMs: 522000,
-          endMs: 582000,
-          source: 'ASR+OCR',
-          snippet: '迭代遍历使用显式栈保存待访问节点，画面展示了前序遍历顺序。',
-          transcript: '迭代遍历使用显式栈保存待访问节点。',
-          ocrTexts: ['前序遍历：根节点、左子树、右子树']
-        }]
+      if (demo) {
+        const demoResults = matchExamples(demo, query)
+        if (!demoResults.length) sidebar.value.evidenceError = '示例中未找到相关证据'
         if (requestVersion === evidenceRequestVersion) {
           sidebar.value.evidenceResults = demoResults
         }
@@ -616,7 +629,7 @@ export function useAnalysisWorkspace({
 
   const sendFeedback = async rating => {
     if (sidebar.value.feedbackLoading || sidebar.value.feedback === rating) return
-    if (demoMode) {
+    if (demo) {
       sidebar.value.feedback = rating
       showMessage('演示反馈已记录')
       return
@@ -624,6 +637,7 @@ export function useAnalysisWorkspace({
     const mediaId = sidebar.value.mediaId
     const goal = sidebar.value.goal
     const analysisMode = sidebar.value.analysisMode || 'GENERAL'
+    const version = reportVersion
     sidebar.value.feedbackLoading = true
     try {
       const response = await apiRequest('/analysis/agent-feedback', {
@@ -632,16 +646,16 @@ export function useAnalysisWorkspace({
         body: JSON.stringify({ mediaId, goal, mode: analysisMode, rating })
       })
       if (!response.ok) throw new Error(await response.text())
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
         sidebar.value.feedback = rating
         showMessage('反馈已记录')
       }
     } catch (error) {
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) {
         showMessage(`❌ ${error.message}`, true)
       }
     } finally {
-      if (isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) sidebar.value.feedbackLoading = false
+      if (version === reportVersion && isCurrentWorkspace(mediaId, 'ai', goal, analysisMode)) sidebar.value.feedbackLoading = false
     }
   }
 
@@ -654,11 +668,12 @@ export function useAnalysisWorkspace({
   const handlePlaybackError = () => {
     if (!sidebar.value.playbackUrl) return
     sidebar.value.playbackUrl = ''
-    sidebar.value.playbackError = '视频无法播放：可能是播放地址不可用，或视频编码不受当前浏览器支持。请重新加载；链接导入的视频可重新导入后再试。'
+    sidebar.value.playbackError = '视频无法播放：可能是播放地址不可用，或视频编码不受当前浏览器支持。请重新加载。'
   }
 
   const resetWorkspace = () => {
     evidenceRequestVersion += 1
+    reportVersion += 1
     sidebar.value = createSidebarState()
   }
 

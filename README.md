@@ -1,261 +1,224 @@
 <div align="center">
-  <h2>DoVideoAI</h2>
-  
+  <h2>VideoBrief 长视频理解平台</h2>
+
   <p>
-    <a href="https://github.com/Xiaoc7r/DOVideo-AI/stargazers"><img src="https://img.shields.io/github/stars/Xiaoc7r/DOVideo-AI?style=flat-square" alt="GitHub Stars"></a>
+    <a href="https://github.com/Tassel9/VideoBrief/stargazers"><img src="https://img.shields.io/github/stars/Tassel9/VideoBrief?style=flat-square" alt="GitHub Stars"></a>
     <img src="https://img.shields.io/badge/Java-21-E76F00?style=flat-square" alt="Java 21">
     <img src="https://img.shields.io/badge/Spring%20Boot-3.5.9-6DB33F?style=flat-square" alt="Spring Boot 3.5.9">
     <img src="https://img.shields.io/badge/Vue-3-42B883?style=flat-square" alt="Vue 3">
-    <img src="https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square" alt="MySQL 8">
-    <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square" alt="Redis 7">
+    <img src="https://img.shields.io/badge/LLM-DeepSeek-4D6BFE?style=flat-square" alt="DeepSeek">
     <img src="https://img.shields.io/badge/RocketMQ-5.3.4-D77310?style=flat-square" alt="RocketMQ 5.3.4">
-    <img src="https://img.shields.io/badge/AgentScope-Java-20232A?style=flat-square" alt="AgentScope Java">
+    <img src="https://img.shields.io/badge/Redis-7.4-DC382D?style=flat-square" alt="Redis 7.4">
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"></a>
   </p>
-</div>
 
-<div align="center">
-
-面向长视频内容理解的 <strong>Video Agent</strong>。
-
-致力于将长视频转化为可检索、可追溯、可继续追问的结构化知识。
-
-
+  <p>面向课程、讲座与会议录像的 <strong>视频理解 Agent</strong>。</p>
+  <p>上传视频并说明分析目标，Agent 从讲解和画面中提取证据，生成带时间戳的结构化报告。点击时间戳回看原片，也可以围绕同一段内容继续追问。</p>
+  <p><sub>大文件支持断点续传，长任务在后台执行。按需检索视频片段，复用已完成的分析步骤，减少重复的模型调用。</sub></p>
 </div>
 
 ## 项目预览
 
-**登录与注册**
+**从视频库选择分析素材**
 
-![DoVideoAI 登录与注册](docs/images/login-register.png)
+![VideoBrief 视频库与分析任务](docs/images/videobrief-library.png)
 
-**视频工作台**
+登录后可以上传自己的视频，也可以直接打开课程、摄影或播客示例。这里选择《二叉树遍历与递归实现》，查看不同遍历顺序和显式栈的用法。
 
-![DoVideoAI 视频工作台](docs/images/video-library.png)
+**对照时间戳核查报告**
 
-**Agent 目标输入**
+![VideoBrief 二叉树遍历课程报告与时间戳证据](docs/images/videobrief-report.png)
 
-![DoVideoAI Agent 目标输入](docs/images/agent-compose.png)
+点击 `02:05` 查看前序遍历的访问顺序，点击 `08:42` 查看为什么先压入右子节点。上传的视频可以跳转到原片，内置示例会切换到对应课件。
 
-**Agent 分析结果**
+## 核心能力
 
-<img width="2886" height="1656" alt="b89cf519f7189cf823507d5c17b0d88d" src="https://github.com/user-attachments/assets/8bfeed0e-28df-4527-86bf-e549f5516dcc" />
+### 🧭 受控的 Plan-Act-Verify 工作流
 
-<img width="1776" height="1708" alt="a52abccc6447591c6f9a66ad948c5709" src="https://github.com/user-attachments/assets/9e04ecca-a2a5-4d59-89d7-8f4329858070" />
+> Agent 按用户目标生成报告，逐条核验结论，缺少依据时回到相关时间段补证。
 
+- **Plan · 任务拆解** — Planner 将目标拆成最多 5 项任务。用户可指定通用、学习、审查或创作模式，也可由系统自动选择。
+- **Act · 生成报告** — Executor 依据检索到的片段撰写结论，附上时间戳、证据来源和引文。学习模式还会整理大纲、易错点与自测题。
+- **Verify · 核验与补证** — Critic 检查目标覆盖情况，程序核对时间戳、结论与引文的绑定关系，以及引文能否在对应片段的语音转写（ASR）或画面文字（OCR）中找到。缺证时优先补查指定时间附近的片段，遗漏任务时修订计划。
+- **执行预算** — 默认最多执行 2 轮，时长上限为 120 秒，按估算用量设置 5 万 Token 的预算。达到轮次上限后，结构完整但仍有待核验内容的报告会保留警告。
 
+### 🔍 长视频 Context 与分层混合检索
 
-用户完成登录后，可以上传视频并在工作台管理解析任务；选择视频并输入分析目标后，可以手动选择分析模式，也可以交给 Agent 自动判断。工作台会展示结构化结论、时间戳证据、执行计划、阶段轨迹与质量评估，并支持基于同一视频继续追问。
+> 将语音转写、画面文字和时间戳对齐，构建长视频 **Context**。通过查询意图解析与分层混合检索，按需加载视频片段作为证据。
 
-## 核心功能
+- **查询意图解析** — 将问题拆成语义查询、文本关键词与画面关键词。例如查找“老师怎样用栈代替递归”，可同时匹配口头讲解和课件中的 `push`、`pop`。
+- **分层混合检索** — 超过 5 分钟的视频按 5 分钟分块，融合向量相似度、文本关键词与 OCR 关键词选出 Top-3 知识块，再对其中的原始片段重新排序。
+- **按需加载** — 在 24,000 字符的预算内优先选取相关片段，再按时间顺序交给 Agent。补证时合并新旧片段并去重。
 
-长视频处理天然是**长耗时、高资源消耗、外部调用成本敏感**的场景。DoVideoAI 的设计都围绕这一背景展开，可以概括为四层能力。
+在自建测试集（**300 条**）上取得 **Precision 85%、Recall 91%、Faithfulness 88%**。
 
-### 🎬 可靠的视频任务链路
+### 📦 大文件分片上传与断点续传
 
-> 上传后异步分析，提交即返回，并复用已完成的阶段与结果，减少重复调用。
+- **断点续传** — 浏览器按 5 MiB 分片，最多并发上传 3 片。MinIO 保存分片，Redis 记录已完成的片号。中断后重新选择原文件，沿用有效的上传会话补传缺片。
+- **非阻塞锁与合并幂等** — 用 Redisson `tryLock()` 锁定当前 `uploadId`，未获得锁的并发请求立即返回 409。合并成功后保留 24 小时完成记录，同一 `uploadId` 在此期间重试可取回原 `mediaId`。
 
-- **分片上传 + 断点续传** — 前端按 5 MB 分片，Redis 记录已完成分片，MinIO 保存合并后的视频，弱网中断后可从断点续传。
-- **异步削峰** — 任务先提交 MySQL 再投递 RocketMQ，受理返回 202，状态接口提供 taskId；消费者按任务状态和执行版本原子领取，Redisson 内容锁用于跨任务结果复用。
-- **任务恢复** — 持久化任务状态与结果，定时补投到期任务，单实例重启后从检查点续跑。检查点、媒体摘要和任务终态在写入事务内校验执行版本。运行超时只告警，详细边界与验证范围见[任务可靠性说明](docs/analysis-task-reliability.md)。
-- **模型优先级限流** — 单实例按最近 60 秒的模型请求数和 Token 用量准入。低负载共享容量，接近饱和时按交互问答和后台分析的份额放行。后台主流程遇限流后排队续跑；ASR 与模型调用采用有限次数的指数退避重试，兜底第三方网络抖动。
+[分片上传实测](docs/benchmarks/chunk-upload/README.md)覆盖页面刷新、断网与分片传输中断，**67/67 个文件续传成功**，完整下载后的 SHA-256 均与原文件一致。若合并回执丢失后浏览器新建了上传会话，可能产生重复的媒体记录。
 
-### 🧩 时序多模态 VideoContext
+### 📨 RocketMQ 长任务调度与消费幂等
 
-> 把语音、画面文字与时间戳融合成一份可检索、可校验的统一上下文。
+- **异步受理与定时补偿重投** — 先将任务写入 MySQL，再向 RocketMQ 投递消息，接口返回 `202 Accepted`。投递失败时，定时任务扫描到期的 `PENDING` 记录，按退避间隔补投。
+- **状态机与 CAS 乐观锁** — 消费者通过一条 SQL 同时核对任务 ID、状态和执行版本，将可领取的任务转为 `RUNNING` 并递增版本。只有更新成功的消费者才启动分析，避免重复消息触发并发模型调用。
+- **断点恢复** — 保存视频上下文、知识块、计划、报告草稿与校验结果。进程重启后从最近已提交的检查点继续，写入时再次核对执行版本，防止旧任务覆盖新结果。
 
-- **双分支抽取** — FFmpeg 将音频按 60 秒切片，同时通过场景变化检测抽取关键帧，并以 30 秒保底采样避免遗漏静态板书。
-- **任务并发** — 每个服务实例默认同时消费 4 条视频分析任务（`ANALYSIS_TASK_WORKERS`）。在线追问和证据搜索共用独立交互池，默认 4 个线程、16 个排队位置。模型执行池满时，交互主调用返回 503，后台主流程进入延迟调度。
-- **并行与容错** — ASR 与 OCR 使用独立有界线程池并行执行，相邻画面通过感知哈希去重。ASR 分片出错会明确失败并记录缺失时间段；允许的单路降级和 OCR 缺片会在报告中提示。
-- **统一结构** — 语音区间、OCR 文本、关键帧与时间戳被合并为统一的 `VideoSegment`，后续检索与校验不再依赖底层模型格式。
+在[重复投递模拟](docs/benchmarks/agentic-rag/offline_queue.jsonl)中，24 个任务首次发送全部失败，补投后每个任务收到 5 次投递。共 120 次投递触发 **24 次模拟分析**，24 个任务全部完成。
 
-```text
-[02:00 - 03:00]
-ASR      接下来讲解二叉树的前序遍历
-OCR      前序遍历：根节点、左子树、右子树
-Evidence frame_000125.jpg
-```
+工作台通过 SSE 展示任务进度。当前采用单个后端进程、多消费线程，默认同时处理 4 个任务。详见[任务状态与恢复机制](docs/analysis-task-reliability.md)。
 
-### 🔁 有证据约束的 AgentLoop
+### ⚖️ RPM / TPM 双维度优先级限流
 
-> 结构化结论关联时间戳证据，由 Critic 提供有限校验；缺失输入与未通过校验的结果会明确提示。
+- **交互问答优先** — 在 60 秒滑动窗口内同时检查请求次数（RPM）和 Token 用量（TPM）。负载较低时共享配额，接近上限时为在线问答保留容量。
+- **平滑等待与延迟重排** — 开启 `AI_PRIORITY_PACED=true` 后，新视频首次请求在繁忙时让行一次，正在分析的任务遇到短时限流先等待。配额仍不足时释放消费线程，待额度恢复后重新调度。
 
-- **角色分工** — Planner 将用户目标拆成可执行任务，Executor 生成固定结构的结论、证据与建议。
-- **闭环校验** — Critic 检查目标覆盖、结构完整性与时间戳证据；不通过时依据缺失内容和时间范围定向重新检索。
-- **自动模式路由** — 根据用户目标自动选择通用、学习、审查或创作模式；路由不可用时回退通用模式，不阻断分析任务。
-- **四类结构化产物** — 通用模式生成结论与建议，学习模式生成大纲、自测题与易错点，审查模式定位逻辑漏洞与存疑结论，创作模式提取爆点、标题与口播脚本。
-- **成本可控** — AgentLoop 最多执行两轮，既允许定向修正，也通过轮次上限约束延迟与 Token 成本。
-
-### 🔍 长视频检索与断点恢复
-
-> 按时序分段检索并复用阶段 Checkpoint。首版新解析的视频默认最长 10 分钟，限定单实例同步消费；不承诺任意时长视频的可靠执行。
-
-- **混合检索** — 每 5 分钟生成片段摘要、关键词与 Embedding，通过关键词匹配与 Qdrant 语义召回选出 TopK 原始证据。
-- **优雅降级** — Qdrant 或 Embedding 服务不可用时，退化到本地关键词与已有向量排序，不阻断主分析链路。
-- **断点恢复** — Checkpoint 以 MySQL 为恢复真源、Redis 为热缓存，持久化 `VideoContext`、分块、计划、Critic 状态与最终结果。
-- **状态可观测** — 前端通过 SSE 接收任务阶段；失败消息写入独立失败主题与失败任务表，可由管理接口重新投递。
+在 20 分钟的混合负载模拟中，240 个视频任务与 176 次在线问答共享 60 RPM、120,000 TPM 的配额。相比短时限流即重新排队（`DEFER`），平滑等待与新任务首次让行（`YIELD_START_ONCE`）将视频分析中途重新排队的次数从 **640 次降至 346 次，减少约 46%**。两组均完成 176 次在线问答。详见[调度模拟记录](docs/benchmarks/model-quota/quota-video-pacing.csv)中 `scale=1.0`、`burstOffsetMs=25000` 的对照组。
 
 ## 系统流程
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as 用户
-    participant Web as Vue 工作台
-    participant API as Spring Boot API
+    participant Web as 视频工作台
+    participant API as Spring Boot
     participant MQ as RocketMQ
     participant Worker as 分析消费者
-    participant Context as VideoContext
-    participant Search as Qdrant 检索
-    participant Agent as AgentLoop
-    participant State as MySQL + Redis
+    participant Agent as 视频 Agent
+    participant Context as 长视频 Context
 
-    User->>Web: 上传视频并填写分析目标
-    Web->>API: 分片上传与合并
-    API->>State: 提交 taskId 与 PENDING 任务记录
-    API->>MQ: 投递视频分析任务
-    API-->>Web: 返回 202 Accepted
-    MQ->>Worker: 异步消费
-    Worker->>State: 查询幂等结果与 Checkpoint
-
-    alt 已存在可恢复结果
-        State-->>Worker: 返回最近成功阶段
-    else 首次解析
-        par 语音分支
-            Worker->>Context: FFmpeg 分段 + ASR
-        and 视觉分支
-            Worker->>Context: 关键帧抽取 + OCR
-        end
-        Context->>State: 保存时序多模态上下文
+    Web->>API: 分片上传、合并并提交分析目标
+    API->>API: 在 MySQL 创建任务
+    API->>MQ: 投递任务
+    API-->>Web: 202 Accepted
+    opt 投递失败
+        API->>MQ: 定时补投到期任务
     end
-
-    Worker->>Search: 摘要、关键词与 Embedding 混合检索
-    Search-->>Agent: 返回相关原始证据
-    loop Critic 未通过且未达到两轮
-        Agent->>Agent: Planner -> Executor -> Critic
-        Agent->>Search: 按反馈定向补充证据
+    MQ->>Worker: 投递消息
+    Worker->>Worker: CAS 领取任务，读取检查点
+    opt 尚无视频上下文
+        Worker->>Worker: 并行提取 ASR 和 OCR，按时间对齐
     end
-    Agent->>State: 保存结构化结果与 Checkpoint
-    Worker->>State: 按 taskId 保存结果并提交 SUCCESS
-    Worker-->>Web: SSE 推送阶段与最终结果
-    Web-->>User: 展示结论、证据与后续追问
+    Worker->>Agent: 提交目标和视频上下文
+    Agent->>Context: 解析查询意图，分层检索片段
+    Context-->>Agent: 返回带时间戳的原文
+    Agent->>Agent: 制订计划、生成报告、核验证据
+    opt 证据不足且预算允许
+        Agent->>Context: 按校验反馈和时间范围补查
+        Context-->>Agent: 返回补充证据
+        Agent->>Agent: 修订报告并复核
+    end
+    Agent-->>Worker: 返回结构化报告与校验结果
+    Worker->>Worker: 校验执行版本并保存结果
+    Worker->>API: 发布完成事件
+    API-->>Web: SSE 通知任务完成
 ```
 
 ## 技术栈
 
 | 层次 | 技术 | 用途 |
 | :--- | :--- | :--- |
-| Web | Vue 3、Vite、SSE、Marked | 上传、Agent 工作台、实时进度与安全 Markdown 展示 |
-| API | Java 21、Spring Boot 3.5.9、Undertow、MyBatis-Plus | 鉴权、媒体管理、任务编排与 REST API |
-| 异步与缓存 | RocketMQ 5.3.4、Redis 7.4、Redisson | 异步削峰、状态缓存、限流、锁与消费幂等 |
-| 数据与存储 | MySQL 8、MinIO、Qdrant | 业务数据、视频对象、Checkpoint 与向量检索 |
-| 视频与 AI | FFmpeg、Tesseract、AgentScope Java、DeepSeek、TeleSpeechASR、BGE-M3 | 音视频处理、多模态解析、Agent 推理与 Embedding |
-| 部署 | Docker Compose | 本地中间件编排 |
+| 工作台 | Vue 3、Vite、SSE | 分片上传、进度订阅、报告展示与视频定位 |
+| 后端 | Java 21、Spring Boot 3.5.9、MyBatis-Plus、Flyway | 任务编排、接口与数据库迁移 |
+| 视频解析 | FFmpeg、TeleSpeechASR、Tesseract | 音频切分、语音转写、关键帧抽取与文字识别 |
+| Agent 与检索 | AgentScope Java、DeepSeek、BGE-M3、Qdrant | 任务规划、证据检索、报告生成与校验 |
+| 任务与存储 | RocketMQ、MySQL、Redis、Redisson、MinIO | 消息调度、任务持久化、上传进度、合并锁与对象存储 |
 
 ## 本地运行
 
-### 环境要求
+### 1. 体验内置 Demo
 
-| 组件 | 要求 | 说明 |
-| :--- | :--- | :--- |
-| JDK | 21 | 后端运行环境 |
-| Node.js | 22 | Vue 与 Vite 构建环境 |
-| Docker | Compose v2 | 启动 MySQL、Redis、MinIO、Qdrant 与 RocketMQ |
-| FFmpeg | 可在终端调用 | 音频切分与关键帧抽取 |
-| Tesseract | 安装 `chi_sim` 与 `eng` | 中英文关键帧 OCR |
+准备 Node.js 22.12+，在 PowerShell 中执行以下命令。
 
-当前仅开放本地视频上传，链接导入已关闭。旧 `/debug/**` 接口默认不注册；其余业务接口统一要求登录身份，不能通过请求中的 `userId` 冒充其他用户。
-
-建议先确认命令均可用：
-
-```bash
-java -version
-node --version
-docker compose version
-ffmpeg -version
-tesseract --version
+```powershell
+git clone https://github.com/Tassel9/VideoBrief.git
+Set-Location VideoBrief
+npm --prefix client ci
+npm --prefix client run dev
 ```
 
-### 1. 准备配置
+打开 [Demo 工作台](http://localhost:5173/?demo)，查看《二叉树遍历与递归实现》的示例报告。Demo 使用内置课件和预设报告，追问按关键词匹配示例片段，无需后端或模型密钥。保持前端运行，另开终端进入仓库根目录，继续配置真实视频分析。
 
-```bash
-cp .env.example .env
+### 2. 配置视频分析服务
+
+准备 JDK 21、Docker Compose v2、FFmpeg（含 `ffprobe`）和 Tesseract（含 `chi_sim`、`eng` 语言包）。确保 `ffmpeg`、`ffprobe` 和 `tesseract` 均可在终端直接调用。
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-编辑 `.env`，至少替换数据库、Redis、MinIO、Qdrant 的示例密码并设置 `SILICONFLOW_API_KEY`。全新数据库中 `DB_USERNAME` 与 `MYSQL_APP_USER` 应保持一致；`MYSQL_ROOT_PASSWORD` 仅供数据库初始化使用。密钥只保存在本地 `.env`，不要提交到仓库。
+参照[配置模板](.env.example)编辑仓库根目录的 `.env`，密钥保留在本地。
 
-默认 LLM 为 `deepseek-ai/DeepSeek-V3.2`。历史示例模型 `deepseek-ai/DeepSeek-R1-Distill-Qwen-32B` 已被硅基流动禁用，会返回 `Model disabled`。`LLM_TIMEOUT_SECONDS` 默认是 `300`，用于避免长视频证据分析在模型响应尚未返回时过早超时；模型或超时配置变更后需要重启后端。
+| 配置项 | 设置 |
+| :--- | :--- |
+| `SILICONFLOW_API_KEY` | 填入硅基流动 API Key，供对话模型、语音转写与向量服务调用 |
+| `DB_PASSWORD`、`MYSQL_ROOT_PASSWORD`、`REDIS_PASSWORD`、`MINIO_SECRET_KEY`、`QDRANT_API_KEY` | 替换示例密码和密钥。首次建库时保持 `DB_USERNAME` 与 `MYSQL_APP_USER` 一致 |
+| `ANALYSIS_MAX_VIDEO_SECONDS` | 新视频解析时长上限默认 600 秒，分析更长视频时按需调整 |
+| `AI_PRIORITY_RPM`、`AI_PRIORITY_TPM`、`AI_PRIORITY_PACED` | 可选，默认分别为 `60`、`120000`、`false`。按模型服务配额设置 |
 
-### 2. 启动中间件
+### 3. 启动中间件与后端
+
+Docker Compose 读取根目录的 `.env`。将同一份配置加载到当前 PowerShell 进程后，再通过 Maven Wrapper 启动 Spring Boot。
+
+```powershell
+docker compose --env-file .env up -d --wait
+Get-Content .env | ForEach-Object {
+    if ($_ -match '^([A-Z0-9_]+)=(.*)$') {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim("'", '"'), 'Process')
+    }
+}
+Set-Location server
+.\mvnw.cmd spring-boot:run
+```
+
+<details>
+<summary>使用 Bash 启动中间件与后端</summary>
 
 ```bash
 ./scripts/dev-up.sh
-```
-
-脚本会检查本机命令与版本、校验 Compose 配置，并等待 MySQL、Redis、MinIO、Qdrant 和 RocketMQ 启动。中间件与后端默认只监听 `127.0.0.1`，不会直接暴露到局域网；远程部署时再显式修改 `SERVER_ADDRESS` 并配置反向代理。
-
-### 3. 启动后端
-
-```bash
 set -a
 source .env
 set +a
-
 cd server
 ./mvnw spring-boot:run
 ```
 
-后端默认地址为 `http://localhost:9090`，启动时会初始化项目所需数据表。另开终端确认服务可用：
+</details>
 
-```bash
-curl http://localhost:9090/health
+### 4. 验证服务与运行测试
+
+后端启动后，在另一个 PowerShell 终端从仓库根目录检查服务状态。
+
+```powershell
+(Invoke-RestMethod http://127.0.0.1:9090/health).data
 ```
 
-成功时返回 `{"code":0,"message":"success","data":"UP"}`。
+返回 `UP` 后，打开 [视频工作台](http://localhost:5173/)，注册并登录。上传一段带语音或课件文字的视频，输入“整理本节课的核心结论，并为每条结论标注原文与时间戳”，提交分析后点击报告中的时间戳回看对应片段。
 
-### 4. 启动前端
+以下命令可验证前端构建、证据校验、执行预算、任务版本与配额调度。
 
-```bash
-set -a
-source .env
-set +a
-
-cd client
-npm ci
-npm run dev
+```powershell
+npm --prefix client test
+npm --prefix client run build
+Set-Location server
+.\mvnw.cmd "-Dtest=EvidenceVerificationServiceTest,AgentExecutionBudgetTest,AnalysisExecutionVersionTest,AnalysisTaskRecoveryTest,ModelPriorityLimiterTest,PacedQuotaBoundaryTest" test
 ```
-
-浏览器访问 `http://localhost:5173`。开发环境默认通过 Vite 代理访问后端；后端地址不同时修改 `VITE_DEV_PROXY_TARGET`，前后端分开部署时再设置 `VITE_API_BASE_URL`。
-
-只查看前端 Agent 工作台时，可以打开 `http://localhost:5173/?demo`。Demo 模式使用内置示例数据，不依赖后端服务。
-
-### 常见问题
-
-| 现象 | 处理方式 |
-| :--- | :--- |
-| 后端无法连接 MySQL 或 Redis | 运行 `docker compose --env-file .env ps`，确认服务健康且 `.env` 密码一致 |
-| 页面提示无法连接后端 | 先访问 `/health`；再检查 `VITE_DEV_PROXY_TARGET` 或 `VITE_API_BASE_URL` |
-| 视频解析提示命令不存在 | 确认 `ffmpeg`、`tesseract` 可在终端执行，必要时配置 `FFMPEG_DIR`、`OCR_COMMAND` |
-| AI 接口返回 401 或模型不可用 | 检查 `SILICONFLOW_API_KEY` 与模型名称，修改后重启后端 |
-| Maven 提示 `maven-default-http-blocker` | 在 `server` 目录执行 `./mvnw -s .mvn/central-settings.xml spring-boot:run`，临时绕过失效的用户级镜像 |
-
-停止本地中间件：
-
-```bash
-docker compose --env-file .env down
-```
-
-该命令不会删除 `mysql/data`、`redis/data`、`minio/data`、`qdrant/data` 或 RocketMQ 命名卷。需要完全重置时请先备份，再使用 `docker compose --env-file .env down --volumes` 并手动清理这些数据目录。
 
 ## 目录结构
 
 ```text
-DoVideoAI
-├── client/              # Vue 3 工作台
-├── server/              # Spring Boot API 与 Video Agent
-├── rocketmq/            # Broker 配置
-├── docker-compose.yml   # 中间件编排
-└── .env.example         # 本地配置模板
+VideoBrief
+├── client/src/           # Vue 工作台、分片上传、任务事件与报告展示
+├── server/src/
+│   ├── main/java/        # API、视频解析、Agent、检索与异步调度
+│   ├── main/resources/   # 应用配置与数据库迁移
+│   └── test/             # 单元测试、故障恢复与负载模拟
+├── docs/                 # 界面截图、评测数据与任务可靠性说明
+├── scripts/              # 本地启动与评测脚本
+├── rocketmq/             # Broker 配置
+├── docker-compose.yml    # MySQL、Redis、MinIO、Qdrant 与 RocketMQ
+└── .env.example          # 本地配置模板
 ```
 
 ## License
